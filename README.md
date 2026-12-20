@@ -1,0 +1,2 @@
+# OpenZyren
+Zyren=CCBlueXNaven
