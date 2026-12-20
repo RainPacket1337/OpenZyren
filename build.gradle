@@ -1,0 +1,76 @@
+plugins {
+    id 'java'
+    id 'idea'
+}
+
+group = 'tech.naven'
+version = '1.0'
+
+def localConfig = new Properties()
+def localConfigFile = file('local.properties')
+if (localConfigFile.exists()) {
+    localConfigFile.withReader('UTF-8') { reader -> localConfig.load(reader) }
+}
+
+def defaultMinecraftRoot = System.getenv('APPDATA') ? new File(System.getenv('APPDATA'), '.minecraft') : new File(System.getProperty('user.home'), '.minecraft')
+def minecraftRoot = providers.gradleProperty('minecraftRoot')
+        .orElse(localConfig.getProperty('minecraftRoot', defaultMinecraftRoot.absolutePath)).get()
+def libraryRoot = file("${minecraftRoot}/libraries")
+def libraryPaths = file('minecraft-libraries.txt').readLines('UTF-8')
+        .findAll { it && !it.startsWith('#') }
+def minecraftJars = libraryPaths.collect { new File(libraryRoot, it) }
+def missing = minecraftJars.findAll { !it.isFile() }
+if (!missing.isEmpty()) {
+    throw new GradleException("Missing Minecraft libraries:\n" + missing.join('\n'))
+}
+
+def configuredAnnotations = providers.gradleProperty('annotationsJar')
+        .orElse(localConfig.getProperty('annotationsJar', '')).get()
+def annotations = configuredAnnotations ? file(configuredAnnotations) : null
+if (annotations == null || !annotations.isFile()) {
+    def annotationCache = new File(gradle.gradleUserHomeDir,
+            'caches/modules-2/files-2.1/org.jetbrains/annotations/26.0.2')
+    annotations = fileTree(annotationCache).matching {
+        include '**/annotations-26.0.2.jar'
+    }.files.find()
+}
+if (annotations == null || !annotations.isFile()) {
+    throw new GradleException('Set annotationsJar to the local annotations-26.0.2.jar')
+}
+
+repositories {
+    // Dependencies come from the local Minecraft installation.
+}
+
+dependencies {
+    compileOnly files(minecraftJars)
+    compileOnly files(annotations)
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs += ['-proc:none']
+}
+
+tasks.named('jar') {
+    archiveFileName = 'naven-recovered.jar'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        from file('src/main/resources/META-INF/MANIFEST.MF')
+    }
+}
+
+idea {
+    module {
+        downloadSources = false
+        downloadJavadoc = false
+    }
+}
+

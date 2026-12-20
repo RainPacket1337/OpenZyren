@@ -1,0 +1,3 @@
+# Copy this file to local.properties and set paths for your machine.
+minecraftRoot=C:/path/to/.minecraft
+annotationsJar=C:/path/to/annotations-26.0.2.jar

@@ -1,0 +1,9 @@
+.gradle/
+.gradle-local/
+build/
+out/
+.idea/
+*.iml
+local.properties
+gradle-build.log
+*.log
