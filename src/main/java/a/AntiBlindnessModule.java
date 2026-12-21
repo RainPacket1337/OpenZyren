@@ -3,9 +3,9 @@ package a;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AntiBlindness",
-   c = "Prevents blindness",
-   d = ModuleCategory.RENDER
+   name = "AntiBlindness",
+   description = "Prevents blindness",
+   category = ModuleCategory.RENDER
 )
 public class AntiBlindnessModule extends Module {
 }

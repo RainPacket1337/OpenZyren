@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.cf__6366;
+import a.Event;
+import a.HeldItemUpdateEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -21,13 +21,13 @@ public class MixinItemInHandRenderer {
          target = "Lnet/minecraft/client/player/LocalPlayer;getMainHandItem()Lnet/minecraft/world/item/ItemStack;"
       )
    )
-   public ItemStack hookMainHand(LocalPlayer var1) {
-      cf__6366 var2 = new cf__6366(InteractionHand.MAIN_HAND, var1.getMainHandItem());
-      if (var1 == Minecraft.getInstance().player) {
-         NavenClient.b().c().a((c2)var2);
+   public ItemStack hookMainHand(LocalPlayer paramLocalPlayer) {
+      HeldItemUpdateEvent localHeldItemUpdateEvent = new HeldItemUpdateEvent(InteractionHand.MAIN_HAND, paramLocalPlayer.getMainHandItem());
+      if (paramLocalPlayer == Minecraft.getInstance().player) {
+         NavenClient.getInstance().getEventBus().post((Event)localHeldItemUpdateEvent);
       }
 
-      return var2.b();
+      return localHeldItemUpdateEvent.getItemStack();
    }
 
    @Redirect(
@@ -37,12 +37,12 @@ public class MixinItemInHandRenderer {
          target = "Lnet/minecraft/client/player/LocalPlayer;getOffhandItem()Lnet/minecraft/world/item/ItemStack;"
       )
    )
-   public ItemStack hookOffHand(LocalPlayer var1) {
-      cf__6366 var2 = new cf__6366(InteractionHand.OFF_HAND, var1.getOffhandItem());
-      if (var1 == Minecraft.getInstance().player) {
-         NavenClient.b().c().a((c2)var2);
+   public ItemStack hookOffHand(LocalPlayer paramLocalPlayer) {
+      HeldItemUpdateEvent localHeldItemUpdateEvent = new HeldItemUpdateEvent(InteractionHand.OFF_HAND, paramLocalPlayer.getOffhandItem());
+      if (paramLocalPlayer == Minecraft.getInstance().player) {
+         NavenClient.getInstance().getEventBus().post((Event)localHeldItemUpdateEvent);
       }
 
-      return var2.b();
+      return localHeldItemUpdateEvent.getItemStack();
    }
 }

@@ -1,52 +1,52 @@
 package a;
 
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Island",
-   c = "Zyren style dynamic island",
-   d = ModuleCategory.RENDER
+   name = "Island",
+   description = "Zyren style dynamic island",
+   category = ModuleCategory.RENDER
 )
 public class IslandModule extends Module {
-   public cm__636d m = cI__6349.a(this, "X Offset").a(0.0F).d(1.0F).b(-10000.0F).c(10000.0F).a().d();
-   public cm__636d o = cI__6349.a(this, "Y Offset").a(0.0F).d(1.0F).b(-10000.0F).c(10000.0F).a().d();
-   private final dX__6458 p = new dX__6458();
+   public FloatValue settingXOffset = ValueBuilder.create(this, "X Offset").defaultValue(0.0F).increment(1.0F).minimum(-10000.0F).maximum(10000.0F).build().asFloat();
+   public FloatValue settingYOffset = ValueBuilder.create(this, "Y Offset").defaultValue(0.0F).increment(1.0F).minimum(-10000.0F).maximum(10000.0F).build().asFloat();
+   private final IslandHud p = new IslandHud();
 
    public IslandModule() {
-      this.p.b(new d0());
-      this.p.b(new dZ__645a());
-      this.p.b(new dW__6457());
-      this.p.b(new dU__6455());
-      this.p.b(new dY__6459());
+      this.p.b(new ModuleToggleWidget());
+      this.p.b(new ScaffoldWidget());
+      this.p.b(new TextNotificationWidget());
+      this.p.b(new ChestStealerWidget());
+      this.p.b(new PlayerListWidget());
    }
 
-   @b
-   public void a(dz__647a var1) {
-      this.p.b(var1.b());
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      this.p.b(paramRenderHudEvent.getGuiGraphics());
    }
 
-   @b
-   public void a(dD__6444 var1) {
-      if (var1.b() == n__6e.BLUR) {
-         this.p.b(var1.a());
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
+      if (paramPostProcessMaskEvent.getPhase() == EventPhase.BLUR) {
+         this.p.b(paramPostProcessMaskEvent.getPoseStack());
       }
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.p.b();
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.p.b();
    }
 
    public static IslandModule c() {
       try {
-         return (IslandModule)NavenClient.b().h().a(IslandModule.class);
-      } catch (Throwable var1) {
+         return (IslandModule)NavenClient.getInstance().getModuleManager().getModule(IslandModule.class);
+      } catch (Throwable caughtThrowable) {
          return null;
       }
    }

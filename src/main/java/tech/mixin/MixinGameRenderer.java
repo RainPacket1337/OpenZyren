@@ -5,10 +5,10 @@ import a.MotionBlurModule;
 import a.NavenClient;
 import a.NoHurtCamModule;
 import a.PostProcessModule;
-import a.bv__6276;
-import a.c2;
-import a.dP__6450;
-import a.dz__647a;
+import a.RenderWorldEvent;
+import a.Event;
+import a.PostWorldRenderEvent;
+import a.RenderHudEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -45,12 +45,12 @@ public class MixinGameRenderer {
       method = {"renderLevel"},
       at = {@At("TAIL")}
    )
-   private void onRenderWorldTail(DeltaTracker var1, CallbackInfo var2) {
-      PoseStack var3 = new PoseStack();
-      Quaternionf var4 = this.mainCamera.rotation().conjugate(new Quaternionf());
-      var3.mulPose(new Matrix4f().rotation(var4));
-      NavenClient.b().c().a((c2)(new bv__6276(var1.getGameTimeDeltaPartialTick(true), var3)));
-      NavenClient.b().c().a((c2)(new dP__6450()));
+   private void onRenderWorldTail(DeltaTracker paramDeltaTracker, CallbackInfo paramCallbackInfo) {
+      PoseStack localPoseStack = new PoseStack();
+      Quaternionf localQuaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
+      localPoseStack.mulPose(new Matrix4f().rotation(localQuaternionf));
+      NavenClient.getInstance().getEventBus().post((Event)(new RenderWorldEvent(paramDeltaTracker.getGameTimeDeltaPartialTick(true), localPoseStack)));
+      NavenClient.getInstance().getEventBus().post((Event)(new PostWorldRenderEvent()));
    }
 
    @Inject(
@@ -58,11 +58,11 @@ public class MixinGameRenderer {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static void getNightVisionScale(LivingEntity var0, float var1, CallbackInfoReturnable<Float> var2) {
-      FullBrightModule var3 = (FullBrightModule)NavenClient.b().h().a(FullBrightModule.class);
-      if (var3.m()) {
-         var2.setReturnValue(var3.m.p());
-         var2.cancel();
+   private static void getNightVisionScale(LivingEntity paramLivingEntity, float paramFloat, CallbackInfoReturnable<Float> paramCallbackInfoReturnable) {
+      FullBrightModule localFullBrightModule = (FullBrightModule)NavenClient.getInstance().getModuleManager().getModule(FullBrightModule.class);
+      if (localFullBrightModule.isEnabled()) {
+         paramCallbackInfoReturnable.setReturnValue(localFullBrightModule.settingBrightness.getValue());
+         paramCallbackInfoReturnable.cancel();
       }
    }
 
@@ -73,14 +73,14 @@ public class MixinGameRenderer {
          target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"
       )}
    )
-   public void injectRender2DEvent(DeltaTracker var1, boolean var2, CallbackInfo var3) {
-      GuiGraphics var4 = new GuiGraphics(this.minecraft, this.guiRenderState);
-      PoseStack var5 = new PoseStack();
-      NavenClient.b().c().a((c2)(new dz__647a(var5, var4)));
-      if (var2) {
-         PostProcessModule var6 = (PostProcessModule)NavenClient.b().h().a(PostProcessModule.class);
-         if (var6 != null && var6.m()) {
-            var6.a(var5);
+   public void injectRender2DEvent(DeltaTracker paramDeltaTracker, boolean paramBoolean, CallbackInfo paramCallbackInfo) {
+      GuiGraphics localGuiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState);
+      PoseStack localPoseStack = new PoseStack();
+      NavenClient.getInstance().getEventBus().post((Event)(new RenderHudEvent(localPoseStack, localGuiGraphics)));
+      if (paramBoolean) {
+         PostProcessModule localPostProcessModule = (PostProcessModule)NavenClient.getInstance().getModuleManager().getModule(PostProcessModule.class);
+         if (localPostProcessModule != null && localPostProcessModule.isEnabled()) {
+            localPostProcessModule.a(localPoseStack);
          }
       }
    }
@@ -89,10 +89,10 @@ public class MixinGameRenderer {
       method = {"render"},
       at = {@At("TAIL")}
    )
-   private void navenMotionBlurTail(DeltaTracker var1, boolean var2, CallbackInfo var3) {
-      MotionBlurModule var4 = (MotionBlurModule)NavenClient.b().h().a(MotionBlurModule.class);
-      if (var4 != null) {
-         var4.b(var2);
+   private void navenMotionBlurTail(DeltaTracker paramDeltaTracker, boolean paramBoolean, CallbackInfo paramCallbackInfo) {
+      MotionBlurModule localMotionBlurModule = (MotionBlurModule)NavenClient.getInstance().getModuleManager().getModule(MotionBlurModule.class);
+      if (localMotionBlurModule != null) {
+         localMotionBlurModule.b(paramBoolean);
       }
    }
 
@@ -101,10 +101,10 @@ public class MixinGameRenderer {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void bobHurt(PoseStack var1, float var2, CallbackInfo var3) {
-      NoHurtCamModule var4 = (NoHurtCamModule)NavenClient.b().h().a(NoHurtCamModule.class);
-      if (var4.m()) {
-         var3.cancel();
+   private void bobHurt(PoseStack paramPoseStack, float paramFloat, CallbackInfo paramCallbackInfo) {
+      NoHurtCamModule localNoHurtCamModule = (NoHurtCamModule)NavenClient.getInstance().getModuleManager().getModule(NoHurtCamModule.class);
+      if (localNoHurtCamModule.isEnabled()) {
+         paramCallbackInfo.cancel();
       }
    }
 }

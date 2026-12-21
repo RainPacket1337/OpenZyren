@@ -1,6 +1,6 @@
 package tech.mixin;
 
-import a.dB__6442;
+import a.TextReplacementUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -15,8 +15,8 @@ public class MixinFont {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private String naven$protectWidthString(String var1) {
-      return dB__6442.b(var1);
+   private String naven$protectWidthString(String paramString) {
+      return TextReplacementUtils.b(paramString);
    }
 
    @ModifyVariable(
@@ -24,8 +24,8 @@ public class MixinFont {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private FormattedText naven$protectWidthText(FormattedText var1) {
-      return dB__6442.a(var1);
+   private FormattedText naven$protectWidthText(FormattedText paramFormattedText) {
+      return TextReplacementUtils.a(paramFormattedText);
    }
 
    @ModifyVariable(
@@ -33,7 +33,7 @@ public class MixinFont {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private FormattedCharSequence naven$protectWidthSequence(FormattedCharSequence var1) {
-      return dB__6442.a(var1);
+   private FormattedCharSequence naven$protectWidthSequence(FormattedCharSequence paramFormattedCharSequence) {
+      return TextReplacementUtils.a(paramFormattedCharSequence);
    }
 }

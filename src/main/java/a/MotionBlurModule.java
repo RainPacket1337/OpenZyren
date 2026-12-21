@@ -31,16 +31,16 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StrictJsonParser;
 import org.slf4j.Logger;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "MotionBlur",
-   c = "Make your game smoother.",
-   d = ModuleCategory.RENDER
+   name = "MotionBlur",
+   description = "Make your game smoother.",
+   category = ModuleCategory.RENDER
 )
 public class MotionBlurModule extends Module {
-   private static final Logger m = LogUtils.getLogger();
+   private static final Logger logger = LogUtils.getLogger();
    private static final ResourceLocation o = ResourceLocation.withDefaultNamespace("motion_blur");
    private static final ResourceLocation p = ResourceLocation.withDefaultNamespace("post_effect/motion_blur.json");
    private static final ResourceLocation q = ResourceLocation.withDefaultNamespace("core/screenquad");
@@ -58,7 +58,7 @@ public class MotionBlurModule extends Module {
    private static final Field C = a(PostPass.class, "customUniforms");
    private static final Field D = a(ShaderManager.class, "compilationCache");
    public static MotionBlurModule E;
-   private final cm__636d F = cI__6349.a(this, "Strength").d(0.1F).a(7.0F).b(0.0F).c(10.0F).a().d();
+   private final FloatValue settingStrength = ValueBuilder.create(this, "Strength").increment(0.1F).defaultValue(7.0F).minimum(0.0F).maximum(10.0F).build().asFloat();
    @Deprecated
    public PostChain G;
    private PostChain H;
@@ -77,22 +77,22 @@ public class MotionBlurModule extends Module {
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.q();
       this.M = false;
       this.N = false;
    }
 
-   @b
-   public void a(dQ__6451 var1) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
    }
 
-   public void b(boolean var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (this.m() && var1 && var2.level != null && !var2.noRender) {
-         Object var3 = this.d(var2);
-         if (var3 != this.Q) {
-            this.Q = var3;
+   public void b(boolean paramBoolean) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (this.isEnabled() && paramBoolean && localMinecraft.level != null && !localMinecraft.noRender) {
+         Object localObject = this.d(localMinecraft);
+         if (localObject != this.Q) {
+            this.Q = localObject;
             this.M = false;
             this.N = false;
          }
@@ -100,60 +100,60 @@ public class MotionBlurModule extends Module {
          if (!this.N) {
             if (!this.M) {
                this.M = true;
-               if (!this.a(var2)) {
+               if (!this.a(localMinecraft)) {
                   this.N = true;
                   this.d("the motion blur post effect is unavailable, see the errors above; toggle the module to retry");
                   return;
                }
             }
 
-            PostChain var4 = var2.getShaderManager().getPostChain(o, LevelTargetBundle.MAIN_TARGETS);
-            if (var4 == null) {
+            PostChain localPostChain = localMinecraft.getShaderManager().getPostChain(o, LevelTargetBundle.MAIN_TARGETS);
+            if (localPostChain == null) {
                this.N = true;
                this.d("the motion blur post effect could not be loaded; toggle the module to retry");
             } else {
                try {
-                  this.a(var4);
-                  var4.process(var2.getMainRenderTarget(), GraphicsResourceAllocator.UNPOOLED);
-                  this.H = var4;
-               } catch (Exception var6) {
+                  this.a(localPostChain);
+                  localPostChain.process(localMinecraft.getMainRenderTarget(), GraphicsResourceAllocator.UNPOOLED);
+                  this.H = localPostChain;
+               } catch (Exception caughtException) {
                   this.N = true;
-                  m.error("[MotionBlur] failed to apply the post effect", var6);
+                  logger.error("[MotionBlur] failed to apply the post effect", caughtException);
                }
             }
          }
       }
    }
 
-   private boolean a(Minecraft var1) {
-      return this.b(var1) && this.c(var1);
+   private boolean a(Minecraft paramMinecraft) {
+      return this.b(paramMinecraft) && this.c(paramMinecraft);
    }
 
-   private boolean b(Minecraft var1) {
-      Optional var2 = var1.getResourceManager().getResource(p);
-      if (var2.isEmpty()) {
-         m.error("[MotionBlur] post effect {} is missing from the mod resources", p);
+   private boolean b(Minecraft paramMinecraft) {
+      Optional localOptional = paramMinecraft.getResourceManager().getResource(p);
+      if (localOptional.isEmpty()) {
+         logger.error("[MotionBlur] post effect {} is missing from the mod resources", p);
          return false;
       } else {
          try {
-            boolean var5;
-            try (BufferedReader var3 = ((Resource)var2.get()).openAsReader()) {
-               JsonElement var4 = StrictJsonParser.parse(var3);
-               PostChainConfig.CODEC.parse(JsonOps.INSTANCE, var4).getOrThrow(JsonSyntaxException::new);
-               var5 = true;
+            boolean localBoolean;
+            try (BufferedReader localBufferedReader = ((Resource)localOptional.get()).openAsReader()) {
+               JsonElement localJsonElement = StrictJsonParser.parse(localBufferedReader);
+               PostChainConfig.CODEC.parse(JsonOps.INSTANCE, localJsonElement).getOrThrow(JsonSyntaxException::new);
+               localBoolean = true;
             }
 
-            return var5;
-         } catch (Exception var8) {
-            m.error("[MotionBlur] post effect {} is invalid", p, var8);
+            return localBoolean;
+         } catch (Exception caughtException) {
+            logger.error("[MotionBlur] post effect {} is invalid", p, caughtException);
             return false;
          }
       }
    }
 
-   private boolean c(Minecraft var1) {
+   private boolean c(Minecraft paramMinecraft) {
       try {
-         RenderPipeline var2 = RenderPipeline.builder(new Snippet[]{RenderPipelines.POST_PROCESSING_SNIPPET})
+         RenderPipeline localRenderPipeline = RenderPipeline.builder(new Snippet[]{RenderPipelines.POST_PROCESSING_SNIPPET})
             .withLocation(s)
             .withVertexShader(q)
             .withFragmentShader(r)
@@ -162,68 +162,68 @@ public class MotionBlurModule extends Module {
             .withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER)
             .withUniform("MotionBlurConfig", UniformType.UNIFORM_BUFFER)
             .build();
-         boolean var3 = RenderSystem.getDevice().precompilePipeline(var2, var1.getShaderManager()::getShader).isValid();
-         if (!var3) {
-            m.error("[MotionBlur] the motion blur shader program failed to compile");
+         boolean localBoolean = RenderSystem.getDevice().precompilePipeline(localRenderPipeline, paramMinecraft.getShaderManager()::getShader).isValid();
+         if (!localBoolean) {
+            logger.error("[MotionBlur] the motion blur shader program failed to compile");
          }
 
-         return var3;
-      } catch (Exception var4) {
-         m.error("[MotionBlur] could not validate the motion blur shader program", var4);
+         return localBoolean;
+      } catch (Exception caughtException) {
+         logger.error("[MotionBlur] could not validate the motion blur shader program", caughtException);
          return false;
       }
    }
 
    private float c() {
-      return Mth.clamp(1.0F - this.F.p() / 10.0F, 0.0F, 1.0F);
+      return Mth.clamp(1.0F - this.settingStrength.getValue() / 10.0F, 0.0F, 1.0F);
    }
 
-   private void a(PostChain var1) {
-      GpuBuffer var2 = this.b(var1);
-      if (var2 != null) {
-         float var3 = this.c();
-         if (Float.compare(var3, this.K) != 0) {
+   private void a(PostChain paramPostChain) {
+      GpuBuffer localGpuBuffer = this.b(paramPostChain);
+      if (localGpuBuffer != null) {
+         float localFloat = this.c();
+         if (Float.compare(localFloat, this.K) != 0) {
             try {
                this.L.clear();
-               this.L.putFloat(var3);
+               this.L.putFloat(localFloat);
                this.L.flip();
-               RenderSystem.getDevice().createCommandEncoder().writeToBuffer(var2.slice(0, 4), this.L);
-               this.K = var3;
-            } catch (Exception var5) {
+               RenderSystem.getDevice().createCommandEncoder().writeToBuffer(localGpuBuffer.slice(0, 4), this.L);
+               this.K = localFloat;
+            } catch (Exception caughtException) {
                this.O = false;
                this.J = null;
                this.I = null;
-               m.warn("[MotionBlur] the Strength slider cannot be driven at runtime; using the fixed value from the post effect json", var5);
+               logger.warn("[MotionBlur] the Strength slider cannot be driven at runtime; using the fixed value from the post effect json", caughtException);
             }
          }
       }
    }
 
-   private GpuBuffer b(PostChain var1) {
+   private GpuBuffer b(PostChain paramPostChain) {
       if (!this.O) {
          return null;
-      } else if (this.I == var1 && this.J != null && !this.J.isClosed()) {
+      } else if (this.I == paramPostChain && this.J != null && !this.J.isClosed()) {
          return this.J;
       } else if (A != null && C != null) {
          try {
-            List var2 = (List)A.get(var1);
-            if (var2 == null) {
+            List localList = (List)A.get(paramPostChain);
+            if (localList == null) {
                this.O = false;
                return null;
             } else {
-               Map var3 = null;
+               Map localMap = null;
 
-               for (PostPass var5 : (Iterable<PostPass>)var2) {
-                  Map var6 = (Map)C.get(var5);
-                  if (var6 != null && var6.containsKey("MotionBlurConfig")) {
-                     var3 = var6;
+               for (PostPass localPostPass : (Iterable<PostPass>)localList) {
+                  Map localMap2 = (Map)C.get(localPostPass);
+                  if (localMap2 != null && localMap2.containsKey("MotionBlurConfig")) {
+                     localMap = localMap2;
                      break;
                   }
                }
 
-               if (var3 == null) {
+               if (localMap == null) {
                   this.O = false;
-                  m.warn(
+                  logger.warn(
                      "[MotionBlur] no post pass declares the {} uniform block; the Strength slider is fixed to the post effect json value", "MotionBlurConfig"
                   );
                   return null;
@@ -231,71 +231,71 @@ public class MotionBlurModule extends Module {
                   this.L.clear();
                   this.L.putFloat(this.c());
                   this.L.flip();
-                  GpuBuffer var8 = RenderSystem.getDevice().createBuffer(MotionBlurModule::r, 136, this.L);
-                  GpuBuffer var9 = (GpuBuffer)var3.put("MotionBlurConfig", var8);
-                  if (var9 != null && var9 != var8) {
-                     var9.close();
+                  GpuBuffer localGpuBuffer = RenderSystem.getDevice().createBuffer(MotionBlurModule::r, 136, this.L);
+                  GpuBuffer localGpuBuffer2 = (GpuBuffer)localMap.put("MotionBlurConfig", localGpuBuffer);
+                  if (localGpuBuffer2 != null && localGpuBuffer2 != localGpuBuffer) {
+                     localGpuBuffer2.close();
                   }
 
-                  this.I = var1;
-                  this.J = var8;
+                  this.I = paramPostChain;
+                  this.J = localGpuBuffer;
                   this.K = this.c();
-                  return var8;
+                  return localGpuBuffer;
                }
             }
-         } catch (Exception var7) {
+         } catch (Exception caughtException) {
             this.O = false;
-            m.warn("[MotionBlur] could not install the writable strength uniform buffer; using the fixed value from the post effect json", var7);
+            logger.warn("[MotionBlur] could not install the writable strength uniform buffer; using the fixed value from the post effect json", caughtException);
             return null;
          }
       } else {
          this.O = false;
-         m.warn("[MotionBlur] PostPass internals are not reachable; the Strength slider is fixed to the post effect json value");
+         logger.warn("[MotionBlur] PostPass internals are not reachable; the Strength slider is fixed to the post effect json value");
          return null;
       }
    }
 
    private void q() {
-      PostChain var1 = this.H;
+      PostChain localPostChain = this.H;
       this.H = null;
-      if (var1 != null && B != null) {
+      if (localPostChain != null && B != null) {
          try {
-            Map var2 = (Map)B.get(var1);
-            RenderTarget var3 = var2 == null ? null : (RenderTarget)var2.get(t);
-            GpuTexture var4 = var3 == null ? null : var3.getColorTexture();
-            if (var4 != null && !var4.isClosed()) {
-               RenderSystem.getDevice().createCommandEncoder().clearColorTexture(var4, 0);
+            Map localMap = (Map)B.get(localPostChain);
+            RenderTarget localRenderTarget = localMap == null ? null : (RenderTarget)localMap.get(t);
+            GpuTexture localGpuTexture = localRenderTarget == null ? null : localRenderTarget.getColorTexture();
+            if (localGpuTexture != null && !localGpuTexture.isClosed()) {
+               RenderSystem.getDevice().createCommandEncoder().clearColorTexture(localGpuTexture, 0);
             }
-         } catch (Exception var5) {
-            m.warn("[MotionBlur] could not reset the motion blur history target", var5);
+         } catch (Exception caughtException) {
+            logger.warn("[MotionBlur] could not reset the motion blur history target", caughtException);
          }
       }
    }
 
-   private void d(String var1) {
+   private void d(String paramString) {
       if (!this.P) {
          this.P = true;
-         m.warn("[MotionBlur] {}", var1);
+         logger.warn("[MotionBlur] {}", paramString);
       }
    }
 
-   private static Field a(Class<?> var0, String var1) {
+   private static Field a(Class<?> paramClass, String paramString) {
       try {
-         Field var2 = var0.getDeclaredField(var1);
-         var2.setAccessible(true);
-         return var2;
-      } catch (Exception var3) {
+         Field localField = paramClass.getDeclaredField(paramString);
+         localField.setAccessible(true);
+         return localField;
+      } catch (Exception caughtException) {
          return null;
       }
    }
 
-   private Object d(Minecraft var1) {
+   private Object d(Minecraft paramMinecraft) {
       if (D == null) {
          return null;
       } else {
          try {
-            return D.get(var1.getShaderManager());
-         } catch (Exception var3) {
+            return D.get(paramMinecraft.getShaderManager());
+         } catch (Exception caughtException) {
             return null;
          }
       }

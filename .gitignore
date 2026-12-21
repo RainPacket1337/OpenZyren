@@ -7,3 +7,4 @@ out/
 local.properties
 gradle-build.log
 *.log
+logs/

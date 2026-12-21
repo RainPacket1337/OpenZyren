@@ -5,246 +5,246 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "ModuleList",
-   c = "Displays enabled modules on your screen",
-   d = ModuleCategory.RENDER
+   name = "ModuleList",
+   description = "Displays enabled modules on your screen",
+   category = ModuleCategory.RENDER
 )
 public class ModuleListModule extends Module {
    private static final int m = new Color(0, 0, 0, 40).getRGB();
-   public ck__636b o = cI__6349.a(this, "List Mode").a("IconList", "Adjust", "Zyren").a(2).a().f();
-   public cl__636c p = cI__6349.a(this, "Pretty Module Name").a(var0 -> Module.c = true).a(false).a().c();
-   public cl__636c q = cI__6349.a(this, "Hide Render Modules").a(var0 -> Module.c = true).a(false).a().c();
-   public ck__636b r = cI__6349.a(this, "Animation Scale").a("Move", "Zoom", "Direct").a(0).a().f();
-   public cl__636c s = cI__6349.a(this, "Glow Shader").a(true).a().c();
-   public ck__636b t = cI__6349.a(this, "Direction").a("Right", "Left").a(0).a().f();
-   public cm__636d u = cI__6349.a(this, "X Offset").a(1.0F).d(1.0F).b(-10000.0F).c(10000.0F).a().d();
-   public cm__636d v = cI__6349.a(this, "Y Offset").a(1.0F).d(1.0F).b(-10000.0F).c(10000.0F).a().d();
-   public cm__636d w = cI__6349.a(this, "Font Size").a(0.4F).d(0.01F).b(0.1F).c(1.0F).a().d();
-   public ck__636b x = cI__6349.a(this, "Color").a(s__73.b()).a(s__73.e).a(var0 -> s__73.e = ((ck__636b)var0).n()).a().f();
-   public cm__636d y = cI__6349.a(this, "Color Speed").a(1.0F).d(0.1F).b(0.1F).c(10.0F).a(var0 -> s__73.f = ((cm__636d)var0).p()).a().d();
-   public cm__636d z = cI__6349.a(this, "Color Offset").a(10.0F).d(0.1F).b(1.0F).c(20.0F).a(var0 -> s__73.g = ((cm__636d)var0).p()).a().d();
+   public ModeValue settingListMode = ValueBuilder.create(this, "List Mode").modes("IconList", "Adjust", "Zyren").defaultValue(2).build().asMode();
+   public BooleanValue settingPrettyModuleName = ValueBuilder.create(this, "Pretty Module Name").onChange(paramValue -> Module.moduleListDirty = true).defaultValue(false).build().asBoolean();
+   public BooleanValue settingHideRenderModules = ValueBuilder.create(this, "Hide Render Modules").onChange(paramValue2 -> Module.moduleListDirty = true).defaultValue(false).build().asBoolean();
+   public ModeValue settingAnimationScale = ValueBuilder.create(this, "Animation Scale").modes("Move", "Zoom", "Direct").defaultValue(0).build().asMode();
+   public BooleanValue settingGlowShader = ValueBuilder.create(this, "Glow Shader").defaultValue(true).build().asBoolean();
+   public ModeValue settingDirection = ValueBuilder.create(this, "Direction").modes("Right", "Left").defaultValue(0).build().asMode();
+   public FloatValue settingXOffset = ValueBuilder.create(this, "X Offset").defaultValue(1.0F).increment(1.0F).minimum(-10000.0F).maximum(10000.0F).build().asFloat();
+   public FloatValue settingYOffset = ValueBuilder.create(this, "Y Offset").defaultValue(1.0F).increment(1.0F).minimum(-10000.0F).maximum(10000.0F).build().asFloat();
+   public FloatValue settingFontSize = ValueBuilder.create(this, "Font Size").defaultValue(0.4F).increment(0.01F).minimum(0.1F).maximum(1.0F).build().asFloat();
+   public ModeValue settingColor = ValueBuilder.create(this, "Color").modes(ColorThemeRegistry.b()).defaultValue(ColorThemeRegistry.e).onChange(paramValue3 -> ColorThemeRegistry.e = ((ModeValue)paramValue3).getSelectedIndex()).build().asMode();
+   public FloatValue settingColorSpeed = ValueBuilder.create(this, "Color Speed").defaultValue(1.0F).increment(0.1F).minimum(0.1F).maximum(10.0F).onChange(paramValue4 -> ColorThemeRegistry.f = ((FloatValue)paramValue4).getValue()).build().asFloat();
+   public FloatValue settingColorOffset = ValueBuilder.create(this, "Color Offset").defaultValue(10.0F).increment(0.1F).minimum(1.0F).maximum(20.0F).onChange(paramValue5 -> ColorThemeRegistry.g = ((FloatValue)paramValue5).getValue()).build().asFloat();
    private List<Module> A;
    private final List<float[]> B = new ArrayList<>();
 
-   public String b(Module var1) {
-      String var2 = this.p.l() ? var1.i() : var1.b();
-      return this.o.b("Adjust") ? var2 : var2 + (var1.k() == null ? "" : " §f" + var1.k());
+   public String b(Module paramModule) {
+      String localString = this.settingPrettyModuleName.getValue() ? paramModule.getDisplayName() : paramModule.getName();
+      return this.settingListMode.isMode("Adjust") ? localString : localString + (paramModule.getSuffix() == null ? "" : " §f" + paramModule.getSuffix());
    }
 
-   @b
-   public void a(dD__6444 var1) {
-      if (var1.b() == n__6e.BLUR) {
-         PoseStack var2 = var1.a();
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
+      if (paramPostProcessMaskEvent.getPhase() == EventPhase.BLUR) {
+         PoseStack localPoseStack = paramPostProcessMaskEvent.getPoseStack();
 
-         for (float[] var4 : this.B) {
-            dK__644b.b(var2, var4[0], var4[1], var4[2], var4[3], var4[4], 1073741824);
+         for (float[] localFloatArray : this.B) {
+            RenderUtils.b(localPoseStack, localFloatArray[0], localFloatArray[1], localFloatArray[2], localFloatArray[3], localFloatArray[4], 1073741824);
          }
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
-      GuiGraphics var2 = var1.b();
-      if (var2 != null && b.player != null) {
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
+      if (localGuiGraphics != null && minecraft.player != null) {
          this.B.clear();
-         bK__624b var3 = bl__626c.a;
-         if (Module.c || this.A == null) {
-            ArrayList<Module> var4 = new ArrayList<>(NavenClient.b().h().c());
-            if (this.q.l()) {
-               var4.removeIf(var0 -> var0.l() == ModuleCategory.RENDER);
+         FontRenderer localFontRenderer = FontRegistry.a;
+         if (Module.moduleListDirty || this.A == null) {
+            ArrayList<Module> localArrayList = new ArrayList<>(NavenClient.getInstance().getModuleManager().getModules());
+            if (this.settingHideRenderModules.getValue()) {
+               localArrayList.removeIf(paramModule -> paramModule.getCategory() == ModuleCategory.RENDER);
             }
 
-            var4.removeIf(var1x -> var1x == this);
-            var4.sort((var2x, var3x) -> {
-               float var4x = var3.a(this.b(var2x), (double)this.c());
-               float var5 = var3.a(this.b(var3x), (double)this.c());
-               return Float.compare(var5, var4x);
+            localArrayList.removeIf(paramModule2 -> paramModule2 == this);
+            localArrayList.sort((paramModule3, paramModule4) -> {
+               float localFloat = localFontRenderer.a(this.b(paramModule3), (double)this.c());
+               float localFloat2 = localFontRenderer.a(this.b(paramModule4), (double)this.c());
+               return Float.compare(localFloat2, localFloat);
             });
-            this.A = var4;
+            this.A = localArrayList;
          }
 
-         if (this.o.b("Adjust")) {
-            this.b(var2);
-         } else if (this.o.b("Zyren")) {
-            this.c(var2);
+         if (this.settingListMode.isMode("Adjust")) {
+            this.b(localGuiGraphics);
+         } else if (this.settingListMode.isMode("Zyren")) {
+            this.c(localGuiGraphics);
          } else {
-            this.d(var2);
+            this.d(localGuiGraphics);
          }
       }
    }
 
-   private void b(GuiGraphics var1) {
-      bK__624b var2 = bl__626c.f;
-      float var3 = 0.65F;
-      float var4 = (float)var2.a(true, (double)var3);
-      float var5 = 1.0F;
-      float var6 = 4.0F;
-      float var7 = 4.0F;
+   private void b(GuiGraphics paramGuiGraphics) {
+      FontRenderer localFontRenderer = FontRegistry.f;
+      float localFloat = 0.65F;
+      float localFloat2 = (float)localFontRenderer.a(true, (double)localFloat);
+      float localFloat3 = 1.0F;
+      float localFloat4 = 4.0F;
+      float localFloat5 = 4.0F;
 
-      for (Module var9 : this.A) {
-         float var10 = this.c(var9);
-         if (!(var10 <= 0.0F)) {
-            String var11 = this.b(var9);
-            float var12 = var2.a(var11, (double)var3);
-            float var13 = this.r.b("Zoom") ? var3 * var10 : var3;
-            float var14 = (float)var2.a(true, (double)var13);
-            float var15 = this.r.b("Move") ? -var12 * (1.0F - var10) : 0.0F;
-            float var16 = var7 + (var4 - var14) / 2.0F;
-            var2.a(var10);
-            var2.a(var1, var11, (double)(var6 + var15), (double)var16, Color.WHITE, true, (double)var13);
-            var7 += this.b(var4, var5, var10);
+      for (Module localModule : this.A) {
+         float localFloat6 = this.c(localModule);
+         if (!(localFloat6 <= 0.0F)) {
+            String localString = this.b(localModule);
+            float localFloat7 = localFontRenderer.a(localString, (double)localFloat);
+            float localFloat8 = this.settingAnimationScale.isMode("Zoom") ? localFloat * localFloat6 : localFloat;
+            float localFloat9 = (float)localFontRenderer.a(true, (double)localFloat8);
+            float localFloat10 = this.settingAnimationScale.isMode("Move") ? -localFloat7 * (1.0F - localFloat6) : 0.0F;
+            float localFloat11 = localFloat5 + (localFloat2 - localFloat9) / 2.0F;
+            localFontRenderer.a(localFloat6);
+            localFontRenderer.a(paramGuiGraphics, localString, (double)(localFloat4 + localFloat10), (double)localFloat11, Color.WHITE, true, (double)localFloat8);
+            localFloat5 += this.b(localFloat2, localFloat3, localFloat6);
          }
       }
 
-      var2.a(1.0F);
+      localFontRenderer.a(1.0F);
    }
 
-   private void c(GuiGraphics var1) {
-      bK__624b var2 = bl__626c.a;
-      float var3 = this.w.p();
-      float var4 = this.A.isEmpty() ? 0.0F : var2.a(this.b(this.A.get(0)), (double)var3);
-      double var5 = var2.a(true, (double)var3);
-      float var7 = this.t.b("Right") ? (float)b.getWindow().getGuiScaledWidth() - var4 - 6.0F + this.u.p() : 3.0F + this.u.p();
-      float var8 = this.v.p();
-      float var9 = 0.0F;
+   private void c(GuiGraphics paramGuiGraphics) {
+      FontRenderer localFontRenderer = FontRegistry.a;
+      float localFloat = this.settingFontSize.getValue();
+      float localFloat2 = this.A.isEmpty() ? 0.0F : localFontRenderer.a(this.b(this.A.get(0)), (double)localFloat);
+      double localDouble = localFontRenderer.a(true, (double)localFloat);
+      float localFloat3 = this.settingDirection.isMode("Right") ? (float)minecraft.getWindow().getGuiScaledWidth() - localFloat2 - 6.0F + this.settingXOffset.getValue() : 3.0F + this.settingXOffset.getValue();
+      float localFloat4 = this.settingYOffset.getValue();
+      float localFloat5 = 0.0F;
 
-      for (Module var11 : this.A) {
-         float var12 = this.c(var11);
-         if (!(var12 <= 0.0F)) {
-            String var13 = this.b(var11);
-            float var14 = this.b(var12);
-            float var15 = var2.a(var13, (double)var3);
-            float var16 = var3 * var14;
-            float var17 = var2.a(var13, (double)var16);
-            float var18 = this.t.b("Left") ? 0.0F : var4 - var17;
-            float var19 = this.b(var15, var12);
-            float var20 = var18 + var19;
-            float var21 = this.c((float)var5, var12);
-            float var22 = var17 + 3.0F * var14;
-            int var23 = s__73.b(var9);
-            this.b(var1, var7 + var20, var8 + var9 + 2.0F, var22, var21, var23);
-            dK__644b.b(var1, var7 + var20, var8 + var9 + 2.0F, var22, var21, 0.0F, m);
-            this.B.add(new float[]{var7 + var20, var8 + var9 + 2.0F, var22, var21, 0.0F});
-            var2.a(var12);
-            var2.a(var1, var13, (double)(var7 + var20 + 1.5F * var14), (double)(var8 + var9 + 1.0F * var14), new Color(var23), true, (double)var16);
-            var9 += this.b((float)var5, 0.0F, var12);
+      for (Module localModule : this.A) {
+         float localFloat6 = this.c(localModule);
+         if (!(localFloat6 <= 0.0F)) {
+            String localString = this.b(localModule);
+            float localFloat7 = this.b(localFloat6);
+            float localFloat8 = localFontRenderer.a(localString, (double)localFloat);
+            float localFloat9 = localFloat * localFloat7;
+            float localFloat10 = localFontRenderer.a(localString, (double)localFloat9);
+            float localFloat11 = this.settingDirection.isMode("Left") ? 0.0F : localFloat2 - localFloat10;
+            float localFloat12 = this.b(localFloat8, localFloat6);
+            float localFloat13 = localFloat11 + localFloat12;
+            float localFloat14 = this.c((float)localDouble, localFloat6);
+            float localFloat15 = localFloat10 + 3.0F * localFloat7;
+            int localInt = ColorThemeRegistry.b(localFloat5);
+            this.b(paramGuiGraphics, localFloat3 + localFloat13, localFloat4 + localFloat5 + 2.0F, localFloat15, localFloat14, localInt);
+            RenderUtils.b(paramGuiGraphics, localFloat3 + localFloat13, localFloat4 + localFloat5 + 2.0F, localFloat15, localFloat14, 0.0F, m);
+            this.B.add(new float[]{localFloat3 + localFloat13, localFloat4 + localFloat5 + 2.0F, localFloat15, localFloat14, 0.0F});
+            localFontRenderer.a(localFloat6);
+            localFontRenderer.a(paramGuiGraphics, localString, (double)(localFloat3 + localFloat13 + 1.5F * localFloat7), (double)(localFloat4 + localFloat5 + 1.0F * localFloat7), new Color(localInt), true, (double)localFloat9);
+            localFloat5 += this.b((float)localDouble, 0.0F, localFloat6);
          }
       }
 
-      var2.a(1.0F);
+      localFontRenderer.a(1.0F);
    }
 
-   private void d(GuiGraphics var1) {
-      bK__624b var2 = bl__626c.a;
-      bK__624b var3 = bl__626c.d;
-      float var4 = this.w.p();
-      float var5 = this.A.isEmpty() ? 0.0F : var2.a(this.b(this.A.get(0)), (double)var4);
-      double var6 = var2.a(true, (double)var4);
-      float var8 = 4.0F;
-      float var9 = this.t.b("Right") ? (float)b.getWindow().getGuiScaledWidth() - var5 - 6.0F + this.u.p() : 3.0F + this.u.p();
-      float var10 = this.v.p();
-      float var11 = 0.0F;
+   private void d(GuiGraphics paramGuiGraphics) {
+      FontRenderer localFontRenderer = FontRegistry.a;
+      FontRenderer localFontRenderer2 = FontRegistry.d;
+      float localFloat = this.settingFontSize.getValue();
+      float localFloat2 = this.A.isEmpty() ? 0.0F : localFontRenderer.a(this.b(this.A.get(0)), (double)localFloat);
+      double localDouble = localFontRenderer.a(true, (double)localFloat);
+      float localFloat3 = 4.0F;
+      float localFloat4 = this.settingDirection.isMode("Right") ? (float)minecraft.getWindow().getGuiScaledWidth() - localFloat2 - 6.0F + this.settingXOffset.getValue() : 3.0F + this.settingXOffset.getValue();
+      float localFloat5 = this.settingYOffset.getValue();
+      float localFloat6 = 0.0F;
 
-      for (Module var13 : this.A) {
-         float var14 = this.c(var13);
-         if (!(var14 <= 0.0F)) {
-            String var15 = this.b(var13);
-            float var16 = this.b(var14);
-            float var17 = var2.a(var15, (double)var4);
-            float var18 = var4 * var16;
-            float var19 = var2.a(var15, (double)var18);
-            float var20 = this.t.b("Left") ? 0.0F : var5 - var19;
-            float var21 = this.b(var17, var14);
-            float var22 = var20 + var21;
-            float var23 = this.c((float)var6, var14);
-            float var24 = var19 + 6.0F * var16;
-            int var25 = s__73.b(var11);
-            this.b(var1, var9 + var22, var10 + var11 + 2.0F, var24, var23, var25);
-            dK__644b.b(var1, var9 + var22, var10 + var11 + 2.0F, var24, var23, 3.0F, m);
-            this.B.add(new float[]{var9 + var22, var10 + var11 + 2.0F, var24, var23, 3.0F});
-            float var26 = this.t.b("Right") ? var9 + var22 + var24 + 1.5F * var16 : var9 + var22 - var23 - 1.5F * var16;
-            float var27 = var10 + var11 + 2.0F;
-            this.b(var1, var26, var27, var23, var23, var25);
-            dK__644b.b(var1, var26, var27, var23, var23, 3.0F, m);
-            this.B.add(new float[]{var26, var27, var23, var23, 3.0F});
-            String var28 = var13.l() != null ? var13.l().b() : "?";
-            float var29 = var4 * 0.65F * var16;
-            float var30 = var3.a(var28, (double)var29);
-            float var31 = (float)var2.a(true, (double)var29);
-            var3.a(var14);
-            var3.a(
-               var1, var28, (double)(var26 + (var23 - var30) / 2.0F - 0.2F), (double)(var27 + (var23 - var31) / 2.0F), new Color(var25), true, (double)var29
+      for (Module localModule : this.A) {
+         float localFloat7 = this.c(localModule);
+         if (!(localFloat7 <= 0.0F)) {
+            String localString = this.b(localModule);
+            float localFloat8 = this.b(localFloat7);
+            float localFloat9 = localFontRenderer.a(localString, (double)localFloat);
+            float localFloat10 = localFloat * localFloat8;
+            float localFloat11 = localFontRenderer.a(localString, (double)localFloat10);
+            float localFloat12 = this.settingDirection.isMode("Left") ? 0.0F : localFloat2 - localFloat11;
+            float localFloat13 = this.b(localFloat9, localFloat7);
+            float localFloat14 = localFloat12 + localFloat13;
+            float localFloat15 = this.c((float)localDouble, localFloat7);
+            float localFloat16 = localFloat11 + 6.0F * localFloat8;
+            int localInt = ColorThemeRegistry.b(localFloat6);
+            this.b(paramGuiGraphics, localFloat4 + localFloat14, localFloat5 + localFloat6 + 2.0F, localFloat16, localFloat15, localInt);
+            RenderUtils.b(paramGuiGraphics, localFloat4 + localFloat14, localFloat5 + localFloat6 + 2.0F, localFloat16, localFloat15, 3.0F, m);
+            this.B.add(new float[]{localFloat4 + localFloat14, localFloat5 + localFloat6 + 2.0F, localFloat16, localFloat15, 3.0F});
+            float localFloat17 = this.settingDirection.isMode("Right") ? localFloat4 + localFloat14 + localFloat16 + 1.5F * localFloat8 : localFloat4 + localFloat14 - localFloat15 - 1.5F * localFloat8;
+            float localFloat18 = localFloat5 + localFloat6 + 2.0F;
+            this.b(paramGuiGraphics, localFloat17, localFloat18, localFloat15, localFloat15, localInt);
+            RenderUtils.b(paramGuiGraphics, localFloat17, localFloat18, localFloat15, localFloat15, 3.0F, m);
+            this.B.add(new float[]{localFloat17, localFloat18, localFloat15, localFloat15, 3.0F});
+            String localString2 = localModule.getCategory() != null ? localModule.getCategory().b() : "?";
+            float localFloat19 = localFloat * 0.65F * localFloat8;
+            float localFloat20 = localFontRenderer2.a(localString2, (double)localFloat19);
+            float localFloat21 = (float)localFontRenderer.a(true, (double)localFloat19);
+            localFontRenderer2.a(localFloat7);
+            localFontRenderer2.a(
+               paramGuiGraphics, localString2, (double)(localFloat17 + (localFloat15 - localFloat20) / 2.0F - 0.2F), (double)(localFloat18 + (localFloat15 - localFloat21) / 2.0F), new Color(localInt), true, (double)localFloat19
             );
-            var2.a(var14);
-            float var32 = var9 + var22 + (var24 - var19) / 2.0F;
-            float var33 = var10 + var11 + 2.0F + (var23 - (float)var2.a(true, (double)var18)) / 2.0F;
-            var2.a(var1, var15, (double)var32, (double)var33, new Color(var25), true, (double)var18);
-            var11 += this.b((float)var6, var8, var14);
+            localFontRenderer.a(localFloat7);
+            float localFloat22 = localFloat4 + localFloat14 + (localFloat16 - localFloat11) / 2.0F;
+            float localFloat23 = localFloat5 + localFloat6 + 2.0F + (localFloat15 - (float)localFontRenderer.a(true, (double)localFloat10)) / 2.0F;
+            localFontRenderer.a(paramGuiGraphics, localString, (double)localFloat22, (double)localFloat23, new Color(localInt), true, (double)localFloat10);
+            localFloat6 += this.b((float)localDouble, localFloat3, localFloat7);
          }
       }
 
-      var2.a(1.0F);
-      var3.a(1.0F);
+      localFontRenderer.a(1.0F);
+      localFontRenderer2.a(1.0F);
    }
 
-   private void b(GuiGraphics var1, float var2, float var3, float var4, float var5, int var6) {
-      if (this.s.l() && !this.o.b("Adjust") && !(var4 <= 0.0F) && !(var5 <= 0.0F)) {
-         int var7 = var6 >> 16 & 0xFF;
-         int var8 = var6 >> 8 & 0xFF;
-         int var9 = var6 & 0xFF;
-         float[][] var10 = new float[][]{{6.0F, 0.06F}, {4.0F, 0.1F}, {2.0F, 0.16F}};
+   private void b(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, int paramInt) {
+      if (this.settingGlowShader.getValue() && !this.settingListMode.isMode("Adjust") && !(paramFloat3 <= 0.0F) && !(paramFloat4 <= 0.0F)) {
+         int localInt = paramInt >> 16 & 0xFF;
+         int localInt2 = paramInt >> 8 & 0xFF;
+         int localInt3 = paramInt & 0xFF;
+         float[][] localFloatArrayArray = new float[][]{{6.0F, 0.06F}, {4.0F, 0.1F}, {2.0F, 0.16F}};
 
-         for (float[] var14 : var10) {
-            float var15 = var14[0];
-            int var16 = (int)(var14[1] * 255.0F);
-            dK__644b.b(var1, var2 - var15, var3 - var15, var4 + 2.0F * var15, var5 + 2.0F * var15, 3.0F + var15, new Color(var7, var8, var9, var16).getRGB());
+         for (float[] localFloatArray : localFloatArrayArray) {
+            float localFloat = localFloatArray[0];
+            int localInt4 = (int)(localFloatArray[1] * 255.0F);
+            RenderUtils.b(paramGuiGraphics, paramFloat - localFloat, paramFloat2 - localFloat, paramFloat3 + 2.0F * localFloat, paramFloat4 + 2.0F * localFloat, 3.0F + localFloat, new Color(localInt, localInt2, localInt3, localInt4).getRGB());
          }
       }
    }
 
    private float c() {
-      return this.o.b("Adjust") ? 0.65F : this.w.p();
+      return this.settingListMode.isMode("Adjust") ? 0.65F : this.settingFontSize.getValue();
    }
 
-   private float c(Module var1) {
-      bJ__624a var2 = var1.h();
-      boolean var3 = var1.m();
-      var2.a = var3 ? 100.0F : 0.0F;
-      if (this.r.b("Direct")) {
-         var2.c = var2.a;
+   private float c(Module paramModule) {
+      AnimatedFloat localAnimatedFloat = paramModule.getAnimation();
+      boolean localBoolean = paramModule.isEnabled();
+      localAnimatedFloat.a = localBoolean ? 100.0F : 0.0F;
+      if (this.settingAnimationScale.isMode("Direct")) {
+         localAnimatedFloat.c = localAnimatedFloat.a;
       } else {
-         var2.a(true);
+         localAnimatedFloat.a(true);
       }
 
-      return var2.c / 100.0F;
+      return localAnimatedFloat.c / 100.0F;
    }
 
-   private float b(float var1, float var2) {
-      if (!this.r.b("Move")) {
+   private float b(float paramFloat, float paramFloat2) {
+      if (!this.settingAnimationScale.isMode("Move")) {
          return 0.0F;
       } else {
-         float var3 = var1 * (1.0F - var2);
-         return this.t.b("Right") ? var3 : -var3;
+         float localFloat = paramFloat * (1.0F - paramFloat2);
+         return this.settingDirection.isMode("Right") ? localFloat : -localFloat;
       }
    }
 
-   private float c(float var1, float var2) {
-      return this.r.b("Zoom") ? var1 * var2 : var1;
+   private float c(float paramFloat, float paramFloat2) {
+      return this.settingAnimationScale.isMode("Zoom") ? paramFloat * paramFloat2 : paramFloat;
    }
 
-   private float b(float var1) {
-      return this.r.b("Zoom") ? var1 : 1.0F;
+   private float b(float paramFloat) {
+      return this.settingAnimationScale.isMode("Zoom") ? paramFloat : 1.0F;
    }
 
-   private float b(float var1, float var2, float var3) {
-      if (this.r.b("Direct")) {
-         return var3 > 0.0F ? var1 + var2 : 0.0F;
+   private float b(float paramFloat, float paramFloat2, float paramFloat3) {
+      if (this.settingAnimationScale.isMode("Direct")) {
+         return paramFloat3 > 0.0F ? paramFloat + paramFloat2 : 0.0F;
       } else {
-         return (var1 + var2) * var3;
+         return (paramFloat + paramFloat2) * paramFloat3;
       }
    }
 }

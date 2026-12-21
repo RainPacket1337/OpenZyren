@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin({LivingEntity.class})
 public interface LivingEntityAccessor {
    @Accessor
-   void setNoJumpDelay(int var1);
+   void setNoJumpDelay(int paramInt);
 }

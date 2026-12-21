@@ -22,35 +22,35 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AttackReduce",
-   c = "受击时 Choke 自身击退与 Ping，并在释放后按序反击",
-   d = ModuleCategory.COMBAT
+   name = "AttackReduce",
+   description = "受击时 Choke 自身击退与 Ping，并在释放后按序反击",
+   category = ModuleCategory.COMBAT
 )
 public class AttackReduceModule extends Module {
-   private static final Logger m = LogManager.getLogger("AttackReduce");
+   private static final Logger logger = LogManager.getLogger("AttackReduce");
    private static final int o = 5;
    private static final int p = 1000;
    private static final String q = "PerTick";
    private static final int r = 512;
    private static final long s = 250L;
-   public cm__636d t = cI__6349.a(this, "Attack Count").b(1.0F).c(12.0F).a(6.0F).d(1.0F).a().d();
-   public cm__636d u = cI__6349.a(this, "Target Range").b(1.0F).c(6.0F).a(4.0F).d(0.1F).a().d();
-   public cl__636c v = cI__6349.a(this, "Require Sprinting").a(false).a().c();
-   public cl__636c w = cI__6349.a(this, "Not During Scaffold").a(true).a().c();
-   public cl__636c x = cI__6349.a(this, "Not During Eating").a(true).a().c();
-   public cl__636c y = cI__6349.a(this, "Pause Aura").a(false).a().c();
-   public cl__636c z = cI__6349.a(this, "Choke Velocity").a(true).a().c();
-   public cl__636c A = cI__6349.a(this, "Choke Buffer Protection").a(this.z::l).a(true).a().c();
-   public cm__636d B = cI__6349.a(this, "Choke Timeout").a(this.z::l).b(1.0F).c(40.0F).a(10.0F).d(1.0F).a().d();
-   public cl__636c C = cI__6349.a(this, "Choke Indicator").a(this.z::l).a(true).a().c();
-   public cl__636c D = cI__6349.a(this, "Rotate To Target").a(true).a().c();
-   public cl__636c E = cI__6349.a(this, "Restore Rotation").a(false).a().c();
-   public cl__636c F = cI__6349.a(this, "Debug").a(true).a().c();
-   public cl__636c G = cI__6349.a(this, "Motion Packet Debug").a(false).a().c();
+   public FloatValue settingAttackCount = ValueBuilder.create(this, "Attack Count").minimum(1.0F).maximum(12.0F).defaultValue(6.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingTargetRange = ValueBuilder.create(this, "Target Range").minimum(1.0F).maximum(6.0F).defaultValue(4.0F).increment(0.1F).build().asFloat();
+   public BooleanValue settingRequireSprinting = ValueBuilder.create(this, "Require Sprinting").defaultValue(false).build().asBoolean();
+   public BooleanValue settingNotDuringScaffold = ValueBuilder.create(this, "Not During Scaffold").defaultValue(true).build().asBoolean();
+   public BooleanValue settingNotDuringEating = ValueBuilder.create(this, "Not During Eating").defaultValue(true).build().asBoolean();
+   public BooleanValue settingPauseAura = ValueBuilder.create(this, "Pause Aura").defaultValue(false).build().asBoolean();
+   public BooleanValue settingChokeVelocity = ValueBuilder.create(this, "Choke Velocity").defaultValue(true).build().asBoolean();
+   public BooleanValue settingChokeBufferProtection = ValueBuilder.create(this, "Choke Buffer Protection").visibleWhen(this.settingChokeVelocity::getValue).defaultValue(true).build().asBoolean();
+   public FloatValue settingChokeTimeout = ValueBuilder.create(this, "Choke Timeout").visibleWhen(this.settingChokeVelocity::getValue).minimum(1.0F).maximum(40.0F).defaultValue(10.0F).increment(1.0F).build().asFloat();
+   public BooleanValue settingChokeIndicator = ValueBuilder.create(this, "Choke Indicator").visibleWhen(this.settingChokeVelocity::getValue).defaultValue(true).build().asBoolean();
+   public BooleanValue settingRotateToTarget = ValueBuilder.create(this, "Rotate To Target").defaultValue(true).build().asBoolean();
+   public BooleanValue settingRestoreRotation = ValueBuilder.create(this, "Restore Rotation").defaultValue(false).build().asBoolean();
+   public BooleanValue settingDebug = ValueBuilder.create(this, "Debug").defaultValue(true).build().asBoolean();
+   public BooleanValue settingMotionPacketDebug = ValueBuilder.create(this, "Motion Packet Debug").defaultValue(false).build().asBoolean();
    private Entity H;
    private int I = -1;
    private int J = 0;
@@ -68,7 +68,7 @@ public class AttackReduceModule extends Module {
    private float V = 0.0F;
    private float W = 0.0F;
    private boolean X = false;
-   private J__4a Y;
+   private ClientWorldContext Y;
    private boolean Z = false;
    private String aa = "";
    private String ab = "";
@@ -76,7 +76,7 @@ public class AttackReduceModule extends Module {
    private boolean ad = false;
    private final Deque<Packet<?>> ae = new ArrayDeque<>();
    private boolean af = false;
-   private J__4a ag;
+   private ClientWorldContext ag;
    private int ah = -999;
    private long ai = 0L;
    private int aj = 10;
@@ -87,11 +87,11 @@ public class AttackReduceModule extends Module {
    private String ao = "";
    private long ap = 0L;
    private int aq = 0;
-   private I__49 ar;
-   private K__4b as;
+   private AttackReductionState ar;
+   private TimedAttackState as;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.y();
       this.ar = null;
       this.al = false;
@@ -102,21 +102,21 @@ public class AttackReduceModule extends Module {
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.D();
       this.t();
       this.A();
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       this.D();
       this.t();
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE) {
          this.L++;
          if (!this.I()) {
             this.b(false);
@@ -133,19 +133,19 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   @b
-   public void a(R__52 var1) {
-      if (this.a(var1.c())) {
-         var1.a(true);
+   @Subscribe
+   public void onIncomingPacket(IncomingPacketEvent paramIncomingPacketEvent) {
+      if (this.a(paramIncomingPacketEvent.getPacket())) {
+         paramIncomingPacketEvent.setCancelled(true);
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
-      this.b(var1);
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      this.b(paramRenderHudEvent);
    }
 
-   private boolean a(Packet<?> var1) {
+   private boolean a(Packet<?> paramPacket) {
       if (this.ad) {
          return false;
       } else {
@@ -159,8 +159,8 @@ public class AttackReduceModule extends Module {
          }
 
          if (!this.H()) {
-            if (this.ac && var1 instanceof ClientboundPingPacket) {
-               this.ae.add(var1);
+            if (this.ac && paramPacket instanceof ClientboundPingPacket) {
+               this.ae.add(paramPacket);
                this.a("世界切换同步清理", false, true);
                return true;
             } else {
@@ -168,23 +168,23 @@ public class AttackReduceModule extends Module {
             }
          } else if (!this.I() && !this.ac) {
             return false;
-         } else if (this.b(var1)) {
+         } else if (this.b(paramPacket)) {
             return true;
          } else if (!this.I()) {
             return false;
          } else {
-            this.f(var1);
-            this.g(var1);
-            this.h(var1);
+            this.f(paramPacket);
+            this.g(paramPacket);
+            this.h(paramPacket);
             return false;
          }
       }
    }
 
-   private boolean b(Packet<?> var1) {
+   private boolean b(Packet<?> paramPacket) {
       if (this.ad) {
          return false;
-      } else if (this.c(var1)) {
+      } else if (this.c(paramPacket)) {
          if (this.ac) {
             this.f("世界/连接边界");
          } else {
@@ -193,14 +193,14 @@ public class AttackReduceModule extends Module {
 
          this.D();
          return false;
-      } else if (var1 instanceof ClientboundPlayerPositionPacket) {
+      } else if (paramPacket instanceof ClientboundPlayerPositionPacket) {
          this.f("服务端位置校正");
          return false;
       } else if (this.ac) {
-         boolean var5 = var1 instanceof ClientboundPingPacket;
-         if (var5 || !this.af && this.d(var1)) {
-            this.ae.add(var1);
-            if (this.A.l() && this.ae.size() >= 512) {
+         boolean localBoolean = paramPacket instanceof ClientboundPingPacket;
+         if (localBoolean || !this.af && this.d(paramPacket)) {
+            this.ae.add(paramPacket);
+            if (this.settingChokeBufferProtection.getValue() && this.ae.size() >= 512) {
                this.a("缓存上限保护", true, true);
             } else if (System.currentTimeMillis() - this.ai >= (long)this.aj * 50L) {
                this.a("设定延迟到期", true, true);
@@ -210,11 +210,11 @@ public class AttackReduceModule extends Module {
          } else {
             return false;
          }
-      } else if (this.c() && this.I() && !this.J() && !this.q() && b.player.isAlive() && System.currentTimeMillis() >= this.ap && this.d(var1)) {
-         Vec3 var2 = this.e(var1);
-         if (var2 != null && !(var2.y <= 0.0) && (var2.x != 0.0 || var2.z != 0.0)) {
-            ClientPacketListener var3 = b.getConnection();
-            if (var3 == null) {
+      } else if (this.c() && this.I() && !this.J() && !this.q() && minecraft.player.isAlive() && System.currentTimeMillis() >= this.ap && this.d(paramPacket)) {
+         Vec3 localVec3 = this.e(paramPacket);
+         if (localVec3 != null && !(localVec3.y <= 0.0) && (localVec3.x != 0.0 || localVec3.z != 0.0)) {
+            ClientPacketListener localClientPacketListener = minecraft.getConnection();
+            if (localClientPacketListener == null) {
                return false;
             } else {
                if (this.K == this.J || this.L - this.M > 5) {
@@ -223,19 +223,19 @@ public class AttackReduceModule extends Module {
 
                this.M = this.L;
                this.R = 0.0;
-               this.h(var1);
+               this.h(paramPacket);
                this.y();
-               J__4a var4 = new J__4a(var3, b.level, b.player);
+               ClientWorldContext localClientWorldContext = new ClientWorldContext(localClientPacketListener, minecraft.level, minecraft.player);
                this.ae.clear();
-               this.ae.add(var1);
+               this.ae.add(paramPacket);
                this.af = false;
                this.ac = true;
                this.ah = this.L;
                this.ai = System.currentTimeMillis();
-               this.aj = a(Math.round(this.B.p()), 1, 40);
-               this.as = new K__4b(this.ai, this.aj * 50);
+               this.aj = a(Math.round(this.settingChokeTimeout.getValue()), 1, 40);
+               this.as = new TimedAttackState(this.ai, this.aj * 50);
                this.ak = this.J;
-               this.ag = var4;
+               this.ag = localClientWorldContext;
                this.an = true;
                this.al = false;
                this.ar = null;
@@ -251,65 +251,65 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   private boolean c(Packet<?> var1) {
-      return var1 instanceof ClientboundRespawnPacket
-         || var1 instanceof ClientboundLoginPacket
-         || var1 instanceof ClientboundDisconnectPacket
-         || var1 instanceof ClientboundTransferPacket
-         || var1 instanceof ClientboundStartConfigurationPacket;
+   private boolean c(Packet<?> paramPacket) {
+      return paramPacket instanceof ClientboundRespawnPacket
+         || paramPacket instanceof ClientboundLoginPacket
+         || paramPacket instanceof ClientboundDisconnectPacket
+         || paramPacket instanceof ClientboundTransferPacket
+         || paramPacket instanceof ClientboundStartConfigurationPacket;
    }
 
-   private boolean d(Packet<?> var1) {
-      if (this.H() && var1 instanceof ClientboundSetEntityMotionPacket var2 && var2.getId() == b.player.getId()) {
+   private boolean d(Packet<?> paramPacket) {
+      if (this.H() && paramPacket instanceof ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket && localClientboundSetEntityMotionPacket.getId() == minecraft.player.getId()) {
          return true;
       }
 
       return false;
    }
 
-   private Vec3 e(Packet<?> var1) {
-      if (!this.d(var1)) {
+   private Vec3 e(Packet<?> paramPacket) {
+      if (!this.d(paramPacket)) {
          return null;
       } else {
-         ClientboundSetEntityMotionPacket var2 = (ClientboundSetEntityMotionPacket)var1;
-         Vec3 var3 = var2.getMovement();
-         return new Vec3(var3.x * 8000.0, var3.y * 8000.0, var3.z * 8000.0);
+         ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket = (ClientboundSetEntityMotionPacket)paramPacket;
+         Vec3 localVec3 = localClientboundSetEntityMotionPacket.getMovement();
+         return new Vec3(localVec3.x * 8000.0, localVec3.y * 8000.0, localVec3.z * 8000.0);
       }
    }
 
    private boolean c() {
-      return this.z.l();
+      return this.settingChokeVelocity.getValue();
    }
 
    private boolean q() {
-      BlinkModule var1 = (BlinkModule)NavenClient.b().h().a(BlinkModule.class);
-      return var1 != null && var1.m();
+      BlinkModule localBlinkModule = (BlinkModule)NavenClient.getInstance().getModuleManager().getModule(BlinkModule.class);
+      return localBlinkModule != null && localBlinkModule.isEnabled();
    }
 
-   private boolean a(J__4a var1) {
-      return var1 != null && this.H() && this.a(var1.b, b.level) && this.a(var1.c, b.player) && this.a(var1.a, b.getConnection());
+   private boolean a(ClientWorldContext paramClientWorldContext) {
+      return paramClientWorldContext != null && this.H() && this.a(paramClientWorldContext.clientLevel, minecraft.level) && this.a(paramClientWorldContext.localPlayer, minecraft.player) && this.a(paramClientWorldContext.a, minecraft.getConnection());
    }
 
    private boolean r() {
-      return this.ag != null && this.a(this.ag.a, b.getConnection());
+      return this.ag != null && this.a(this.ag.a, minecraft.getConnection());
    }
 
-   private boolean a(Object var1, Object var2) {
-      return var1 == var2 || var1 != null && var1.equals(var2);
+   private boolean a(Object paramObject, Object paramObject2) {
+      return paramObject == paramObject2 || paramObject != null && paramObject.equals(paramObject2);
    }
 
-   private void a(String var1, boolean var2, boolean var3) {
+   private void a(String paramString, boolean paramBoolean, boolean paramBoolean2) {
       if (this.ac) {
-         if (!this.al || !this.an || var2 && this.an && "缓存上限保护".equals(var1)) {
-            this.ao = var1;
+         if (!this.al || !this.an || paramBoolean && this.an && "缓存上限保护".equals(paramString)) {
+            this.ao = paramString;
          }
 
          this.al = true;
-         if (!var2) {
+         if (!paramBoolean) {
             this.an = false;
          }
 
-         if (var3) {
+         if (paramBoolean2) {
             this.s();
          }
       }
@@ -318,12 +318,12 @@ public class AttackReduceModule extends Module {
    private void s() {
       if (!this.am) {
          this.am = true;
-         int var1 = ++this.aq;
+         int localInt = ++this.aq;
          this.a(this::c);
       }
    }
 
-   private void b(boolean var1) {
+   private void b(boolean paramBoolean) {
       if (!this.ad) {
          if (this.ac && !this.a(this.ag)) {
             if (!this.r()) {
@@ -335,8 +335,8 @@ public class AttackReduceModule extends Module {
             this.f("玩家/世界上下文变化");
          }
 
-         boolean var2 = this.H() && this.I() && this.c() && !this.J() && !this.q() && b.player.isAlive();
-         if (!var2) {
+         boolean localBoolean = this.H() && this.I() && this.c() && !this.J() && !this.q() && minecraft.player.isAlive();
+         if (!localBoolean) {
             this.d("模块关闭/暂停/玩家无效");
          }
 
@@ -345,8 +345,8 @@ public class AttackReduceModule extends Module {
          }
 
          if (this.ac) {
-            if (var2 && b.isSameThread()) {
-               if (var1) {
+            if (localBoolean && minecraft.isSameThread()) {
+               if (paramBoolean) {
                   this.F();
                }
 
@@ -354,7 +354,7 @@ public class AttackReduceModule extends Module {
                   this.a("发现有效目标", true, false);
                }
 
-               if (this.A.l() && this.ae.size() >= 512) {
+               if (this.settingChokeBufferProtection.getValue() && this.ae.size() >= 512) {
                   this.a("缓存上限保护", true, false);
                }
             }
@@ -364,8 +364,8 @@ public class AttackReduceModule extends Module {
             }
 
             if (this.al) {
-               if (var1 && b.isSameThread()) {
-                  this.c(var2);
+               if (paramBoolean && minecraft.isSameThread()) {
+                  this.c(localBoolean);
                } else {
                   this.a(this.ao, this.an, true);
                }
@@ -374,58 +374,58 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   private void a(Packet<?> var1, ClientGamePacketListener var2) {
-      ((Packet<ClientGamePacketListener>)(Packet<?>)var1).handle(var2);
+   private void a(Packet<?> paramPacket, ClientGamePacketListener paramClientGamePacketListener) {
+      ((Packet<ClientGamePacketListener>)(Packet<?>)paramPacket).handle(paramClientGamePacketListener);
    }
 
-   private void c(boolean var1) {
+   private void c(boolean paramBoolean) {
       if (this.ac && !this.ad) {
-         int var2 = this.ae.size();
-         int var3 = 0;
-         int var4 = this.ak;
-         J__4a var5 = this.ag;
-         String var6 = this.ao;
-         long var7 = System.currentTimeMillis() - this.ai;
-         long var9 = (long)this.aj * 50L;
-         boolean var11 = this.an && var1;
+         int localInt = this.ae.size();
+         int localInt2 = 0;
+         int localInt3 = this.ak;
+         ClientWorldContext localClientWorldContext = this.ag;
+         String localString = this.ao;
+         long localLong = System.currentTimeMillis() - this.ai;
+         long localLong2 = (long)this.aj * 50L;
+         boolean localBoolean = this.an && paramBoolean;
          this.ad = true;
          this.af = true;
 
          try {
-            for (Packet var13 : this.ae) {
-               if (!this.a(var5.a, b.getConnection())) {
-                  var11 = false;
+            for (Packet localPacket : this.ae) {
+               if (!this.a(localClientWorldContext.a, minecraft.getConnection())) {
+                  localBoolean = false;
                   break;
                }
 
-               if (this.af && !(var13 instanceof ClientboundPingPacket)) {
-                  var3++;
+               if (this.af && !(localPacket instanceof ClientboundPingPacket)) {
+                  localInt2++;
                } else {
                   try {
-                     this.a(var13, var5.a);
-                  } catch (Exception var18) {
-                     var11 = false;
-                     this.j("choke 回放学包异常 " + var18);
+                     this.a(localPacket, localClientWorldContext.a);
+                  } catch (Exception caughtException) {
+                     localBoolean = false;
+                     this.j("choke 回放学包异常 " + caughtException);
                   }
                }
             }
 
-            var11 = var11 && this.an && this.a(var5) && b.player.isAlive();
+            localBoolean = localBoolean && this.an && this.a(localClientWorldContext) && minecraft.player.isAlive();
          } finally {
             this.ad = false;
             this.t();
          }
 
-         var11 = var11 && var4 == this.J;
-         if (var11) {
-            this.ar = new I__49(var4, this.L, true, var5);
+         localBoolean = localBoolean && localInt3 == this.J;
+         if (localBoolean) {
+            this.ar = new AttackReductionState(localInt3, this.L, true, localClientWorldContext);
          } else {
             this.K = this.J;
             this.y();
          }
 
-         this.h("choke 已释放 " + (var2 - var3) + " 个包" + (var3 > 0 ? "，丢弃击退 " + var3 : "") + "，原因 " + var6 + "，耗时 " + var7 + "ms（计划 " + var9 + "ms），攻击=" + var11);
-         if (var11) {
+         this.h("choke 已释放 " + (localInt - localInt2) + " 个包" + (localInt2 > 0 ? "，丢弃击退 " + localInt2 : "") + "，原因 " + localString + "，耗时 " + localLong + "ms（计划 " + localLong2 + "ms），攻击=" + localBoolean);
+         if (localBoolean) {
             this.F();
             this.w();
             this.x();
@@ -433,24 +433,24 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   private void d(String var1) {
-      boolean var2 = this.ac || this.ar != null;
+   private void d(String paramString) {
+      boolean localBoolean = this.ac || this.ar != null;
       this.ar = null;
       this.ap = System.currentTimeMillis() + 250L;
-      if (var2) {
+      if (localBoolean) {
          this.K = this.J;
          this.y();
       }
 
-      this.a(var1, false, true);
+      this.a(paramString, false, true);
    }
 
-   private void f(String var1) {
+   private void f(String paramString) {
       if (this.ac) {
          this.af = true;
       }
 
-      this.d(var1);
+      this.d(paramString);
    }
 
    private void t() {
@@ -467,10 +467,10 @@ public class AttackReduceModule extends Module {
       this.aq++;
    }
 
-   private boolean f(Packet<?> var1) {
-      if (!(var1 instanceof ClientboundDamageEventPacket var2)) {
+   private boolean f(Packet<?> paramPacket) {
+      if (!(paramPacket instanceof ClientboundDamageEventPacket localClientboundDamageEventPacket)) {
          return false;
-      } else if (!this.H() || var2.entityId() != b.player.getId()) {
+      } else if (!this.H() || localClientboundDamageEventPacket.entityId() != minecraft.player.getId()) {
          return true;
       } else if (!this.ac && (this.ar == null || this.ar.a != this.J || this.K == this.J)) {
          this.u();
@@ -480,10 +480,10 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   private boolean g(Packet<?> var1) {
-      if (!(var1 instanceof ClientboundHurtAnimationPacket var2)) {
+   private boolean g(Packet<?> paramPacket) {
+      if (!(paramPacket instanceof ClientboundHurtAnimationPacket localClientboundHurtAnimationPacket)) {
          return false;
-      } else if (!this.H() || var2.id() != b.player.getId()) {
+      } else if (!this.H() || localClientboundHurtAnimationPacket.id() != minecraft.player.getId()) {
          return true;
       } else if (!this.ac && (this.ar == null || !this.ar.c || this.ar.a != this.J)) {
          this.u();
@@ -493,17 +493,17 @@ public class AttackReduceModule extends Module {
       }
    }
 
-   private void h(Packet<?> var1) {
-      if (var1 instanceof ClientboundSetEntityMotionPacket var2 && this.H()) {
-         Vec3 var3 = var2.getMovement();
-         this.O = var3.x * 8000.0;
-         this.P = var3.y * 8000.0;
-         this.Q = var3.z * 8000.0;
-         double var4 = Math.max(Math.abs(this.O), Math.max(Math.abs(this.P), Math.abs(this.Q)));
-         this.R = Math.max(this.R, var4);
+   private void h(Packet<?> paramPacket) {
+      if (paramPacket instanceof ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket && this.H()) {
+         Vec3 localVec3 = localClientboundSetEntityMotionPacket.getMovement();
+         this.O = localVec3.x * 8000.0;
+         this.P = localVec3.y * 8000.0;
+         this.Q = localVec3.z * 8000.0;
+         double localDouble = Math.max(Math.abs(this.O), Math.max(Math.abs(this.P), Math.abs(this.Q)));
+         this.R = Math.max(this.R, localDouble);
          this.N = this.L;
-         if (this.G.l()) {
-            this.h("S27 entity=" + var2.getId() + " tick=" + this.L + " x=" + this.O + " y=" + this.P + " z=" + this.Q + " max=" + this.R);
+         if (this.settingMotionPacketDebug.getValue()) {
+            this.h("S27 entity=" + localClientboundSetEntityMotionPacket.getId() + " tick=" + this.L + " x=" + this.O + " y=" + this.P + " z=" + this.Q + " max=" + this.R);
          }
 
          return;
@@ -521,7 +521,7 @@ public class AttackReduceModule extends Module {
    }
 
    private int v() {
-      return Math.max(1, (int)Math.floor((double)this.t.p()));
+      return Math.max(1, (int)Math.floor((double)this.settingAttackCount.getValue()));
    }
 
    private void w() {
@@ -533,42 +533,42 @@ public class AttackReduceModule extends Module {
          } else if (this.K == this.J) {
             this.ar = null;
          } else {
-            int var1 = this.ar != null && this.ar.a == this.J ? this.ar.b : this.M;
-            if (this.L - var1 > 5) {
+            int localInt = this.ar != null && this.ar.a == this.J ? this.ar.b : this.M;
+            if (this.L - localInt > 5) {
                this.K = this.J;
                this.R = 0.0;
             } else if (this.R < 1000.0) {
                this.h("跳过触发：协议击退过小 " + this.R + " lastMotionTick=" + this.N);
                this.K = this.J;
-            } else if (this.v.l() && !b.player.isSprinting()) {
+            } else if (this.settingRequireSprinting.getValue() && !minecraft.player.isSprinting()) {
                this.h("跳过触发：未疾跑");
                this.K = this.J;
             } else {
-               Entity var2 = this.G();
-               if (var2 == null) {
+               Entity localEntity = this.G();
+               if (localEntity == null) {
                   this.h("等待有效目标，不消耗攻击队列");
                } else {
-                  int var3 = this.v();
+                  int localInt2 = this.v();
                   this.K = this.J;
-                  if (this.y.l()) {
-                     KillAuraModule var4 = (KillAuraModule)NavenClient.b().h().a(KillAuraModule.class);
-                     if (var4 != null && var4.m()) {
+                  if (this.settingPauseAura.getValue()) {
+                     KillAuraModule localKillAuraModule = (KillAuraModule)NavenClient.getInstance().getModuleManager().getModule(KillAuraModule.class);
+                     if (localKillAuraModule != null && localKillAuraModule.isEnabled()) {
                         this.Z = true;
-                        var4.a(false);
+                        localKillAuraModule.setEnabled(false);
                      }
                   }
 
-                  this.S = var2;
-                  this.T = var3;
+                  this.S = localEntity;
+                  this.T = localInt2;
                   this.g(
                      "触发 AttackReduce：target="
-                        + this.g(var2)
+                        + this.g(localEntity)
                         + " distance="
-                        + String.format("%.2f", this.e(var2))
+                        + String.format("%.2f", this.e(localEntity))
                         + " maxVelocity="
                         + String.format("%.0f", this.R)
                         + " count="
-                        + var3
+                        + localInt2
                         + " mode=PerTick"
                   );
                   this.R = 0.0;
@@ -583,64 +583,64 @@ public class AttackReduceModule extends Module {
          if (this.J()) {
             this.y();
          } else if (this.T > 0) {
-            Entity var1 = this.S;
-            if (!this.d(var1)) {
+            Entity localEntity = this.S;
+            if (!this.d(localEntity)) {
                this.h("攻击队列取消：目标已失效");
                this.y();
-            } else if (this.e(var1) > (double)this.u.p()) {
+            } else if (this.e(localEntity) > (double)this.settingTargetRange.getValue()) {
                this.h("攻击队列取消：目标超过当前范围");
                this.y();
-            } else if (!this.f(var1)) {
+            } else if (!this.f(localEntity)) {
                this.h("攻击队列取消：目标被方块遮挡");
                this.y();
             } else if (!"PerTick".equals("OneTime")) {
-               int var4 = b.player.tickCount;
-               if (var4 != this.U) {
-                  if (!this.a(var1)) {
+               int localInt = minecraft.player.tickCount;
+               if (localInt != this.U) {
+                  if (!this.a(localEntity)) {
                      this.h("攻击队列取消：单次攻击失败");
                      this.y();
                   } else {
-                     this.U = var4;
+                     this.U = localInt;
                      this.T--;
                      if (this.T <= 0) {
-                        this.g("PerTick 攻击完成：" + this.g(var1) + " ×" + this.v());
+                        this.g("PerTick 攻击完成：" + this.g(localEntity) + " ×" + this.v());
                         this.y();
                      }
                   }
                }
             } else {
-               int var2 = this.T;
-               int var3 = 0;
+               int localInt2 = this.T;
+               int localInt3 = 0;
 
-               while (var3 < var2 && this.a(var1)) {
-                  var3++;
+               while (localInt3 < localInt2 && this.a(localEntity)) {
+                  localInt3++;
                }
 
-               this.g("OneTime 攻击完成：" + var3 + "/" + var2);
+               this.g("OneTime 攻击完成：" + localInt3 + "/" + localInt2);
                this.y();
             }
          }
       }
    }
 
-   private boolean a(Entity var1) {
-      if (this.d(var1) && this.H() && b.gameMode != null) {
+   private boolean a(Entity paramEntity) {
+      if (this.d(paramEntity) && this.H() && minecraft.gameMode != null) {
          this.z();
-         boolean var2 = this.Z;
+         boolean localBoolean = this.Z;
 
-         boolean var3;
+         boolean localBoolean2;
          try {
-            this.b(var1);
-            b.gameMode.attack(b.player, var1);
-            b.player.swing(InteractionHand.MAIN_HAND);
-            var3 = true;
+            this.b(paramEntity);
+            minecraft.gameMode.attack(minecraft.player, paramEntity);
+            minecraft.player.swing(InteractionHand.MAIN_HAND);
+            localBoolean2 = true;
          } finally {
-            if (var2) {
+            if (localBoolean) {
                this.A();
             }
          }
 
-         return var3;
+         return localBoolean2;
       } else {
          return false;
       }
@@ -653,11 +653,11 @@ public class AttackReduceModule extends Module {
    }
 
    private void z() {
-      if (this.y.l()) {
-         KillAuraModule var1 = (KillAuraModule)NavenClient.b().h().a(KillAuraModule.class);
-         if (var1 != null && var1.m()) {
+      if (this.settingPauseAura.getValue()) {
+         KillAuraModule localKillAuraModule = (KillAuraModule)NavenClient.getInstance().getModuleManager().getModule(KillAuraModule.class);
+         if (localKillAuraModule != null && localKillAuraModule.isEnabled()) {
             this.Z = true;
-            var1.a(false);
+            localKillAuraModule.setEnabled(false);
          }
       }
    }
@@ -665,65 +665,65 @@ public class AttackReduceModule extends Module {
    private void A() {
       if (this.Z) {
          this.Z = false;
-         KillAuraModule var1 = (KillAuraModule)NavenClient.b().h().a(KillAuraModule.class);
-         if (var1 != null && !var1.m()) {
-            var1.a(true);
+         KillAuraModule localKillAuraModule = (KillAuraModule)NavenClient.getInstance().getModuleManager().getModule(KillAuraModule.class);
+         if (localKillAuraModule != null && !localKillAuraModule.isEnabled()) {
+            localKillAuraModule.setEnabled(true);
          }
       }
    }
 
-   private boolean b(Entity var1) {
-      if (!this.D.l()) {
+   private boolean b(Entity paramEntity) {
+      if (!this.settingRotateToTarget.getValue()) {
          return true;
       } else {
-         double[] var2 = this.c(var1);
-         if (var2 == null) {
+         double[] localDoubleArray = this.c(paramEntity);
+         if (localDoubleArray == null) {
             return false;
          } else {
             this.B();
-            this.a((float)var2[0], (float)var2[1]);
+            this.a((float)localDoubleArray[0], (float)localDoubleArray[1]);
             return true;
          }
       }
    }
 
-   private double[] c(Entity var1) {
+   private double[] c(Entity paramEntity) {
       if (!this.H()) {
          return null;
       } else {
-         double var2 = var1.getX() + (var1.getX() - var1.xOld) * 0.5 - b.player.getX();
-         double var4 = var1.getY() + (double)var1.getEyeHeight() - (b.player.getY() + (double)b.player.getEyeHeight());
-         double var6 = var1.getZ() + (var1.getZ() - var1.zOld) * 0.5 - b.player.getZ();
-         double var8 = Math.sqrt(var2 * var2 + var6 * var6);
-         double var10 = Math.toDegrees(Math.atan2(var6, var2)) - 90.0;
-         double var12 = -Math.toDegrees(Math.atan2(var4, var8));
-         return Double.isFinite(var10) && Double.isFinite(var12) ? new double[]{a(var10, -180.0, 180.0), a(var12, -90.0, 90.0)} : null;
+         double localDouble = paramEntity.getX() + (paramEntity.getX() - paramEntity.xOld) * 0.5 - minecraft.player.getX();
+         double localDouble2 = paramEntity.getY() + (double)paramEntity.getEyeHeight() - (minecraft.player.getY() + (double)minecraft.player.getEyeHeight());
+         double localDouble3 = paramEntity.getZ() + (paramEntity.getZ() - paramEntity.zOld) * 0.5 - minecraft.player.getZ();
+         double localDouble4 = Math.sqrt(localDouble * localDouble + localDouble3 * localDouble3);
+         double localDouble5 = Math.toDegrees(Math.atan2(localDouble3, localDouble)) - 90.0;
+         double localDouble6 = -Math.toDegrees(Math.atan2(localDouble2, localDouble4));
+         return Double.isFinite(localDouble5) && Double.isFinite(localDouble6) ? new double[]{a(localDouble5, -180.0, 180.0), a(localDouble6, -90.0, 90.0)} : null;
       }
    }
 
    private void B() {
-      if (this.E.l() && !this.X && this.H()) {
-         this.V = b.player.getYRot();
-         this.W = b.player.getXRot();
-         this.Y = new J__4a(b.getConnection(), b.level, b.player);
+      if (this.settingRestoreRotation.getValue() && !this.X && this.H()) {
+         this.V = minecraft.player.getYRot();
+         this.W = minecraft.player.getXRot();
+         this.Y = new ClientWorldContext(minecraft.getConnection(), minecraft.level, minecraft.player);
          this.X = true;
       }
    }
 
    private void C() {
       if (this.X) {
-         float var1 = this.V;
-         float var2 = this.W;
-         J__4a var3 = this.Y;
+         float localFloat = this.V;
+         float localFloat2 = this.W;
+         ClientWorldContext localClientWorldContext = this.Y;
          this.X = false;
          this.Y = null;
-         this.b(() -> this.a(var3, var1, var2));
+         this.b(() -> this.a(localClientWorldContext, localFloat, localFloat2));
       }
    }
 
-   private void a(float var1, float var2) {
-      if (b.getConnection() != null) {
-         b.getConnection().send(new Rot(var1, var2, b.player.onGround(), false));
+   private void a(float paramFloat, float paramFloat2) {
+      if (minecraft.getConnection() != null) {
+         minecraft.getConnection().send(new Rot(paramFloat, paramFloat2, minecraft.player.onGround(), false));
       }
    }
 
@@ -747,86 +747,86 @@ public class AttackReduceModule extends Module {
       this.ab = "";
    }
 
-   private void a(Runnable var1) {
+   private void a(Runnable paramRunnable) {
       try {
-         b.schedule(var1);
-      } catch (Exception var3) {
-         this.j("无法调度到客户端主线程 " + var3);
+         minecraft.schedule(paramRunnable);
+      } catch (Exception caughtException) {
+         this.j("无法调度到客户端主线程 " + caughtException);
       }
    }
 
-   private void b(Runnable var1) {
-      if (b.isSameThread()) {
-         var1.run();
+   private void b(Runnable paramRunnable) {
+      if (minecraft.isSameThread()) {
+         paramRunnable.run();
       } else {
-         this.a(var1);
+         this.a(paramRunnable);
       }
    }
 
-   private void b(dz__647a var1) {
-      if (this.C.l() && var1 != null && var1.b() != null) {
-         K__4b var2 = this.as;
-         if (var2 != null && b.screen == null) {
-            short var3 = 140;
-            byte var4 = 14;
-            float var5 = (float)Math.round((double)(b.getWindow().getGuiScaledWidth() - var3) / 2.0);
-            float var6 = 55.0F;
-            long var7 = System.currentTimeMillis();
-            float var9 = (float)a((double)(var7 - var2.a) / Math.max(1.0, (double)var2.b), 0.0, 1.0);
-            double var10 = (1.0 - (double)var9) * (double)var2.b / 1000.0;
-            String var12 = String.format("%.2fs", var10);
-            int var13 = this.ac && this.al ? -5031366 : -6935251;
-            dK__644b.b(var1.b(), var5, var6, (float)var3, (float)var4, 3.0F, 1076110372);
-            dK__644b.b(var1.b(), var5, var6, (float)var3, (float)var4, 3.0F, -870046684);
-            if (var9 > 0.0F) {
-               dK__644b.b(var1.b(), var5, var6, (float)var3 * var9, (float)var4, 3.0F, var13);
+   private void b(RenderHudEvent paramRenderHudEvent) {
+      if (this.settingChokeIndicator.getValue() && paramRenderHudEvent != null && paramRenderHudEvent.getGuiGraphics() != null) {
+         TimedAttackState localTimedAttackState = this.as;
+         if (localTimedAttackState != null && minecraft.screen == null) {
+            short localShort = 140;
+            byte localByte = 14;
+            float localFloat = (float)Math.round((double)(minecraft.getWindow().getGuiScaledWidth() - localShort) / 2.0);
+            float localFloat2 = 55.0F;
+            long localLong = System.currentTimeMillis();
+            float localFloat3 = (float)a((double)(localLong - localTimedAttackState.a) / Math.max(1.0, (double)localTimedAttackState.b), 0.0, 1.0);
+            double localDouble = (1.0 - (double)localFloat3) * (double)localTimedAttackState.b / 1000.0;
+            String localString = String.format("%.2fs", localDouble);
+            int localInt = this.ac && this.al ? -5031366 : -6935251;
+            RenderUtils.b(paramRenderHudEvent.getGuiGraphics(), localFloat, localFloat2, (float)localShort, (float)localByte, 3.0F, 1076110372);
+            RenderUtils.b(paramRenderHudEvent.getGuiGraphics(), localFloat, localFloat2, (float)localShort, (float)localByte, 3.0F, -870046684);
+            if (localFloat3 > 0.0F) {
+               RenderUtils.b(paramRenderHudEvent.getGuiGraphics(), localFloat, localFloat2, (float)localShort * localFloat3, (float)localByte, 3.0F, localInt);
             }
 
-            var1.b()
-               .drawString(b.font, var12, (int)(var5 + (float)(var3 - b.font.width(var12)) / 2.0F), (int)(var6 + (float)(var4 - 9) / 2.0F + 1.0F), -1, true);
+            paramRenderHudEvent.getGuiGraphics()
+               .drawString(minecraft.font, localString, (int)(localFloat + (float)(localShort - minecraft.font.width(localString)) / 2.0F), (int)(localFloat2 + (float)(localByte - 9) / 2.0F + 1.0F), -1, true);
          }
       }
    }
 
-   private boolean a(Player var1) {
-      return var1 != null && this.H() && var1 != b.player && var1.isAlive() && !var1.isRemoved() ? !var1.isSpectator() : false;
+   private boolean a(Player paramPlayer) {
+      return paramPlayer != null && this.H() && paramPlayer != minecraft.player && paramPlayer.isAlive() && !paramPlayer.isRemoved() ? !paramPlayer.isSpectator() : false;
    }
 
-   private boolean d(Entity var1) {
-      if (var1 instanceof Player var2 && this.a(var2)) {
+   private boolean d(Entity paramEntity) {
+      if (paramEntity instanceof Player localPlayer && this.a(localPlayer)) {
          return true;
       }
 
       return false;
    }
 
-   private double e(Entity var1) {
-      return var1 != null && this.H() ? (double)b.player.distanceTo(var1) : 999999.0;
+   private double e(Entity paramEntity) {
+      return paramEntity != null && this.H() ? (double)minecraft.player.distanceTo(paramEntity) : 999999.0;
    }
 
-   private boolean f(Entity var1) {
-      return var1 != null && this.H() && b.player.hasLineOfSight(var1);
+   private boolean f(Entity paramEntity) {
+      return paramEntity != null && this.H() && minecraft.player.hasLineOfSight(paramEntity);
    }
 
    private Player E() {
       if (!this.H()) {
          return null;
       } else {
-         float var1 = this.u.p();
-         Player var2 = null;
-         double var3 = (double)var1;
+         float localFloat = this.settingTargetRange.getValue();
+         Player localPlayer = null;
+         double localDouble = (double)localFloat;
 
-         for (Player var6 : b.level.players()) {
-            if (this.a(var6)) {
-               double var7 = this.e(var6);
-               if (!(var7 > (double)var1) && !(var7 >= var3) && this.f(var6)) {
-                  var2 = var6;
-                  var3 = var7;
+         for (Player localPlayer2 : minecraft.level.players()) {
+            if (this.a(localPlayer2)) {
+               double localDouble2 = this.e(localPlayer2);
+               if (!(localDouble2 > (double)localFloat) && !(localDouble2 >= localDouble) && this.f(localPlayer2)) {
+                  localPlayer = localPlayer2;
+                  localDouble = localDouble2;
                }
             }
          }
 
-         return var2;
+         return localPlayer;
       }
    }
 
@@ -835,103 +835,103 @@ public class AttackReduceModule extends Module {
          this.H = null;
          this.I = -1;
       } else {
-         Player var1 = this.E();
-         int var2 = var1 == null ? -1 : var1.getId();
-         if (var2 == this.I) {
-            this.H = var1;
+         Player localPlayer = this.E();
+         int localInt = localPlayer == null ? -1 : localPlayer.getId();
+         if (localInt == this.I) {
+            this.H = localPlayer;
          } else {
-            this.H = var1;
-            this.I = var2;
-            if (var1 == null) {
+            this.H = localPlayer;
+            this.I = localInt;
+            if (localPlayer == null) {
                this.h("目标已清空");
             } else {
-               this.h("锁定目标：" + this.g(var1) + "，距离=" + String.format("%.2f", this.e(var1)));
+               this.h("锁定目标：" + this.g(localPlayer) + "，距离=" + String.format("%.2f", this.e(localPlayer)));
             }
          }
       }
    }
 
    private Entity G() {
-      Entity var1 = this.H;
-      if (this.d(var1) && !(this.e(var1) > (double)this.u.p())) {
-         return this.f(var1) ? var1 : null;
+      Entity localEntity = this.H;
+      if (this.d(localEntity) && !(this.e(localEntity) > (double)this.settingTargetRange.getValue())) {
+         return this.f(localEntity) ? localEntity : null;
       } else {
          return null;
       }
    }
 
-   private String g(Entity var1) {
-      return var1 == null ? "null" : var1.getName().getString();
+   private String g(Entity paramEntity) {
+      return paramEntity == null ? "null" : paramEntity.getName().getString();
    }
 
    private boolean H() {
-      return b.player != null && b.level != null && b.gameMode != null;
+      return minecraft.player != null && minecraft.level != null && minecraft.gameMode != null;
    }
 
    private boolean I() {
-      return this.m();
+      return this.isEnabled();
    }
 
    private boolean J() {
-      if (this.w.l()) {
-         ScaffoldModule var1 = (ScaffoldModule)NavenClient.b().h().a(ScaffoldModule.class);
-         if (var1 != null && var1.m()) {
+      if (this.settingNotDuringScaffold.getValue()) {
+         ScaffoldModule localScaffoldModule = (ScaffoldModule)NavenClient.getInstance().getModuleManager().getModule(ScaffoldModule.class);
+         if (localScaffoldModule != null && localScaffoldModule.isEnabled()) {
             return true;
          }
       }
 
-      return this.x.l() && b.player != null && b.player.isUsingItem();
+      return this.settingNotDuringEating.getValue() && minecraft.player != null && minecraft.player.isUsingItem();
    }
 
-   private void g(String var1) {
+   private void g(String paramString) {
       if (this.I()) {
-         bU__6255.a("[AttackReduce] " + var1);
+         ChatMessages.a("[AttackReduce] " + paramString);
       }
    }
 
-   private void h(String var1) {
-      if (this.F.l()) {
-         if (!var1.equals(this.aa)) {
-            this.aa = var1;
-            this.g(var1);
+   private void h(String paramString) {
+      if (this.settingDebug.getValue()) {
+         if (!paramString.equals(this.aa)) {
+            this.aa = paramString;
+            this.g(paramString);
          }
       }
    }
 
-   private void i(String var1) {
-      m.info("[AttackReduce] {}", var1);
+   private void i(String paramString) {
+      logger.info("[AttackReduce] {}", paramString);
    }
 
-   private void j(String var1) {
-      if (!var1.equals(this.ab)) {
-         this.ab = var1;
-         this.i(var1);
-         this.g(var1);
+   private void j(String paramString) {
+      if (!paramString.equals(this.ab)) {
+         this.ab = paramString;
+         this.i(paramString);
+         this.g(paramString);
       }
    }
 
-   private static double a(double var0, double var2, double var4) {
-      return Math.max(var2, Math.min(var4, var0));
+   private static double a(double paramDouble, double paramDouble2, double paramDouble3) {
+      return Math.max(paramDouble2, Math.min(paramDouble3, paramDouble));
    }
 
-   private static int a(int var0, int var1, int var2) {
-      return Math.max(var1, Math.min(var2, var0));
+   private static int a(int paramInt, int paramInt2, int paramInt3) {
+      return Math.max(paramInt2, Math.min(paramInt3, paramInt));
    }
 
-   private void a(J__4a var1, float var2, float var3) {
-      if (this.T == 0 && this.a(var1)) {
-         this.a(var2, var3);
+   private void a(ClientWorldContext paramClientWorldContext, float paramFloat, float paramFloat2) {
+      if (this.T == 0 && this.a(paramClientWorldContext)) {
+         this.a(paramFloat, paramFloat2);
       }
    }
 
-   private void c(int var1) {
-      if (var1 == this.aq) {
+   private void c(int paramInt) {
+      if (paramInt == this.aq) {
          this.am = false;
 
          try {
             this.b(true);
-         } catch (Exception var3) {
-            this.j("choke 调度异常 " + var3);
+         } catch (Exception caughtException) {
+            this.j("choke 调度异常 " + caughtException);
          }
       }
    }

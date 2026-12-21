@@ -6,22 +6,22 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AutoRod",
-   c = "Automatically casts a fishing rod at targets",
-   d = ModuleCategory.COMBAT
+   name = "AutoRod",
+   description = "Automatically casts a fishing rod at targets",
+   category = ModuleCategory.COMBAT
 )
 public class AutoRodModule extends Module {
-   public cm__636d m = cI__6349.a(this, "Range").a(5.0F).d(0.25F).b(2.0F).c(15.0F).a().d();
-   public cm__636d o = cI__6349.a(this, "FOV").a(360.0F).d(1.0F).b(0.0F).c(360.0F).a().d();
-   public cm__636d p = cI__6349.a(this, "TurnSpeed").a(90.0F).d(5.0F).b(5.0F).c(180.0F).a().d();
-   public cm__636d q = cI__6349.a(this, "PullbackTicks").a(12.0F).d(1.0F).b(3.0F).c(40.0F).a().d();
-   public cm__636d r = cI__6349.a(this, "Cooldown").a(10.0F).d(1.0F).b(0.0F).c(40.0F).a().d();
-   public cm__636d s = cI__6349.a(this, "SwitchDelay").a(1.0F).d(1.0F).b(0.0F).c(20.0F).a().d();
-   public cl__636c t = cI__6349.a(this, "SilentRotation").a(true).a().c();
+   public FloatValue settingRange = ValueBuilder.create(this, "Range").defaultValue(5.0F).increment(0.25F).minimum(2.0F).maximum(15.0F).build().asFloat();
+   public FloatValue settingFOV = ValueBuilder.create(this, "FOV").defaultValue(360.0F).increment(1.0F).minimum(0.0F).maximum(360.0F).build().asFloat();
+   public FloatValue settingTurnSpeed = ValueBuilder.create(this, "TurnSpeed").defaultValue(90.0F).increment(5.0F).minimum(5.0F).maximum(180.0F).build().asFloat();
+   public FloatValue settingPullbackTicks = ValueBuilder.create(this, "PullbackTicks").defaultValue(12.0F).increment(1.0F).minimum(3.0F).maximum(40.0F).build().asFloat();
+   public FloatValue settingCooldown = ValueBuilder.create(this, "Cooldown").defaultValue(10.0F).increment(1.0F).minimum(0.0F).maximum(40.0F).build().asFloat();
+   public FloatValue settingSwitchDelay = ValueBuilder.create(this, "SwitchDelay").defaultValue(1.0F).increment(1.0F).minimum(0.0F).maximum(20.0F).build().asFloat();
+   public BooleanValue settingSilentRotation = ValueBuilder.create(this, "SilentRotation").defaultValue(true).build().asBoolean();
    private boolean u;
    private int v;
    private int w = -1;
@@ -29,42 +29,42 @@ public class AutoRodModule extends Module {
    private boolean y;
    private int z = -1;
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (Module.b == null || Module.b.player == null || !Module.b.player.isUsingItem()) {
-         if (var1.a() == n__6e.PRE && b.player != null && b.level != null) {
-            long var2 = System.currentTimeMillis();
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (Module.minecraft == null || Module.minecraft.player == null || !Module.minecraft.player.isUsingItem()) {
+         if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null && minecraft.level != null) {
+            long localLong = System.currentTimeMillis();
             if (this.u) {
-               if (++this.v >= Math.round(this.q.p())) {
-                  if (this.w >= 0 && this.w != b.player.getInventory().getSelectedSlot()) {
-                     dT__6454.b(b.player.getInventory(), this.w);
+               if (++this.v >= Math.round(this.settingPullbackTicks.getValue())) {
+                  if (this.w >= 0 && this.w != minecraft.player.getInventory().getSelectedSlot()) {
+                     InteractionUtils.b(minecraft.player.getInventory(), this.w);
                   }
 
                   this.w = -1;
                   this.u = false;
-                  this.x = var2;
+                  this.x = localLong;
                }
             } else if (this.y) {
-               if (var2 - this.x >= (long)(this.s.p() * 50.0F)) {
+               if (localLong - this.x >= (long)(this.settingSwitchDelay.getValue() * 50.0F)) {
                   this.y = false;
                   this.c();
                }
-            } else if (var2 - this.x >= (long)(this.r.p() * 50.0F)) {
-               Entity var4 = this.r();
-               if (var4 != null) {
-                  int var5 = this.q();
-                  if (var5 >= 0) {
-                     int var6 = b.player.getInventory().getSelectedSlot();
-                     if (var6 != var5) {
-                        this.w = var6;
-                        this.z = var5;
-                        dT__6454.b(b.player.getInventory(), var5);
+            } else if (localLong - this.x >= (long)(this.settingCooldown.getValue() * 50.0F)) {
+               Entity localEntity = this.r();
+               if (localEntity != null) {
+                  int localInt = this.q();
+                  if (localInt >= 0) {
+                     int localInt2 = minecraft.player.getInventory().getSelectedSlot();
+                     if (localInt2 != localInt) {
+                        this.w = localInt2;
+                        this.z = localInt;
+                        InteractionUtils.b(minecraft.player.getInventory(), localInt);
                         this.y = true;
-                        this.x = var2;
-                        this.b(var4);
+                        this.x = localLong;
+                        this.b(localEntity);
                      } else {
                         this.w = -1;
-                        this.b(var4);
+                        this.b(localEntity);
                         this.c();
                      }
                   }
@@ -75,11 +75,11 @@ public class AutoRodModule extends Module {
    }
 
    private void c() {
-      Entity var1 = this.r();
-      if (var1 != null) {
-         this.b(var1);
-         dT__6454.b(b.gameMode, b.player, InteractionHand.MAIN_HAND);
-         b.player.swing(InteractionHand.MAIN_HAND);
+      Entity localEntity = this.r();
+      if (localEntity != null) {
+         this.b(localEntity);
+         InteractionUtils.b(minecraft.gameMode, minecraft.player, InteractionHand.MAIN_HAND);
+         minecraft.player.swing(InteractionHand.MAIN_HAND);
          this.u = true;
          this.v = 0;
          this.x = System.currentTimeMillis();
@@ -87,10 +87,10 @@ public class AutoRodModule extends Module {
    }
 
    private int q() {
-      for (int var1 = 0; var1 < 9; var1++) {
-         ItemStack var2 = b.player.getInventory().getItem(var1);
-         if (var2.is(Items.FISHING_ROD)) {
-            return var1;
+      for (int index = 0; index < 9; index++) {
+         ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+         if (localItemStack.is(Items.FISHING_ROD)) {
+            return index;
          }
       }
 
@@ -98,61 +98,61 @@ public class AutoRodModule extends Module {
    }
 
    private Entity r() {
-      double var1 = (double)(this.m.p() * this.m.p());
-      Player var3 = null;
+      double localDouble = (double)(this.settingRange.getValue() * this.settingRange.getValue());
+      Player localPlayer = null;
 
-      for (Player var5 : b.level.players()) {
-         if (var5 != b.player && var5.isAlive() && !var5.isSpectator() && this.a(var5)) {
-            double var6 = b.player.distanceToSqr(var5);
-            if (var6 <= var1) {
-               var3 = var5;
-               var1 = var6;
+      for (Player localPlayer2 : minecraft.level.players()) {
+         if (localPlayer2 != minecraft.player && localPlayer2.isAlive() && !localPlayer2.isSpectator() && this.a(localPlayer2)) {
+            double localDouble2 = minecraft.player.distanceToSqr(localPlayer2);
+            if (localDouble2 <= localDouble) {
+               localPlayer = localPlayer2;
+               localDouble = localDouble2;
             }
          }
       }
 
-      return var3;
+      return localPlayer;
    }
 
-   private boolean a(Entity var1) {
-      if (this.o.p() >= 360.0F) {
+   private boolean a(Entity paramEntity) {
+      if (this.settingFOV.getValue() >= 360.0F) {
          return true;
       } else {
-         Vec3 var2 = b.player.getEyePosition();
-         Vec3 var3 = var1.getBoundingBox().getCenter().subtract(var2);
-         double var4 = var3.length();
-         if (var4 <= 1.0E-4) {
+         Vec3 localVec3 = minecraft.player.getEyePosition();
+         Vec3 localVec32 = paramEntity.getBoundingBox().getCenter().subtract(localVec3);
+         double localDouble = localVec32.length();
+         if (localDouble <= 1.0E-4) {
             return true;
          } else {
-            double var6 = Math.max(-1.0, Math.min(1.0, b.player.getViewVector(1.0F).dot(var3.scale(1.0 / var4))));
-            return Math.toDegrees(Math.acos(var6)) <= (double)(this.o.p() * 0.5F);
+            double localDouble2 = Math.max(-1.0, Math.min(1.0, minecraft.player.getViewVector(1.0F).dot(localVec32.scale(1.0 / localDouble))));
+            return Math.toDegrees(Math.acos(localDouble2)) <= (double)(this.settingFOV.getValue() * 0.5F);
          }
       }
    }
 
-   private void b(Entity var1) {
-      Vec3 var2 = b.player.getEyePosition();
-      Vec3 var3 = new Vec3(var1.getX(), var1.getY() + (double)var1.getBbHeight() * 0.5, var1.getZ());
-      Vec3 var4 = var3.subtract(var2);
-      double var5 = Math.sqrt(var4.x * var4.x + var4.z * var4.z);
-      float var7 = (float)(Math.toDegrees(Math.atan2(var4.z, var4.x)) - 90.0);
-      float var8 = (float)(-Math.toDegrees(Math.atan2(var4.y, var5)));
-      if (this.t.l()) {
-         b.player.setYRot(var7);
-         b.player.setXRot(var8);
+   private void b(Entity paramEntity) {
+      Vec3 localVec3 = minecraft.player.getEyePosition();
+      Vec3 localVec32 = new Vec3(paramEntity.getX(), paramEntity.getY() + (double)paramEntity.getBbHeight() * 0.5, paramEntity.getZ());
+      Vec3 localVec33 = localVec32.subtract(localVec3);
+      double localDouble = Math.sqrt(localVec33.x * localVec33.x + localVec33.z * localVec33.z);
+      float localFloat = (float)(Math.toDegrees(Math.atan2(localVec33.z, localVec33.x)) - 90.0);
+      float localFloat2 = (float)(-Math.toDegrees(Math.atan2(localVec33.y, localDouble)));
+      if (this.settingSilentRotation.getValue()) {
+         minecraft.player.setYRot(localFloat);
+         minecraft.player.setXRot(localFloat2);
       } else {
-         b.player.setYRot(var7);
-         b.player.setXRot(var8);
+         minecraft.player.setYRot(localFloat);
+         minecraft.player.setXRot(localFloat2);
       }
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.u = false;
       this.v = 0;
       this.y = false;
-      if (this.w >= 0 && b.player != null) {
-         dT__6454.b(b.player.getInventory(), this.w);
+      if (this.w >= 0 && minecraft.player != null) {
+         InteractionUtils.b(minecraft.player.getInventory(), this.w);
       }
 
       this.w = -1;

@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.dr__6472;
+import a.Event;
+import a.UseItemRayTraceEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,10 +18,10 @@ public class MixinItem {
          target = "Lnet/minecraft/world/entity/player/Player;getYRot()F"
       )
    )
-   private static float hookRayTraceYRot(Player var0) {
-      dr__6472 var1 = new dr__6472(var0.getYRot(), var0.getXRot());
-      NavenClient.b().c().a((c2)var1);
-      return var1.a();
+   private static float hookRayTraceYRot(Player paramPlayer) {
+      UseItemRayTraceEvent localUseItemRayTraceEvent = new UseItemRayTraceEvent(paramPlayer.getYRot(), paramPlayer.getXRot());
+      NavenClient.getInstance().getEventBus().post((Event)localUseItemRayTraceEvent);
+      return localUseItemRayTraceEvent.getYaw();
    }
 
    @Redirect(
@@ -31,9 +31,9 @@ public class MixinItem {
          target = "Lnet/minecraft/world/entity/player/Player;getXRot()F"
       )
    )
-   private static float hookRayTraceXRot(Player var0) {
-      dr__6472 var1 = new dr__6472(var0.getYRot(), var0.getXRot());
-      NavenClient.b().c().a((c2)var1);
-      return var1.b();
+   private static float hookRayTraceXRot(Player paramPlayer) {
+      UseItemRayTraceEvent localUseItemRayTraceEvent = new UseItemRayTraceEvent(paramPlayer.getYRot(), paramPlayer.getXRot());
+      NavenClient.getInstance().getEventBus().post((Event)localUseItemRayTraceEvent);
+      return localUseItemRayTraceEvent.getPitch();
    }
 }

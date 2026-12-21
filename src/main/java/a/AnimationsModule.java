@@ -16,21 +16,21 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Animations",
-   c = "Old versions hitting animations with multiple styles",
-   d = ModuleCategory.RENDER
+   name = "Animations",
+   description = "Old versions hitting animations with multiple styles",
+   category = ModuleCategory.RENDER
 )
 public class AnimationsModule extends Module {
-   public final cm__636d m = cI__6349.a(this, "Position X").a(0.0F).b(-1.0F).c(1.0F).d(0.01F).a().d();
-   public final cm__636d o = cI__6349.a(this, "Position Y").a(0.0F).b(-1.0F).c(1.0F).d(0.01F).a().d();
-   public final cm__636d p = cI__6349.a(this, "Position Z").a(0.0F).b(-1.0F).c(1.0F).d(0.01F).a().d();
-   public final cl__636c q = cI__6349.a(this, "Custom Equipped Progress").a(false).a().c();
-   public final cm__636d r = cI__6349.a(this, "Equipped Progress").a(1.0F).d(0.01F).b(0.0F).c(1.0F).a(this::s).a().d();
-   public final cl__636c s = cI__6349.a(this, "Only KillAura").a(false).a().c();
+   public final FloatValue settingPositionX = ValueBuilder.create(this, "Position X").defaultValue(0.0F).minimum(-1.0F).maximum(1.0F).increment(0.01F).build().asFloat();
+   public final FloatValue settingPositionY = ValueBuilder.create(this, "Position Y").defaultValue(0.0F).minimum(-1.0F).maximum(1.0F).increment(0.01F).build().asFloat();
+   public final FloatValue settingPositionZ = ValueBuilder.create(this, "Position Z").defaultValue(0.0F).minimum(-1.0F).maximum(1.0F).increment(0.01F).build().asFloat();
+   public final BooleanValue settingCustomEquippedProgress = ValueBuilder.create(this, "Custom Equipped Progress").defaultValue(false).build().asBoolean();
+   public final FloatValue settingEquippedProgress = ValueBuilder.create(this, "Equipped Progress").defaultValue(1.0F).increment(0.01F).minimum(0.0F).maximum(1.0F).visibleWhen(this::s).build().asFloat();
+   public final BooleanValue settingOnlyKillAura = ValueBuilder.create(this, "Only KillAura").defaultValue(false).build().asBoolean();
    private static final int t = 4;
    private boolean u;
    private int v;
@@ -39,7 +39,7 @@ public class AnimationsModule extends Module {
    private boolean y;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.u = false;
       this.v = 0;
       this.w = 0.0F;
@@ -51,7 +51,7 @@ public class AnimationsModule extends Module {
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.v = 0;
       if (this.y) {
          NeoForge.EVENT_BUS.unregister(this);
@@ -59,9 +59,9 @@ public class AnimationsModule extends Module {
       }
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
          if (this.v > 0) {
             this.v--;
          }
@@ -71,127 +71,127 @@ public class AnimationsModule extends Module {
       }
    }
 
-   @b
-   public void a(W__57 var1) {
-      if (var1.e() == n__6e.POST && b.player != null && var1.c() != null) {
-         KillAuraModule var2 = (KillAuraModule)NavenClient.b().h().a(KillAuraModule.class);
-         if (var2 != null && var2.m() && KillAuraModule.r == var1.c()) {
+   @Subscribe
+   public void onAttackEntity(AttackEntityEvent paramAttackEntityEvent) {
+      if (paramAttackEntityEvent.getPhase() == EventPhase.POST && minecraft.player != null && paramAttackEntityEvent.getEntity() != null) {
+         KillAuraModule localKillAuraModule = (KillAuraModule)NavenClient.getInstance().getModuleManager().getModule(KillAuraModule.class);
+         if (localKillAuraModule != null && localKillAuraModule.isEnabled() && KillAuraModule.r == paramAttackEntityEvent.getEntity()) {
             this.v = 4;
          }
       }
    }
 
    @SubscribeEvent
-   public void a(RenderHandEvent var1) {
-      if (this.m() && b.player != null && b.level != null) {
-         if (var1.getHand() == InteractionHand.MAIN_HAND && this.r()) {
-            var1.setCanceled(true);
+   public void onRenderHand(RenderHandEvent paramRenderHandEvent) {
+      if (this.isEnabled() && minecraft.player != null && minecraft.level != null) {
+         if (paramRenderHandEvent.getHand() == InteractionHand.MAIN_HAND && this.r()) {
+            paramRenderHandEvent.setCanceled(true);
             this.a(
-               var1.getPartialTick(),
-               var1.getEquipProgress(),
-               var1.getSwingProgress(),
-               var1.getItemStack(),
-               var1.getPoseStack(),
-               var1.getSubmitNodeCollector(),
-               var1.getPackedLight()
+               paramRenderHandEvent.getPartialTick(),
+               paramRenderHandEvent.getEquipProgress(),
+               paramRenderHandEvent.getSwingProgress(),
+               paramRenderHandEvent.getItemStack(),
+               paramRenderHandEvent.getPoseStack(),
+               paramRenderHandEvent.getSubmitNodeCollector(),
+               paramRenderHandEvent.getPackedLight()
             );
          }
       }
    }
 
-   private void a(float var1, float var2, float var3, ItemStack var4, PoseStack var5, SubmitNodeCollector var6, int var7) {
-      LocalPlayer var8 = b.player;
-      if (var8 != null && !var4.isEmpty()) {
-         HumanoidArm var9 = var8.getMainArm();
-         int var10 = var9 == HumanoidArm.RIGHT ? 1 : -1;
-         boolean var11 = var9 != HumanoidArm.RIGHT;
-         var5.pushPose();
-         this.a(var5, var1, var2, var3, var10);
-         this.a(var8, var4, var11, var5, var6, var7);
-         var5.popPose();
+   private void a(float paramFloat, float paramFloat2, float paramFloat3, ItemStack paramItemStack, PoseStack paramPoseStack, SubmitNodeCollector paramSubmitNodeCollector, int paramInt) {
+      LocalPlayer localLocalPlayer = minecraft.player;
+      if (localLocalPlayer != null && !paramItemStack.isEmpty()) {
+         HumanoidArm localHumanoidArm = localLocalPlayer.getMainArm();
+         int localInt = localHumanoidArm == HumanoidArm.RIGHT ? 1 : -1;
+         boolean localBoolean = localHumanoidArm != HumanoidArm.RIGHT;
+         paramPoseStack.pushPose();
+         this.a(paramPoseStack, paramFloat, paramFloat2, paramFloat3, localInt);
+         this.a(localLocalPlayer, paramItemStack, localBoolean, paramPoseStack, paramSubmitNodeCollector, paramInt);
+         paramPoseStack.popPose();
       }
    }
 
-   private void a(AbstractClientPlayer var1, ItemStack var2, boolean var3, PoseStack var4, SubmitNodeCollector var5, int var6) {
-      if (!var2.isEmpty()) {
-         ItemStackRenderState var7 = new ItemStackRenderState();
-         ItemDisplayContext var8 = var3 ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
-         b.getItemModelResolver().updateForLiving(var7, var2, var8, var1);
-         var7.submit(var4, var5, var6, OverlayTexture.NO_OVERLAY, 0);
+   private void a(AbstractClientPlayer paramAbstractClientPlayer, ItemStack paramItemStack, boolean paramBoolean, PoseStack paramPoseStack, SubmitNodeCollector paramSubmitNodeCollector, int paramInt) {
+      if (!paramItemStack.isEmpty()) {
+         ItemStackRenderState localItemStackRenderState = new ItemStackRenderState();
+         ItemDisplayContext localItemDisplayContext = paramBoolean ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+         minecraft.getItemModelResolver().updateForLiving(localItemStackRenderState, paramItemStack, localItemDisplayContext, paramAbstractClientPlayer);
+         localItemStackRenderState.submit(paramPoseStack, paramSubmitNodeCollector, paramInt, OverlayTexture.NO_OVERLAY, 0);
       }
    }
 
    private void c() {
-      if (b.player != null) {
-         boolean var1 = b.options.keyUse.isDown();
+      if (minecraft.player != null) {
+         boolean localBoolean = minecraft.options.keyUse.isDown();
          if (this.v > 0) {
-            var1 = true;
+            localBoolean = true;
          }
 
-         if (this.s.l()) {
-            var1 = this.v > 0;
+         if (this.settingOnlyKillAura.getValue()) {
+            localBoolean = this.v > 0;
          }
 
-         this.u = var1;
+         this.u = localBoolean;
       }
    }
 
    private void q() {
       this.x = this.w;
-      float var1 = this.r() ? 1.0F : 0.0F;
-      this.w = this.w + Mth.clamp(var1 - this.w, -0.4F, 0.4F);
+      float localFloat = this.r() ? 1.0F : 0.0F;
+      this.w = this.w + Mth.clamp(localFloat - this.w, -0.4F, 0.4F);
    }
 
    private boolean r() {
-      if (!this.m()) {
+      if (!this.isEnabled()) {
          return false;
       } else {
-         LocalPlayer var1 = b.player;
-         if (var1 == null) {
+         LocalPlayer localLocalPlayer = minecraft.player;
+         if (localLocalPlayer == null) {
             return false;
-         } else if (!b4.a(var1.getMainHandItem())) {
+         } else if (!InventoryItemUtils.a(localLocalPlayer.getMainHandItem())) {
             return false;
          } else {
-            boolean var2 = false;
-            if (var1.isUsingItem() && var1.getUsedItemHand() == InteractionHand.OFF_HAND && !var1.getOffhandItem().is(Items.SHIELD)) {
-               var2 = true;
+            boolean localBoolean = false;
+            if (localLocalPlayer.isUsingItem() && localLocalPlayer.getUsedItemHand() == InteractionHand.OFF_HAND && !localLocalPlayer.getOffhandItem().is(Items.SHIELD)) {
+               localBoolean = true;
             }
 
-            boolean var3 = this.v > 0;
-            if (this.s.l()) {
-               return var3;
-            } else if (var3) {
+            boolean localBoolean2 = this.v > 0;
+            if (this.settingOnlyKillAura.getValue()) {
+               return localBoolean2;
+            } else if (localBoolean2) {
                return true;
             } else {
-               return var2 ? false : b.options.keyUse.isDown() || this.u;
+               return localBoolean ? false : minecraft.options.keyUse.isDown() || this.u;
             }
          }
       }
    }
 
-   private void a(PoseStack var1, float var2, float var3, float var4, int var5) {
-      float var6 = Mth.lerp(var2, this.x, this.w);
-      if (this.q.l()) {
-         var3 *= this.r.p();
-         var6 *= this.r.p();
+   private void a(PoseStack paramPoseStack, float paramFloat, float paramFloat2, float paramFloat3, int paramInt) {
+      float localFloat = Mth.lerp(paramFloat, this.x, this.w);
+      if (this.settingCustomEquippedProgress.getValue()) {
+         paramFloat2 *= this.settingEquippedProgress.getValue();
+         localFloat *= this.settingEquippedProgress.getValue();
       }
 
-      var1.translate(this.m.p(), this.o.p(), this.p.p());
-      var1.translate((float)var5 * 0.56F, -0.52F + var3 * -0.6F, -0.72F);
-      float var7 = Mth.sin(var4 * var4 * (float) Math.PI);
-      float var8 = Mth.sin(Mth.sqrt(var4) * (float) Math.PI);
-      var1.mulPose(Axis.YP.rotation((float)var5 * (45.0F + var7 * -20.0F) * (float) Math.PI / 180.0F));
-      var1.mulPose(Axis.ZP.rotation((float)var5 * var8 * -10.0F * (float) Math.PI / 180.0F));
-      var1.mulPose(Axis.XP.rotation(var8 * -80.0F * (float) Math.PI / 180.0F));
-      var1.mulPose(Axis.YP.rotation((float)var5 * -45.0F * (float) Math.PI / 180.0F));
-      var1.scale(0.9F, 0.9F, 0.9F);
-      var1.translate(-0.2F, 0.126F, 0.2F);
-      var1.mulPose(Axis.XP.rotation(-1.7845992F));
-      var1.mulPose(Axis.YP.rotation((float)var5 * 15.0F * (float) Math.PI / 180.0F));
-      var1.mulPose(Axis.ZP.rotation((float)var5 * 80.0F * (float) Math.PI / 180.0F));
+      paramPoseStack.translate(this.settingPositionX.getValue(), this.settingPositionY.getValue(), this.settingPositionZ.getValue());
+      paramPoseStack.translate((float)paramInt * 0.56F, -0.52F + paramFloat2 * -0.6F, -0.72F);
+      float localFloat2 = Mth.sin(paramFloat3 * paramFloat3 * (float) Math.PI);
+      float localFloat3 = Mth.sin(Mth.sqrt(paramFloat3) * (float) Math.PI);
+      paramPoseStack.mulPose(Axis.YP.rotation((float)paramInt * (45.0F + localFloat2 * -20.0F) * (float) Math.PI / 180.0F));
+      paramPoseStack.mulPose(Axis.ZP.rotation((float)paramInt * localFloat3 * -10.0F * (float) Math.PI / 180.0F));
+      paramPoseStack.mulPose(Axis.XP.rotation(localFloat3 * -80.0F * (float) Math.PI / 180.0F));
+      paramPoseStack.mulPose(Axis.YP.rotation((float)paramInt * -45.0F * (float) Math.PI / 180.0F));
+      paramPoseStack.scale(0.9F, 0.9F, 0.9F);
+      paramPoseStack.translate(-0.2F, 0.126F, 0.2F);
+      paramPoseStack.mulPose(Axis.XP.rotation(-1.7845992F));
+      paramPoseStack.mulPose(Axis.YP.rotation((float)paramInt * 15.0F * (float) Math.PI / 180.0F));
+      paramPoseStack.mulPose(Axis.ZP.rotation((float)paramInt * 80.0F * (float) Math.PI / 180.0F));
    }
 
    private Boolean s() {
-      return this.q.l();
+      return this.settingCustomEquippedProgress.getValue();
    }
 }

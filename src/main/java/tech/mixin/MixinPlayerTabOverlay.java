@@ -1,9 +1,9 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.cL__634c;
-import a.n__6e;
+import a.Event;
+import a.TabListTextEvent;
+import a.EventPhase;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin({PlayerTabOverlay.class})
 public abstract class MixinPlayerTabOverlay {
    @Shadow
-   public abstract Component getNameForDisplay(PlayerInfo var1);
+   public abstract Component getNameForDisplay(PlayerInfo paramPlayerInfo);
 
    @Redirect(
       method = {"render"},
@@ -29,11 +29,11 @@ public abstract class MixinPlayerTabOverlay {
          ordinal = 0
       )
    )
-   public List<FormattedCharSequence> hookHeader(Font var1, FormattedText var2, int var3) {
-      Component var4 = (Component)var2;
-      cL__634c var5 = new cL__634c(n__6e.HEADER, var4);
-      NavenClient.b().c().a((c2)var5);
-      return var1.split(var5.b(), var3);
+   public List<FormattedCharSequence> hookHeader(Font paramFont, FormattedText paramFormattedText, int paramInt) {
+      Component localComponent = (Component)paramFormattedText;
+      TabListTextEvent localTabListTextEvent = new TabListTextEvent(EventPhase.HEADER, localComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localTabListTextEvent);
+      return paramFont.split(localTabListTextEvent.getText(), paramInt);
    }
 
    @Redirect(
@@ -44,11 +44,11 @@ public abstract class MixinPlayerTabOverlay {
          ordinal = 1
       )
    )
-   public List<FormattedCharSequence> hookFooter(Font var1, FormattedText var2, int var3) {
-      Component var4 = (Component)var2;
-      cL__634c var5 = new cL__634c(n__6e.FOOTER, var4);
-      NavenClient.b().c().a((c2)var5);
-      return var1.split(var5.b(), var3);
+   public List<FormattedCharSequence> hookFooter(Font paramFont, FormattedText paramFormattedText, int paramInt) {
+      Component localComponent = (Component)paramFormattedText;
+      TabListTextEvent localTabListTextEvent = new TabListTextEvent(EventPhase.FOOTER, localComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localTabListTextEvent);
+      return paramFont.split(localTabListTextEvent.getText(), paramInt);
    }
 
    @Redirect(
@@ -58,10 +58,10 @@ public abstract class MixinPlayerTabOverlay {
          target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;getNameForDisplay(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;"
       )
    )
-   public Component hookName(PlayerTabOverlay var1, PlayerInfo var2) {
-      Component var3 = this.getNameForDisplay(var2);
-      cL__634c var4 = new cL__634c(n__6e.NAME, var3);
-      NavenClient.b().c().a((c2)var4);
-      return var4.b();
+   public Component hookName(PlayerTabOverlay paramPlayerTabOverlay, PlayerInfo paramPlayerInfo) {
+      Component localComponent = this.getNameForDisplay(paramPlayerInfo);
+      TabListTextEvent localTabListTextEvent = new TabListTextEvent(EventPhase.NAME, localComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localTabListTextEvent);
+      return localTabListTextEvent.getText();
    }
 }

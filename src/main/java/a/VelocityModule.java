@@ -25,24 +25,24 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.scores.PlayerTeam;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Velocity",
-   c = "OpenRise GrimVelocity / GrimReduceVelocity port",
-   d = ModuleCategory.COMBAT
+   name = "Velocity",
+   description = "OpenRise GrimVelocity / GrimReduceVelocity port",
+   category = ModuleCategory.COMBAT
 )
 public class VelocityModule extends Module {
-   public ck__636b m = cI__6349.a(this, "Mode").a("Grim", "Grim Reduce").a(0).a().f();
-   public cl__636c o = this.a("On Swing", false, this::B);
-   public cl__636c p = this.a("Target Players", true, this::A);
-   public cl__636c q = this.a("Target Invisibles", false, this::z);
-   public cl__636c r = this.a("Target Animals", false, this::y);
-   public cl__636c s = this.a("Target Mobs", false, this::x);
-   public cl__636c t = this.a("Target Teammates", true, this::w);
-   public cl__636c u = this.a("Debug", false, null);
-   static final Minecraft v = Minecraft.getInstance();
+   public ModeValue settingMode = ValueBuilder.create(this, "Mode").modes("Grim", "Grim Reduce").defaultValue(0).build().asMode();
+   public BooleanValue o = this.a("On Swing", false, this::B);
+   public BooleanValue p = this.a("Target Players", true, this::A);
+   public BooleanValue q = this.a("Target Invisibles", false, this::z);
+   public BooleanValue r = this.a("Target Animals", false, this::y);
+   public BooleanValue s = this.a("Target Mobs", false, this::x);
+   public BooleanValue t = this.a("Target Teammates", true, this::w);
+   public BooleanValue u = this.a("Debug", false, null);
+   static final Minecraft client = Minecraft.getInstance();
    private static volatile boolean w;
    private static volatile boolean x;
    private static volatile int y;
@@ -56,45 +56,45 @@ public class VelocityModule extends Module {
    static volatile boolean G;
    static volatile boolean H;
    private static volatile String I = "";
-   private static final c0 J = new c0();
+   private static final VelocityPacketListener J = new VelocityPacketListener();
 
    @Override
-   public void e() {
+   public void onEnable() {
       s();
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       s();
    }
 
-   @b
-   public void a(R__52 var1) {
-      if (v.player != null && v.level != null) {
-         if (this.m.b("Grim")) {
+   @Subscribe
+   public void onIncomingPacket(IncomingPacketEvent paramIncomingPacketEvent) {
+      if (client.player != null && client.level != null) {
+         if (this.settingMode.isMode("Grim")) {
             try {
-               Packet var2 = var1.c();
-               if (var2 instanceof ClientboundDamageEventPacket var9) {
-                  if (var9.entityId() == v.player.getId()) {
+               Packet localPacket = paramIncomingPacketEvent.getPacket();
+               if (localPacket instanceof ClientboundDamageEventPacket localClientboundDamageEventPacket) {
+                  if (localClientboundDamageEventPacket.entityId() == client.player.getId()) {
                      this.d("DamageEvent");
                   }
 
                   return;
                }
 
-               if (var2 instanceof ClientboundEntityEventPacket var8) {
-                  if (var8.getEventId() == 2 && b(var8.getEntity(v.level))) {
+               if (localPacket instanceof ClientboundEntityEventPacket localClientboundEntityEventPacket) {
+                  if (localClientboundEntityEventPacket.getEventId() == 2 && b(localClientboundEntityEventPacket.getEntity(client.level))) {
                      this.d("EntityEvent 2");
                   }
 
                   return;
                }
 
-               if (!(var2 instanceof ClientboundSetEntityMotionPacket var3)) {
+               if (!(localPacket instanceof ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket)) {
                   return;
                }
 
-               if (var3.getId() != v.player.getId()) {
+               if (localClientboundSetEntityMotionPacket.getId() != client.player.getId()) {
                   return;
                }
 
@@ -105,65 +105,65 @@ public class VelocityModule extends Module {
                w = false;
                x = true;
                y++;
-               if (this.u.l()) {
-                  String var4 = "unknown";
+               if (this.u.getValue()) {
+                  String localString = "unknown";
 
                   try {
-                     var4 = String.valueOf(v.player.getDeltaMovement());
-                  } catch (Throwable var6) {
+                     localString = String.valueOf(client.player.getDeltaMovement());
+                  } catch (Throwable caughtThrowable) {
                   }
 
-                  this.f("cancelled local S12 (#" + y + ", delta=" + var4 + ")");
+                  this.f("cancelled local S12 (#" + y + ", delta=" + localString + ")");
                }
 
-               var1.a(true);
-            } catch (Throwable var7) {
-               this.a(var7);
+               paramIncomingPacketEvent.setCancelled(true);
+            } catch (Throwable caughtThrowable2) {
+               this.a(caughtThrowable2);
             }
          }
       }
    }
 
-   @b
-   public void a(cz__637a var1) {
-      if (v.player == null || v.level == null) {
+   @Subscribe
+   public void onMoveInput(MoveInputEvent paramMoveInputEvent) {
+      if (client.player == null || client.level == null) {
          s();
-      } else if (this.m.b("Grim Reduce")) {
+      } else if (this.settingMode.isMode("Grim Reduce")) {
          s();
 
          try {
             v();
             this.c();
-         } catch (Throwable var3) {
-            this.b(var3);
+         } catch (Throwable caughtThrowable) {
+            this.b(caughtThrowable);
          }
-      } else if (!this.m.b("Grim")) {
+      } else if (!this.settingMode.isMode("Grim")) {
          s();
       } else if (x) {
          try {
             this.r();
             x = false;
-         } catch (Throwable var4) {
-            this.c(var4);
+         } catch (Throwable caughtThrowable2) {
+            this.c(caughtThrowable2);
          }
       }
    }
 
    private void c() {
-      if ((!this.o.l() || v.player.swinging) && v.player.tickCount > 20) {
+      if ((!this.o.getValue() || client.player.swinging) && client.player.tickCount > 20) {
          if (B >= 0L) {
-            long var1 = (long)v.player.tickCount - B;
-            if (var1 >= 0L && var1 <= 14L && !D && !E && !F && !G && !H) {
-               Entity var3 = this.q();
-               if (var3 != null && v.gameMode != null) {
-                  ClientPacketListener var4 = v.getConnection();
-                  if (var4 != null) {
-                     if (this.a(var3)) {
-                        var4.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
-                        v.gameMode.attack(v.player, var3);
+            long localLong = (long)client.player.tickCount - B;
+            if (localLong >= 0L && localLong <= 14L && !D && !E && !F && !G && !H) {
+               Entity localEntity = this.q();
+               if (localEntity != null && client.gameMode != null) {
+                  ClientPacketListener localClientPacketListener = client.getConnection();
+                  if (localClientPacketListener != null) {
+                     if (this.a(localEntity)) {
+                        localClientPacketListener.send(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+                        client.gameMode.attack(client.player, localEntity);
                         A++;
-                        if (this.u.l()) {
-                           bU__6255.a(false, "[Velocity/Grim Reduce] attack #" + A + ", age=" + var1 + ", target=" + var3.getName().getString());
+                        if (this.u.getValue()) {
+                           ChatMessages.a(false, "[Velocity/Grim Reduce] attack #" + A + ", age=" + localLong + ", target=" + localEntity.getName().getString());
                         }
                      }
                   }
@@ -174,33 +174,33 @@ public class VelocityModule extends Module {
    }
 
    private Entity q() {
-      boolean var1 = this.p.l();
-      boolean var2 = this.q.l();
-      boolean var3 = this.r.l();
-      boolean var4 = this.s.l();
-      boolean var5 = this.t.l();
-      Entity var6 = v.getCameraEntity();
+      boolean localBoolean = this.p.getValue();
+      boolean localBoolean2 = this.q.getValue();
+      boolean localBoolean3 = this.r.getValue();
+      boolean localBoolean4 = this.s.getValue();
+      boolean localBoolean5 = this.t.getValue();
+      Entity localEntity = client.getCameraEntity();
 
-      for (Entity var8 : v.level.entitiesForRendering()) {
-         if (var8 instanceof LivingEntity
-            && var8 != var6
-            && !(var8 instanceof ArmorStand)
-            && !cG__6347.a(var8.getName().getString())
-            && (!(var8 instanceof Player) || var1)
-            && (!(var8 instanceof Enemy) && !(var8 instanceof Npc) || var4)
-            && (!(var8 instanceof Animal) && !(var8 instanceof AmbientCreature) && !(var8 instanceof WaterAnimal) || var3)
-            && (var2 || !var8.isInvisible())) {
-            if (!var5 && var8 instanceof Player) {
-               Player var9 = (Player)var8;
-               PlayerTeam var10 = var9.getTeam();
-               PlayerTeam var11 = v.player.getTeam();
-               if (var10 != null && var11 != null && var10.getColor() == var11.getColor()) {
+      for (Entity localEntity2 : client.level.entitiesForRendering()) {
+         if (localEntity2 instanceof LivingEntity
+            && localEntity2 != localEntity
+            && !(localEntity2 instanceof ArmorStand)
+            && !FriendList.a(localEntity2.getName().getString())
+            && (!(localEntity2 instanceof Player) || localBoolean)
+            && (!(localEntity2 instanceof Enemy) && !(localEntity2 instanceof Npc) || localBoolean4)
+            && (!(localEntity2 instanceof Animal) && !(localEntity2 instanceof AmbientCreature) && !(localEntity2 instanceof WaterAnimal) || localBoolean3)
+            && (localBoolean2 || !localEntity2.isInvisible())) {
+            if (!localBoolean5 && localEntity2 instanceof Player) {
+               Player localPlayer = (Player)localEntity2;
+               PlayerTeam localPlayerTeam = localPlayer.getTeam();
+               PlayerTeam localPlayerTeam2 = client.player.getTeam();
+               if (localPlayerTeam != null && localPlayerTeam2 != null && localPlayerTeam.getColor() == localPlayerTeam2.getColor()) {
                   continue;
                }
             }
 
-            if (v.player.distanceTo(var8) <= 7.0F) {
-               return var8;
+            if (client.player.distanceTo(localEntity2) <= 7.0F) {
+               return localEntity2;
             }
          }
       }
@@ -208,79 +208,79 @@ public class VelocityModule extends Module {
       return null;
    }
 
-   private boolean a(Entity var1) {
+   private boolean a(Entity paramEntity) {
       try {
-         if (v.hitResult instanceof EntityHitResult var3 && var3.getEntity() == var1) {
+         if (client.hitResult instanceof EntityHitResult localEntityHitResult && localEntityHitResult.getEntity() == paramEntity) {
             return true;
          }
 
          return false;
-      } catch (Throwable var4) {
-         this.b(var4);
+      } catch (Throwable caughtThrowable) {
+         this.b(caughtThrowable);
          return false;
       }
    }
 
    private void r() {
-      ClientPacketListener var1 = v.getConnection();
-      if (var1 != null) {
-         HitResult var2 = v.hitResult;
-         boolean var3 = false;
+      ClientPacketListener localClientPacketListener = client.getConnection();
+      if (localClientPacketListener != null) {
+         HitResult localHitResult = client.hitResult;
+         boolean localBoolean = false;
 
          try {
-            var3 = var2 != null && var2.getType() == Type.BLOCK;
-         } catch (Throwable var5) {
+            localBoolean = localHitResult != null && localHitResult.getType() == Type.BLOCK;
+         } catch (Throwable caughtThrowable) {
          }
 
-         Action var4 = v.player.swinging && var3 ? Action.START_DESTROY_BLOCK : Action.STOP_DESTROY_BLOCK;
-         var1.send(new ServerboundPlayerActionPacket(var4, v.player.blockPosition(), Direction.UP));
+         Action localAction = client.player.swinging && localBoolean ? Action.START_DESTROY_BLOCK : Action.STOP_DESTROY_BLOCK;
+         localClientPacketListener.send(new ServerboundPlayerActionPacket(localAction, client.player.blockPosition(), Direction.UP));
          z++;
-         this.f("sent " + var4 + " (#" + z + ")");
+         this.f("sent " + localAction + " (#" + z + ")");
       }
    }
 
-   private void d(String var1) {
+   private void d(String paramString) {
       w = true;
-      this.f("hurt marker: " + var1);
+      this.f("hurt marker: " + paramString);
    }
 
-   private void f(String var1) {
-      if (this.u.l()) {
-         bU__6255.a(false, "[Velocity/Grim] " + var1);
+   private void f(String paramString) {
+      if (this.u.getValue()) {
+         ChatMessages.a(false, "[Velocity/Grim] " + paramString);
       }
    }
 
-   private void a(Throwable var1) {
-      this.a("[Velocity/Grim] packet error: ", var1);
+   private void a(Throwable paramThrowable) {
+      this.a("[Velocity/Grim] packet error: ", paramThrowable);
    }
 
-   private void b(Throwable var1) {
-      this.a("[Velocity/Grim Reduce] ", var1);
+   private void b(Throwable paramThrowable) {
+      this.a("[Velocity/Grim Reduce] ", paramThrowable);
    }
 
-   private void c(Throwable var1) {
-      this.a("[Velocity/Grim] action error: ", var1);
+   private void c(Throwable paramThrowable) {
+      this.a("[Velocity/Grim] action error: ", paramThrowable);
    }
 
-   private void a(String var1, Throwable var2) {
-      String var3 = String.valueOf(var2);
-      if (!var3.equals(I)) {
-         I = var3;
-         bU__6255.a(false, var1 + var3);
+   private void a(String paramString, Throwable paramThrowable) {
+      String localString = String.valueOf(paramThrowable);
+      if (!localString.equals(I)) {
+         I = localString;
+         ChatMessages.a(false, paramString + localString);
       }
    }
 
-   private cl__636c a(String var1, boolean var2, Supplier<Boolean> var3) {
-      cI__6349 var4 = cI__6349.a(this, var1).a(var2);
-      if (var3 != null) {
-         var4.a(var3);
+   private BooleanValue a(String paramString, boolean paramBoolean, Supplier<Boolean> paramSupplier) {
+      ValueBuilder localValueBuilder = ValueBuilder.create(this, paramString).defaultValue(paramBoolean);
+      if (paramSupplier != null) {
+         localValueBuilder.visibleWhen(paramSupplier);
       }
 
-      return var4.a().c();
+      return localValueBuilder.build().asBoolean();
    }
 
-   private static boolean b(Entity var0) {
-      return v.player != null && var0 != null && var0 == v.player;
+   private static boolean b(Entity paramEntity) {
+      return client.player != null && paramEntity != null && paramEntity == client.player;
    }
 
    static void s() {
@@ -298,52 +298,52 @@ public class VelocityModule extends Module {
 
    static void u() {
       B = -1L;
-      C = v.player;
+      C = client.player;
       t();
    }
 
    static void v() {
-      if (v.player != C) {
+      if (client.player != C) {
          u();
       }
    }
 
-   static void d(Throwable var0) {
-      String var1 = String.valueOf(var0);
-      if (!var1.equals(I)) {
-         I = var1;
-         System.err.println("[Velocity/Grim Reduce] " + var1);
+   static void d(Throwable paramThrowable) {
+      String localString = String.valueOf(paramThrowable);
+      if (!localString.equals(I)) {
+         I = localString;
+         System.err.println("[Velocity/Grim Reduce] " + localString);
       }
    }
 
    private Boolean w() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    private Boolean x() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    private Boolean y() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    private Boolean z() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    private Boolean A() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    private Boolean B() {
-      return this.m.b("Grim Reduce");
+      return this.settingMode.isMode("Grim Reduce");
    }
 
    static {
-      NavenClient var0 = NavenClient.b();
-      if (var0 != null && var0.c() != null) {
-         var0.c().a(J);
+      NavenClient localNavenClient = NavenClient.getInstance();
+      if (localNavenClient != null && localNavenClient.getEventBus() != null) {
+         localNavenClient.getEventBus().register(J);
       }
    }
 }

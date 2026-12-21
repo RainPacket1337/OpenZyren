@@ -6,31 +6,31 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.HitResult.Type;
 import tech.mixin.accessors.MinecraftAccessor;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AutoClicker",
-   c = "Automatically clicks for you",
-   d = ModuleCategory.COMBAT
+   name = "AutoClicker",
+   description = "Automatically clicks for you",
+   category = ModuleCategory.COMBAT
 )
 public class AutoClickerModule extends Module {
-   private final cm__636d m = cI__6349.a(this, "CPS").a(10.0F).d(1.0F).b(5.0F).c(20.0F).a().d();
-   private final cl__636c o = cI__6349.a(this, "Item Check").a(true).a().c();
+   private final FloatValue settingCPS = ValueBuilder.create(this, "CPS").defaultValue(10.0F).increment(1.0F).minimum(5.0F).maximum(20.0F).build().asFloat();
+   private final BooleanValue settingItemCheck = ValueBuilder.create(this, "Item Check").defaultValue(true).build().asBoolean();
    private float p = 0.0F;
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         MinecraftAccessor var2 = (MinecraftAccessor)b;
-         Item var3 = b.player.getMainHandItem().getItem();
-         if (b.options.keyAttack.isDown()
-            && (b.player.getMainHandItem().is(ItemTags.SWORDS) || var3 instanceof AxeItem || !this.o.l())
-            && b.hitResult.getType() != Type.BLOCK) {
-            this.p = this.p + this.m.p() / 20.0F;
-            if (this.p >= 1.0F / this.m.p()) {
-               var2.setMissTime(0);
-               KeyMapping.click(b.options.keyAttack.getKey());
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         MinecraftAccessor localMinecraftAccessor = (MinecraftAccessor)minecraft;
+         Item localItem = minecraft.player.getMainHandItem().getItem();
+         if (minecraft.options.keyAttack.isDown()
+            && (minecraft.player.getMainHandItem().is(ItemTags.SWORDS) || localItem instanceof AxeItem || !this.settingItemCheck.getValue())
+            && minecraft.hitResult.getType() != Type.BLOCK) {
+            this.p = this.p + this.settingCPS.getValue() / 20.0F;
+            if (this.p >= 1.0F / this.settingCPS.getValue()) {
+               localMinecraftAccessor.setMissTime(0);
+               KeyMapping.click(minecraft.options.keyAttack.getKey());
                this.p--;
             }
          } else {

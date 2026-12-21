@@ -3,10 +3,10 @@ package a;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "FullBright",
-   c = "Make your world brighter.",
-   d = ModuleCategory.RENDER
+   name = "FullBright",
+   description = "Make your world brighter.",
+   category = ModuleCategory.RENDER
 )
 public class FullBrightModule extends Module {
-   public cm__636d m = cI__6349.a(this, "Brightness").a(1.0F).d(0.1F).b(0.0F).c(1.0F).a().d();
+   public FloatValue settingBrightness = ValueBuilder.create(this, "Brightness").defaultValue(1.0F).increment(0.1F).minimum(0.0F).maximum(1.0F).build().asFloat();
 }

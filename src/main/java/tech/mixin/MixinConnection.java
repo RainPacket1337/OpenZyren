@@ -2,11 +2,11 @@ package tech.mixin;
 
 import a.InventoryManagerModule;
 import a.NavenClient;
-import a.Y__59;
-import a.bk__626b;
-import a.by__6279;
-import a.c2;
-import a.n__6e;
+import a.PacketEvent;
+import a.PacketMonitor;
+import a.HttpUtils;
+import a.Event;
+import a.EventPhase;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -34,20 +34,20 @@ public abstract class MixinConnection extends SimpleChannelInboundHandler<Packet
    private static Logger LOGGER;
 
    @Shadow
-   private static <T extends PacketListener> void genericsFtw(Packet<T> var0, PacketListener var1) {
+   private static <T extends PacketListener> void genericsFtw(Packet<T> paramPacket, PacketListener paramPacketListener) {
    }
 
    @Shadow
-   protected abstract void sendPacket(Packet<?> var1, @Nullable ChannelFutureListener var2, boolean var3);
+   protected abstract void sendPacket(Packet<?> paramPacket, @Nullable ChannelFutureListener paramChannelFutureListener, boolean paramBoolean);
 
    @Inject(
       method = {"connectToServer"},
       at = {@At("HEAD")}
    )
-   private static void injectHook(InetSocketAddress var0, boolean var1, LocalSampleLogger var2, CallbackInfoReturnable<Connection> var3) {
+   private static void injectHook(InetSocketAddress paramInetSocketAddress, boolean paramBoolean, LocalSampleLogger paramLocalSampleLogger, CallbackInfoReturnable<Connection> paramCallbackInfoReturnable) {
       try {
-         by__6279.a("http://127.0.0.1:23233/api/setHook?hook=1");
-      } catch (IOException var5) {
+         HttpUtils.a("http://127.0.0.1:23233/api/setHook?hook=1");
+      } catch (IOException caughtIOException) {
       }
    }
 
@@ -55,10 +55,10 @@ public abstract class MixinConnection extends SimpleChannelInboundHandler<Packet
       method = {"connect"},
       at = {@At("HEAD")}
    )
-   private static void injectHook2(InetSocketAddress var0, boolean var1, Connection var2, CallbackInfoReturnable<ChannelFuture> var3) {
+   private static void injectHook2(InetSocketAddress paramInetSocketAddress, boolean paramBoolean, Connection paramConnection, CallbackInfoReturnable<ChannelFuture> paramCallbackInfoReturnable) {
       try {
-         by__6279.a("http://127.0.0.1:23233/api/setHook?hook=1");
-      } catch (IOException var5) {
+         HttpUtils.a("http://127.0.0.1:23233/api/setHook?hook=1");
+      } catch (IOException caughtIOException) {
       }
    }
 
@@ -69,11 +69,11 @@ public abstract class MixinConnection extends SimpleChannelInboundHandler<Packet
          target = "Lnet/minecraft/network/Connection;genericsFtw(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;)V"
       )
    )
-   private void onGenericsFtw(Packet<?> var1, PacketListener var2) {
-      Y__59 var3 = new Y__59(n__6e.RECEIVE, var1);
-      NavenClient.b().c().a((c2)var3);
-      if (!var3.b()) {
-         genericsFtw(var3.e(), var2);
+   private void onGenericsFtw(Packet<?> paramPacket, PacketListener paramPacketListener) {
+      PacketEvent localPacketEvent = new PacketEvent(EventPhase.RECEIVE, paramPacket);
+      NavenClient.getInstance().getEventBus().post((Event)localPacketEvent);
+      if (!localPacketEvent.isCancelled()) {
+         genericsFtw(localPacketEvent.getPacket(), paramPacketListener);
       }
    }
 
@@ -84,18 +84,18 @@ public abstract class MixinConnection extends SimpleChannelInboundHandler<Packet
          target = "Lnet/minecraft/network/Connection;sendPacket(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;Z)V"
       )
    )
-   private void onSend(Connection var1, Packet<?> var2, ChannelFutureListener var3, boolean var4) {
-      if (bk__626b.a.contains(var2)) {
-         bk__626b.a.remove(var2);
-         this.sendPacket(var2, var3, var4);
+   private void onSend(Connection paramConnection, Packet<?> paramPacket, ChannelFutureListener paramChannelFutureListener, boolean paramBoolean) {
+      if (PacketMonitor.a.contains(paramPacket)) {
+         PacketMonitor.a.remove(paramPacket);
+         this.sendPacket(paramPacket, paramChannelFutureListener, paramBoolean);
       } else {
-         Y__59 var5 = new Y__59(n__6e.SEND, var2);
-         NavenClient.b().c().a((c2)var5);
-         if (!var5.b()) {
-            Packet var6 = var5.e();
-            this.sendPacket(var6, var3, var4);
-            if (var6 instanceof ServerboundContainerClickPacket var7) {
-               InventoryManagerModule.c(var7.containerId());
+         PacketEvent localPacketEvent = new PacketEvent(EventPhase.SEND, paramPacket);
+         NavenClient.getInstance().getEventBus().post((Event)localPacketEvent);
+         if (!localPacketEvent.isCancelled()) {
+            Packet localPacket = localPacketEvent.getPacket();
+            this.sendPacket(localPacket, paramChannelFutureListener, paramBoolean);
+            if (localPacket instanceof ServerboundContainerClickPacket localServerboundContainerClickPacket) {
+               InventoryManagerModule.c(localServerboundContainerClickPacket.containerId());
             }
          }
       }

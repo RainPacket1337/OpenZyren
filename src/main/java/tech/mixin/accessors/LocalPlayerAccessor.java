@@ -16,8 +16,8 @@ public interface LocalPlayerAccessor {
    float getXRotLast();
 
    @Accessor("xRotLast")
-   void setXRotLast(float var1);
+   void setXRotLast(float paramFloat);
 
    @Accessor("yRotLast")
-   void setYRotLast(float var1);
+   void setYRotLast(float paramFloat);
 }

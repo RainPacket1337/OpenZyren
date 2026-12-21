@@ -1,0 +1,20 @@
+package navenlib.a.a;
+
+public class MessageInsufficientBufferException extends MessagePackException {
+   public MessageInsufficientBufferException() {
+   }
+
+   public MessageInsufficientBufferException(String paramString) {
+      super(paramString);
+   }
+
+   public MessageInsufficientBufferException(Throwable paramThrowable) {
+      super(paramThrowable);
+   }
+
+   public MessageInsufficientBufferException(String paramString, Throwable paramThrowable) {
+      super(paramString, paramThrowable);
+   }
+}
+
+

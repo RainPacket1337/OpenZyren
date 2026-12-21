@@ -1,13 +1,13 @@
 package a;
 
 public abstract class NamedComponent {
-   private String a;
+   private String componentName;
 
-   public String b() {
-      return this.a;
+   public String getName() {
+      return this.componentName;
    }
 
-   public void b(String var1) {
-      this.a = var1;
+   public void setName(String paramString) {
+      this.componentName = paramString;
    }
 }

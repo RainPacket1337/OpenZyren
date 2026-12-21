@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin({CrossbowItem.class})
 public interface CrossbowItemAccessor {
    @Invoker("getShootingPower")
-   static float getShootingPower(ChargedProjectiles var0) {
+   static float getShootingPower(ChargedProjectiles paramChargedProjectiles) {
       return 0.0F;
    }
 }

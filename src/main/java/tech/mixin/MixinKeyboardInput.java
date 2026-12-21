@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.cz__637a;
+import a.Event;
+import a.MoveInputEvent;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -18,15 +18,15 @@ public class MixinKeyboardInput extends ClientInput {
       at = {@At("TAIL")},
       method = {"tick"}
    )
-   private void onTickTail(CallbackInfo var1) {
-      Input var2 = this.keyPresses;
-      float var3 = var2.forward() == var2.backward() ? 0.0F : (var2.forward() ? 1.0F : -1.0F);
-      float var4 = var2.left() == var2.right() ? 0.0F : (var2.left() ? 1.0F : -1.0F);
-      cz__637a var5 = new cz__637a(var3, var4, var2.jump(), var2.shift(), 0.3);
-      NavenClient.b().c().a((c2)var5);
-      var3 = var5.a();
-      var4 = var5.b();
-      this.keyPresses = new Input(var3 > 0.0F, var3 < 0.0F, var4 > 0.0F, var4 < 0.0F, var5.c(), var5.d(), var2.sprint());
-      this.moveVector = new Vec2(var4, var3);
+   private void onTickTail(CallbackInfo paramCallbackInfo) {
+      Input localInput = this.keyPresses;
+      float localFloat = localInput.forward() == localInput.backward() ? 0.0F : (localInput.forward() ? 1.0F : -1.0F);
+      float localFloat2 = localInput.left() == localInput.right() ? 0.0F : (localInput.left() ? 1.0F : -1.0F);
+      MoveInputEvent localMoveInputEvent = new MoveInputEvent(localFloat, localFloat2, localInput.jump(), localInput.shift(), 0.3);
+      NavenClient.getInstance().getEventBus().post((Event)localMoveInputEvent);
+      localFloat = localMoveInputEvent.getForward();
+      localFloat2 = localMoveInputEvent.getStrafe();
+      this.keyPresses = new Input(localFloat > 0.0F, localFloat < 0.0F, localFloat2 > 0.0F, localFloat2 < 0.0F, localMoveInputEvent.isJumping(), localMoveInputEvent.isSneaking(), localInput.sprint());
+      this.moveVector = new Vec2(localFloat2, localFloat);
    }
 }

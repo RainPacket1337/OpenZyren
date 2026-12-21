@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.O__4f;
-import a.c2;
+import a.ClientKeyEvent;
+import a.Event;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,10 +16,10 @@ public class MixinKeyboardHandler {
       at = {@At("HEAD")},
       method = {"keyPress"}
    )
-   private void onKeyPress(long var1, int var3, KeyEvent var4, CallbackInfo var5) {
-      int var6 = var4.key();
-      if (var6 != -1 && NavenClient.b() != null && NavenClient.b().c() != null) {
-         NavenClient.b().c().a((c2)(new O__4f(var6, var3 != 0)));
+   private void onKeyPress(long paramLong, int paramInt, KeyEvent paramKeyEvent, CallbackInfo paramCallbackInfo) {
+      int localInt = paramKeyEvent.key();
+      if (localInt != -1 && NavenClient.getInstance() != null && NavenClient.getInstance().getEventBus() != null) {
+         NavenClient.getInstance().getEventBus().post((Event)(new ClientKeyEvent(localInt, paramInt != 0)));
       }
    }
 }

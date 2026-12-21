@@ -9,29 +9,29 @@ import net.minecraft.world.entity.projectile.Arrow;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Glow",
-   c = "Glow effect for entities",
-   d = ModuleCategory.RENDER
+   name = "Glow",
+   description = "Glow effect for entities",
+   category = ModuleCategory.RENDER
 )
 public class GlowModule extends Module {
-   cl__636c m = cI__6349.a(this, "Player").a(true).a().c();
-   cl__636c o = cI__6349.a(this, "Items").a(false).a().c();
-   cl__636c p = cI__6349.a(this, "Mobs").a(false).a().c();
-   cl__636c q = cI__6349.a(this, "Animals").a(false).a().c();
-   cl__636c r = cI__6349.a(this, "Arrows").a(false).a().c();
+   BooleanValue settingPlayer = ValueBuilder.create(this, "Player").defaultValue(true).build().asBoolean();
+   BooleanValue settingItems = ValueBuilder.create(this, "Items").defaultValue(false).build().asBoolean();
+   BooleanValue settingMobs = ValueBuilder.create(this, "Mobs").defaultValue(false).build().asBoolean();
+   BooleanValue settingAnimals = ValueBuilder.create(this, "Animals").defaultValue(false).build().asBoolean();
+   BooleanValue settingArrows = ValueBuilder.create(this, "Arrows").defaultValue(false).build().asBoolean();
 
-   public static boolean a(Entity var0) {
-      GlowModule var1 = (GlowModule)NavenClient.b().h().a(GlowModule.class);
-      if (!var1.m()) {
+   public static boolean a(Entity paramEntity) {
+      GlowModule localGlowModule = (GlowModule)NavenClient.getInstance().getModuleManager().getModule(GlowModule.class);
+      if (!localGlowModule.isEnabled()) {
          return false;
-      } else if (var0 instanceof Player && var1.m.l()) {
+      } else if (paramEntity instanceof Player && localGlowModule.settingPlayer.getValue()) {
          return true;
-      } else if (var0 instanceof ItemEntity && var1.o.l()) {
+      } else if (paramEntity instanceof ItemEntity && localGlowModule.settingItems.getValue()) {
          return true;
-      } else if (var0 instanceof Mob && var1.p.l()) {
+      } else if (paramEntity instanceof Mob && localGlowModule.settingMobs.getValue()) {
          return true;
       } else {
-         return var0 instanceof Animal && var1.q.l() ? true : var0 instanceof Arrow && var1.r.l();
+         return paramEntity instanceof Animal && localGlowModule.settingAnimals.getValue() ? true : paramEntity instanceof Arrow && localGlowModule.settingArrows.getValue();
       }
    }
 }

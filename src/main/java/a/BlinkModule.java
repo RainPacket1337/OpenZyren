@@ -25,28 +25,28 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Blink",
-   d = ModuleCategory.MOVEMENT,
-   c = "Suspends all movement packets for teleporting!"
+   name = "Blink",
+   category = ModuleCategory.MOVEMENT,
+   description = "Suspends all movement packets for teleporting!"
 )
 public class BlinkModule extends Module {
-   private final A m = new A();
-   private final z__7a o = new z__7a(Collections.singleton(ThrownEgg.class), new Color(255, 238, 154));
-   private final z__7a p = new z__7a(Collections.singleton(Snowball.class), new Color(255, 255, 255));
+   private final ArrowTrajectoryProfile m = new ArrowTrajectoryProfile();
+   private final BaseProjectileProfile o = new BaseProjectileProfile(Collections.singleton(ThrownEgg.class), new Color(255, 238, 154));
+   private final BaseProjectileProfile p = new BaseProjectileProfile(Collections.singleton(Snowball.class), new Color(255, 255, 255));
    private static final int q = new Color(150, 45, 45, 255).getRGB();
-   public static final Set<Class<?>> r = new ek();
+   public static final Set<Class<?>> r = new ConnectionPacketTypes();
    private final Queue<Packet<?>> s = new ConcurrentLinkedQueue<>();
-   private final bJ__624a t = new bJ__624a(0.0F, 0.2F);
-   public cm__636d u = cI__6349.a(this, "Release Ticks on Damage").b(0.0F).c(50.0F).a(20.0F).d(1.0F).a().d();
-   public cm__636d v = cI__6349.a(this, "Release Speed (Tick)").b(3.0F).c(20.0F).a(10.0F).d(1.0F).a().d();
-   public cm__636d w = cI__6349.a(this, "Max Ticks").b(10.0F).c(500.0F).a(200.0F).d(1.0F).a().d();
-   public cm__636d x = cI__6349.a(this, "Player Distance").b(3.0F).c(10.0F).a(4.0F).d(0.1F).a().d();
-   public cm__636d y = cI__6349.a(this, "TNT Distance").b(3.0F).c(10.0F).a(5.0F).d(0.1F).a().d();
-   public cm__636d z = cI__6349.a(this, "Fake Player HitBoxes").b(0.0F).c(3.0F).a(0.2F).d(0.01F).a().d();
+   private final AnimatedFloat animation = new AnimatedFloat(0.0F, 0.2F);
+   public FloatValue settingReleaseTicksOnDamage = ValueBuilder.create(this, "Release Ticks on Damage").minimum(0.0F).maximum(50.0F).defaultValue(20.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingReleaseSpeedTick = ValueBuilder.create(this, "Release Speed (Tick)").minimum(3.0F).maximum(20.0F).defaultValue(10.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingMaxTicks = ValueBuilder.create(this, "Max Ticks").minimum(10.0F).maximum(500.0F).defaultValue(200.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingPlayerDistance = ValueBuilder.create(this, "Player Distance").minimum(3.0F).maximum(10.0F).defaultValue(4.0F).increment(0.1F).build().asFloat();
+   public FloatValue settingTNTDistance = ValueBuilder.create(this, "TNT Distance").minimum(3.0F).maximum(10.0F).defaultValue(5.0F).increment(0.1F).build().asFloat();
+   public FloatValue settingFakePlayerHitBoxes = ValueBuilder.create(this, "Fake Player HitBoxes").minimum(0.0F).maximum(3.0F).defaultValue(0.2F).increment(0.01F).build().asFloat();
    private boolean A = false;
    private RemotePlayer B;
    private int C = 0;
@@ -56,86 +56,86 @@ public class BlinkModule extends Module {
       return this.s.stream().filter(BlinkModule::a).count();
    }
 
-   private void a(ServerboundMovePlayerPacket var1) {
+   private void a(ServerboundMovePlayerPacket paramServerboundMovePlayerPacket) {
       this.B
          .moveOrInterpolateTo(
-            new Vec3(var1.getX(this.B.getX()), var1.getY(this.B.getY()), var1.getZ(this.B.getZ())),
-            var1.getYRot(this.B.getYRot()),
-            var1.getXRot(this.B.getXRot())
+            new Vec3(paramServerboundMovePlayerPacket.getX(this.B.getX()), paramServerboundMovePlayerPacket.getY(this.B.getY()), paramServerboundMovePlayerPacket.getZ(this.B.getZ())),
+            paramServerboundMovePlayerPacket.getYRot(this.B.getYRot()),
+            paramServerboundMovePlayerPacket.getXRot(this.B.getXRot())
          );
-      if (var1.hasRotation()) {
-         this.B.setYRot(var1.getYRot(this.B.getYRot()));
-         this.B.setYHeadRot(var1.getYRot(this.B.getYRot()));
-         this.B.setXRot(var1.getXRot(this.B.getXRot()));
+      if (paramServerboundMovePlayerPacket.hasRotation()) {
+         this.B.setYRot(paramServerboundMovePlayerPacket.getYRot(this.B.getYRot()));
+         this.B.setYHeadRot(paramServerboundMovePlayerPacket.getYRot(this.B.getYRot()));
+         this.B.setXRot(paramServerboundMovePlayerPacket.getXRot(this.B.getXRot()));
       }
    }
 
    private void q() {
       while (!this.s.isEmpty()) {
-         Packet var1 = this.s.poll();
-         bk__626b.a(var1);
-         if (var1 instanceof ServerboundMovePlayerPacket) {
+         Packet localPacket = this.s.poll();
+         PacketMonitor.a(localPacket);
+         if (localPacket instanceof ServerboundMovePlayerPacket) {
             this.D++;
-            this.a((ServerboundMovePlayerPacket)var1);
+            this.a((ServerboundMovePlayerPacket)localPacket);
             break;
          }
       }
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.s.clear();
       this.C = 0;
       this.A = false;
-      this.B = new en(b.player);
-      this.B.setSprinting(b.player.isSprinting());
-      b.level.addEntity(this.B);
+      this.B = new FakeRemotePlayer(minecraft.player);
+      this.B.setSprinting(minecraft.player.isSprinting());
+      minecraft.level.addEntity(this.B);
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       if (this.B != null) {
-         b.level.removeEntity(this.B.getId(), RemovalReason.DISCARDED);
+         minecraft.level.removeEntity(this.B.getId(), RemovalReason.DISCARDED);
          this.B = null;
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
-      int var2 = b.getWindow().getGuiScaledWidth() / 2 - 50;
-      int var3 = b.getWindow().getGuiScaledHeight() / 2 + 15;
-      this.t.a(true);
-      dK__644b.b(var1.b(), (float)var2, (float)var3, 100.0F, 5.0F, 2.0F, Integer.MIN_VALUE);
-      dK__644b.b(var1.b(), (float)var2, (float)var3, this.t.c, 5.0F, 2.0F, q);
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      int localInt = minecraft.getWindow().getGuiScaledWidth() / 2 - 50;
+      int localInt2 = minecraft.getWindow().getGuiScaledHeight() / 2 + 15;
+      this.animation.a(true);
+      RenderUtils.b(paramRenderHudEvent.getGuiGraphics(), (float)localInt, (float)localInt2, 100.0F, 5.0F, 2.0F, Integer.MIN_VALUE);
+      RenderUtils.b(paramRenderHudEvent.getGuiGraphics(), (float)localInt, (float)localInt2, this.animation.c, 5.0F, 2.0F, q);
    }
 
-   private boolean a(double var1) {
-      long var3 = b.level.players().stream().filter(candidate -> this.a(var1, candidate)).count();
-      return var3 > 0L;
+   private boolean a(double paramDouble) {
+      long localLong = minecraft.level.players().stream().filter(candidate -> this.a(paramDouble, candidate)).count();
+      return localLong > 0L;
    }
 
-   private boolean b(double var1) {
-      Stream<Entity> var3 = StreamSupport.stream(b.level.entitiesForRendering().spliterator(), true);
-      long var4 = var3.filter(candidate -> this.a(var1, candidate)).count();
-      return var4 > 0L;
+   private boolean b(double paramDouble) {
+      Stream<Entity> localStream = StreamSupport.stream(minecraft.level.entitiesForRendering().spliterator(), true);
+      long localLong = localStream.filter(candidate -> this.a(paramDouble, candidate)).count();
+      return localLong > 0L;
    }
 
-   private boolean c(double var1) {
-      for (Entity var4 : b.level.entitiesForRendering()) {
-         Object var5;
-         if (var4 instanceof Arrow) {
-            var5 = this.m;
-         } else if (var4 instanceof ThrownEgg) {
-            var5 = this.o;
+   private boolean c(double paramDouble) {
+      for (Entity localEntity : minecraft.level.entitiesForRendering()) {
+         Object localObject;
+         if (localEntity instanceof Arrow) {
+            localObject = this.m;
+         } else if (localEntity instanceof ThrownEgg) {
+            localObject = this.o;
          } else {
-            if (!(var4 instanceof Snowball)) {
+            if (!(localEntity instanceof Snowball)) {
                continue;
             }
 
-            var5 = this.p;
+            localObject = this.p;
          }
 
-         if (var5 != null && this.a(var4, (dt__6474)var5, var1)) {
+         if (localObject != null && this.a(localEntity, (ProjectileProfile)localObject, paramDouble)) {
             return true;
          }
       }
@@ -143,130 +143,130 @@ public class BlinkModule extends Module {
       return false;
    }
 
-   private boolean a(Entity var1, dt__6474 var2, double var3) {
-      LocalPlayer var5 = b.player;
-      ClientLevel var6 = b.level;
-      double var7 = var1.getX();
-      double var9 = var1.getY();
-      double var11 = var1.getZ();
-      double var13 = var1.getDeltaMovement().x;
-      double var15 = var1.getDeltaMovement().y;
-      double var17 = var1.getDeltaMovement().z;
+   private boolean a(Entity paramEntity, ProjectileProfile paramProjectileProfile, double paramDouble) {
+      LocalPlayer localLocalPlayer = minecraft.player;
+      ClientLevel localClientLevel = minecraft.level;
+      double localDouble = paramEntity.getX();
+      double localDouble2 = paramEntity.getY();
+      double localDouble3 = paramEntity.getZ();
+      double localDouble4 = paramEntity.getDeltaMovement().x;
+      double localDouble5 = paramEntity.getDeltaMovement().y;
+      double localDouble6 = paramEntity.getDeltaMovement().z;
 
       while (true) {
-         float var19 = var2.a();
-         float var20 = var2.b();
-         AABB var21 = new AABB(var7 - (double)var19, var9, var11 - (double)var19, var7 + (double)var19, var9 + (double)var20, var11 + (double)var19);
-         Vec3 var22 = new Vec3(var7, var9, var11);
-         Vec3 var23 = new Vec3(var7 + var13, var9 + var15, var11 + var17);
-         HitResult var24 = dA__6441.a(var22, var23, false, var1 instanceof Arrow, false, var1);
-         List var25 = var6.getEntities(var5, var21.contract(var13, var15, var17).expandTowards(1.0, 1.0, 1.0).inflate(var3, var3, var3));
-         if (var25.contains(this.B)) {
+         float localFloat = paramProjectileProfile.a();
+         float localFloat2 = paramProjectileProfile.b();
+         AABB localAABB = new AABB(localDouble - (double)localFloat, localDouble2, localDouble3 - (double)localFloat, localDouble + (double)localFloat, localDouble2 + (double)localFloat2, localDouble3 + (double)localFloat);
+         Vec3 localVec3 = new Vec3(localDouble, localDouble2, localDouble3);
+         Vec3 localVec32 = new Vec3(localDouble + localDouble4, localDouble2 + localDouble5, localDouble3 + localDouble6);
+         HitResult localHitResult = ProjectileRaycastUtils.a(localVec3, localVec32, false, paramEntity instanceof Arrow, false, paramEntity);
+         List localList = localClientLevel.getEntities(localLocalPlayer, localAABB.contract(localDouble4, localDouble5, localDouble6).expandTowards(1.0, 1.0, 1.0).inflate(paramDouble, paramDouble, paramDouble));
+         if (localList.contains(this.B)) {
             return true;
          }
 
-         var7 += var13;
-         var9 += var15;
-         var11 += var17;
-         if (!var24.getType().equals(Type.MISS) || var9 < -128.0) {
+         localDouble += localDouble4;
+         localDouble2 += localDouble5;
+         localDouble3 += localDouble6;
+         if (!localHitResult.getType().equals(Type.MISS) || localDouble2 < -128.0) {
             return false;
          }
 
-         var13 *= var1.isInWater() ? 0.8 : 0.99;
-         double var26 = var15 * (var1.isInWater() ? 0.8 : 0.99);
-         var17 *= var1.isInWater() ? 0.8 : 0.99;
-         var15 = var26 - (double)var2.c();
+         localDouble4 *= paramEntity.isInWater() ? 0.8 : 0.99;
+         double localDouble7 = localDouble5 * (paramEntity.isInWater() ? 0.8 : 0.99);
+         localDouble6 *= paramEntity.isInWater() ? 0.8 : 0.99;
+         localDouble5 = localDouble7 - (double)paramProjectileProfile.c();
       }
    }
 
    private boolean r() {
-      return this.b((double)this.y.p()) || this.a((double)this.x.p()) || this.c((double)this.z.p());
+      return this.b((double)this.settingTNTDistance.getValue()) || this.a((double)this.settingPlayerDistance.getValue()) || this.c((double)this.settingFakePlayerHitBoxes.getValue());
    }
 
    @Override
-   public void a(boolean var1) {
-      if (b.player != null) {
-         if (var1) {
-            super.a(true);
+   public void setEnabled(boolean paramBoolean) {
+      if (minecraft.player != null) {
+         if (paramBoolean) {
+            super.setEnabled(true);
          } else if (!this.A) {
             this.A = true;
          } else if (this.s.isEmpty()) {
-            super.a(false);
+            super.setEnabled(false);
          }
       }
    }
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE && b.player != null) {
-         this.a(this.c() + " Ticks Behind");
-         this.t.a = Mth.clamp((float)this.c() / this.w.p() * 100.0F, 0.0F, 100.0F);
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
+         this.setSuffix(this.c() + " Ticks Behind");
+         this.animation.a = Mth.clamp((float)this.c() / this.settingMaxTicks.getValue() * 100.0F, 0.0F, 100.0F);
          this.D = 0;
-         if (b.player.hurtTime == 10) {
-            this.C = this.C + (int)this.u.p();
+         if (minecraft.player.hurtTime == 10) {
+            this.C = this.C + (int)this.settingReleaseTicksOnDamage.getValue();
          }
 
-         while ((float)this.D < this.v.p() && this.C > 0 && !this.s.isEmpty()) {
+         while ((float)this.D < this.settingReleaseSpeedTick.getValue() && this.C > 0 && !this.s.isEmpty()) {
             this.q();
             this.C--;
          }
 
-         while ((float)this.D < this.v.p() && this.r() && !this.s.isEmpty()) {
+         while ((float)this.D < this.settingReleaseSpeedTick.getValue() && this.r() && !this.s.isEmpty()) {
             this.q();
          }
 
-         while ((float)this.D < this.v.p() && (float)this.c() >= this.w.p() && !this.s.isEmpty()) {
+         while ((float)this.D < this.settingReleaseSpeedTick.getValue() && (float)this.c() >= this.settingMaxTicks.getValue() && !this.s.isEmpty()) {
             this.q();
          }
 
          if (this.A) {
-            while ((float)this.D < this.v.p() && !this.s.isEmpty()) {
+            while ((float)this.D < this.settingReleaseSpeedTick.getValue() && !this.s.isEmpty()) {
                this.q();
             }
 
             if (this.s.isEmpty()) {
-               this.a(false);
+               this.setEnabled(false);
             }
          }
       }
    }
 
-   @b(4)
-   public void a(V__56 var1) {
-      if (var1.c() == n__6e.SEND && b.player != null && !var1.b()) {
-         if (r.contains(var1.e().getClass())) {
+   @Subscribe(4)
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPhase() == EventPhase.SEND && minecraft.player != null && !paramMonitoredPacketEvent.isCancelled()) {
+         if (r.contains(paramMonitoredPacketEvent.getPacket().getClass())) {
             return;
          }
 
-         var1.a(true);
-         this.s.offer(var1.e());
+         paramMonitoredPacketEvent.setCancelled(true);
+         this.s.offer(paramMonitoredPacketEvent.getPacket());
       }
    }
 
-   private boolean a(double var1, Entity var3) {
-      return var3 instanceof PrimedTnt && (double)this.B.distanceTo(var3) <= var1;
+   private boolean a(double paramDouble, Entity paramEntity) {
+      return paramEntity instanceof PrimedTnt && (double)this.B.distanceTo(paramEntity) <= paramDouble;
    }
 
-   private boolean a(double var1, AbstractClientPlayer var3) {
-      if (var3 == b.player) {
+   private boolean a(double paramDouble, AbstractClientPlayer paramAbstractClientPlayer) {
+      if (paramAbstractClientPlayer == minecraft.player) {
          return false;
-      } else if (var3 instanceof en) {
+      } else if (paramAbstractClientPlayer instanceof FakeRemotePlayer) {
          return false;
-      } else if (TeamsModule.a(var3)) {
+      } else if (TeamsModule.a(paramAbstractClientPlayer)) {
          return false;
-      } else if (cG__6347.a((Entity)var3)) {
+      } else if (FriendList.a((Entity)paramAbstractClientPlayer)) {
          return false;
-      } else if (AntiBotsModule.b(var3)) {
+      } else if (AntiBotsModule.b(paramAbstractClientPlayer)) {
          return false;
       } else {
-         Vec3 var4 = var3.getEyePosition();
-         Vec3 var5 = dG__6447.a(var4, this.B.getBoundingBox());
-         return var4.distanceTo(var5) < var1;
+         Vec3 localVec3 = paramAbstractClientPlayer.getEyePosition();
+         Vec3 localVec32 = RotationUtils.a(localVec3, this.B.getBoundingBox());
+         return localVec3.distanceTo(localVec32) < paramDouble;
       }
    }
 
-   private static boolean a(Packet var0) {
-      return var0 instanceof ServerboundMovePlayerPacket;
+   private static boolean a(Packet paramPacket) {
+      return paramPacket instanceof ServerboundMovePlayerPacket;
    }
 }
 

@@ -9,16 +9,16 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "LongJump",
-   d = ModuleCategory.MOVEMENT,
-   c = "Allows you to use fireball longjump"
+   name = "LongJump",
+   category = ModuleCategory.MOVEMENT,
+   description = "Allows you to use fireball longjump"
 )
 public class LongJumpModule extends Module {
-   public static cA__6341 m = null;
+   public static Rotation rotation = null;
    private boolean o = false;
    private boolean p = false;
    private int q = 0;
@@ -39,45 +39,45 @@ public class LongJumpModule extends Module {
    private void c() {
       while (!this.D.isEmpty()) {
          try {
-            Packet var1 = this.D.poll();
-            if (var1 != null && b.getConnection() != null) {
-               var1.handle(b.getConnection());
+            Packet localPacket = this.D.poll();
+            if (localPacket != null && minecraft.getConnection() != null) {
+               localPacket.handle(minecraft.getConnection());
             }
-         } catch (Exception var2) {
-            var2.printStackTrace();
+         } catch (Exception caughtException) {
+            caughtException.printStackTrace();
          }
       }
    }
 
-   private void c(int var1) {
-      if (var1 < this.C.size()) {
-         int var2 = this.C.get(var1);
-         int var3 = 0;
+   private void c(int paramInt) {
+      if (paramInt < this.C.size()) {
+         int localInt = this.C.get(paramInt);
+         int localInt2 = 0;
 
-         while (!this.D.isEmpty() && var3 <= var2) {
+         while (!this.D.isEmpty() && localInt2 <= localInt) {
             try {
-               Packet var4 = this.D.poll();
-               if (var4 != null && b.getConnection() != null) {
-                  var4.handle(b.getConnection());
+               Packet localPacket = this.D.poll();
+               if (localPacket != null && minecraft.getConnection() != null) {
+                  localPacket.handle(minecraft.getConnection());
                }
 
-               var3++;
-            } catch (Exception var5) {
-               var5.printStackTrace();
+               localInt2++;
+            } catch (Exception caughtException) {
+               caughtException.printStackTrace();
             }
          }
 
-         for (int var6 = var1 + 1; var6 < this.C.size(); var6++) {
-            this.C.set(var6, this.C.get(var6) - (var2 + 1));
+         for (int index = paramInt + 1; index < this.C.size(); index++) {
+            this.C.set(index, this.C.get(index) - (localInt + 1));
          }
       }
    }
 
    private int q() {
-      for (int var1 = 0; var1 < 9; var1++) {
-         ItemStack var2 = b.player.getInventory().getItem(var1);
-         if (!var2.isEmpty() && var2.getItem() == Items.FIRE_CHARGE) {
-            return var1;
+      for (int index = 0; index < 9; index++) {
+         ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+         if (!localItemStack.isEmpty() && localItemStack.getItem() == Items.FIRE_CHARGE) {
+            return index;
          }
       }
 
@@ -85,30 +85,30 @@ public class LongJumpModule extends Module {
    }
 
    private int r() {
-      int var1 = 0;
+      int localInt = 0;
 
-      for (int var2 = 0; var2 < 9; var2++) {
-         ItemStack var3 = b.player.getInventory().getItem(var2);
-         if (var3.getItem() == Items.FIRE_CHARGE) {
-            var1 += var3.getCount();
+      for (int index = 0; index < 9; index++) {
+         ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+         if (localItemStack.getItem() == Items.FIRE_CHARGE) {
+            localInt += localItemStack.getCount();
          }
       }
 
-      return var1;
+      return localInt;
    }
 
    private int s() {
-      int var1 = this.q();
-      if (var1 == -1) {
-         bU__6255.a("§cNo FireBall!");
-         this.a(false);
+      int localInt = this.q();
+      if (localInt == -1) {
+         ChatMessages.a("§cNo FireBall!");
+         this.setEnabled(false);
       }
 
-      return var1;
+      return localInt;
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.c();
       this.q = 0;
       this.p = true;
@@ -116,7 +116,7 @@ public class LongJumpModule extends Module {
       this.o = false;
       this.s = false;
       this.u = false;
-      m = null;
+      rotation = null;
       this.t = false;
       this.v = false;
       this.w = false;
@@ -126,19 +126,19 @@ public class LongJumpModule extends Module {
       this.A = 0;
       this.B = 0;
       this.C.clear();
-      bU__6255.a("§aLongJump enabled! Press Mouse4 to jump & use fireball, Mouse5 to release each knockback");
+      ChatMessages.a("§aLongJump enabled! Press Mouse4 to jump & use fireball, Mouse5 to release each knockback");
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.c();
-      if (this.r != -1 && b.player != null) {
-         dT__6454.b(b.player.getInventory(), this.r);
+      if (this.r != -1 && minecraft.player != null) {
+         InteractionUtils.b(minecraft.player.getInventory(), this.r);
       }
 
-      b.options.keyUse.setDown(false);
-      b.options.keyJump.setDown(false);
-      m = null;
+      minecraft.options.keyUse.setDown(false);
+      minecraft.options.keyJump.setDown(false);
+      rotation = null;
       this.u = false;
       this.t = false;
       this.v = false;
@@ -149,157 +149,157 @@ public class LongJumpModule extends Module {
       this.A = 0;
       this.B = 0;
       this.C.clear();
-      super.f();
+      super.onDisable();
    }
 
-   @b
-   public void a(bx__6278 var1) {
-      if (this.m()) {
+   @Subscribe
+   public void onPlayerUpdate(PlayerUpdateEvent paramPlayerUpdateEvent) {
+      if (this.isEnabled()) {
          if (this.t) {
-            this.a(false);
+            this.setEnabled(false);
          } else {
             if (this.p) {
-               if (!cO__634f.a()) {
+               if (!MovementDirectionUtils.a()) {
                   this.o = true;
                }
 
                this.p = false;
             }
 
-            boolean var2 = GLFW.glfwGetMouseButton(b.getWindow().handle(), 3) == 1;
-            if (var2 && !this.v) {
+            boolean localBoolean = GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), 3) == 1;
+            if (localBoolean && !this.v) {
                this.v = true;
                if (!this.u && this.q == 0) {
-                  int var3 = this.s();
-                  if (var3 != -1) {
-                     this.r = b.player.getInventory().getSelectedSlot();
-                     dT__6454.b(b.player.getInventory(), var3);
+                  int localInt = this.s();
+                  if (localInt != -1) {
+                     this.r = minecraft.player.getInventory().getSelectedSlot();
+                     InteractionUtils.b(minecraft.player.getInventory(), localInt);
                      this.q = 1;
-                     bU__6255.a("§eStarting fireball usage #" + (this.y + 1));
+                     ChatMessages.a("§eStarting fireball usage #" + (this.y + 1));
                   }
                }
-            } else if (!var2) {
+            } else if (!localBoolean) {
                this.v = false;
             }
 
-            boolean var4 = GLFW.glfwGetMouseButton(b.getWindow().handle(), 4) == 1;
-            if (var4 && !this.w) {
+            boolean localBoolean2 = GLFW.glfwGetMouseButton(minecraft.getWindow().handle(), 4) == 1;
+            if (localBoolean2 && !this.w) {
                this.w = true;
                if (this.s && this.B < this.z) {
-                  bU__6255.a("§aReleasing " + (this.B + 1) + "/" + this.z);
+                  ChatMessages.a("§aReleasing " + (this.B + 1) + "/" + this.z);
                   this.c(this.B);
                   this.B++;
                   if (this.B >= this.z) {
-                     bU__6255.a("§aAll released! Stopping LongJump.");
+                     ChatMessages.a("§aAll released! Stopping LongJump.");
                      this.s = false;
-                     this.a(false);
+                     this.setEnabled(false);
                   }
                } else if (!this.s) {
-                  bU__6255.a("§cNo intercepted packets");
-                  this.a(false);
+                  ChatMessages.a("§cNo intercepted packets");
+                  this.setEnabled(false);
                } else {
-                  bU__6255.a("§cAll already released");
+                  ChatMessages.a("§cAll already released");
                }
-            } else if (!var4) {
+            } else if (!localBoolean2) {
                this.w = false;
             }
          }
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
-      if (this.m()) {
-         int var2 = b.getWindow().getGuiScaledWidth();
-         int var3 = b.getWindow().getGuiScaledHeight();
-         String var4;
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      if (this.isEnabled()) {
+         int localInt = minecraft.getWindow().getGuiScaledWidth();
+         int localInt2 = minecraft.getWindow().getGuiScaledHeight();
+         String localString;
          if (this.s) {
-            int var5 = this.D.size();
-            long var6 = System.currentTimeMillis();
-            long var8 = var6 - this.x;
-            var4 = String.format("§eIntercepting: %d packets | Time: %.1fs | Press Mouse5 (%d/%d)", var5, (float)var8 / 1000.0F, this.B, this.z);
+            int localInt3 = this.D.size();
+            long localLong = System.currentTimeMillis();
+            long localLong2 = localLong - this.x;
+            localString = String.format("§eIntercepting: %d packets | Time: %.1fs | Press Mouse5 (%d/%d)", localInt3, (float)localLong2 / 1000.0F, this.B, this.z);
          } else if (this.u) {
-            var4 = "§aUsing fireball #" + this.y;
+            localString = "§aUsing fireball #" + this.y;
          } else {
-            var4 = "§bWaiting for input | Mouse4: Jump & use fireball | Mouse5: Release";
+            localString = "§bWaiting for input | Mouse4: Jump & use fireball | Mouse5: Release";
          }
 
-         float var10 = (float)var2 / 2.0F - (float)b.font.width(var4) / 2.0F;
-         float var11 = (float)var3 / 2.0F + 20.0F;
-         var1.b().drawString(b.font, var4, (int)var10, (int)var11, -1);
+         float localFloat = (float)localInt / 2.0F - (float)minecraft.font.width(localString) / 2.0F;
+         float localFloat2 = (float)localInt2 / 2.0F + 20.0F;
+         paramRenderHudEvent.getGuiGraphics().drawString(minecraft.font, localString, (int)localFloat, (int)localFloat2, -1);
       }
    }
 
-   @b
-   public void a(V__56 var1) {
-      if (this.m() && b.level != null) {
-         if (this.s && var1.c() == n__6e.RECEIVE) {
-            Packet var4 = var1.e();
-            if (var4 instanceof ClientboundPlayerPositionPacket) {
+   @Subscribe
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (this.isEnabled() && minecraft.level != null) {
+         if (this.s && paramMonitoredPacketEvent.getPhase() == EventPhase.RECEIVE) {
+            Packet localPacket = paramMonitoredPacketEvent.getPacket();
+            if (localPacket instanceof ClientboundPlayerPositionPacket) {
                this.t = true;
-               var1.a(true);
+               paramMonitoredPacketEvent.setCancelled(true);
             } else {
-               if (var4 instanceof ClientboundSetEntityMotionPacket var5 && var5.getId() == b.player.getId()) {
+               if (localPacket instanceof ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket && localClientboundSetEntityMotionPacket.getId() == minecraft.player.getId()) {
                   this.z++;
                   this.C.add(this.D.size());
-                  b.execute(this::w);
+                  minecraft.execute(this::w);
                }
 
-               var1.a(true);
-               this.D.add(var4);
+               paramMonitoredPacketEvent.setCancelled(true);
+               this.D.add(localPacket);
             }
-         } else if (var1.e() instanceof ClientboundSetEntityMotionPacket var2
-            && var1.c() == n__6e.RECEIVE
-            && var2.getId() == b.player.getId()
+         } else if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundSetEntityMotionPacket localClientboundSetEntityMotionPacket2
+            && paramMonitoredPacketEvent.getPhase() == EventPhase.RECEIVE
+            && localClientboundSetEntityMotionPacket2.getId() == minecraft.player.getId()
             && this.y > 0
             && !this.s) {
             this.z++;
             this.C.add(this.D.size());
-            b.execute(this::v);
-            var1.a(true);
-            this.D.add(var1.e());
+            minecraft.execute(this::v);
+            paramMonitoredPacketEvent.setCancelled(true);
+            this.D.add(paramMonitoredPacketEvent.getPacket());
             this.s = true;
             this.x = System.currentTimeMillis();
-            b.execute(LongJumpModule::u);
+            minecraft.execute(LongJumpModule::u);
          }
       } else if (this.s) {
-         b.execute(this::t);
+         minecraft.execute(this::t);
       }
    }
 
-   @b
-   public void a(Z__5a var1) {
-      if (this.m()) {
-         if (var1.c() == n__6e.PRE) {
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (this.isEnabled()) {
+         if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
             if (this.q > 0) {
                if (this.q == 1) {
                   this.y++;
-                  bU__6255.a("§aJumping for fireball #" + this.y);
-                  b.options.keyJump.setDown(true);
-                  float var2;
-                  float var3;
+                  ChatMessages.a("§aJumping for fireball #" + this.y);
+                  minecraft.options.keyJump.setDown(true);
+                  float localFloat;
+                  float localFloat2;
                   if (!this.o) {
-                     var2 = b.player.getYRot() - 180.0F;
-                     var3 = 88.0F;
+                     localFloat = minecraft.player.getYRot() - 180.0F;
+                     localFloat2 = 88.0F;
                   } else {
-                     var2 = b.player.getYRot();
-                     var3 = 90.0F;
+                     localFloat = minecraft.player.getYRot();
+                     localFloat2 = 90.0F;
                   }
 
-                  m = new cA__6341(var2, var3);
+                  rotation = new Rotation(localFloat, localFloat2);
                }
 
                if (this.q >= 2) {
                   this.q = 0;
-                  int var4 = this.s();
-                  if (var4 != -1) {
-                     dT__6454.b(b.player.getInventory(), var4);
+                  int localInt = this.s();
+                  if (localInt != -1) {
+                     InteractionUtils.b(minecraft.player.getInventory(), localInt);
                      this.A = this.r();
-                     b.options.keyUse.setDown(true);
+                     minecraft.options.keyUse.setDown(true);
                      this.u = true;
-                     bU__6255.a("§eFireball #" + this.y + " started, initial count: " + this.A);
+                     ChatMessages.a("§eFireball #" + this.y + " started, initial count: " + this.A);
                   } else {
-                     this.a(false);
+                     this.setEnabled(false);
                   }
                }
 
@@ -308,19 +308,19 @@ public class LongJumpModule extends Module {
                }
             }
          } else if (this.u) {
-            int var5 = this.r();
-            if (var5 < this.A) {
-               b.options.keyUse.setDown(false);
-               b.options.keyJump.setDown(false);
-               m = null;
+            int localInt2 = this.r();
+            if (localInt2 < this.A) {
+               minecraft.options.keyUse.setDown(false);
+               minecraft.options.keyJump.setDown(false);
+               rotation = null;
                this.u = false;
-               bU__6255.a("§eFireball #" + this.y + " used! Count: " + this.A + " -> " + var5 + ", waiting for next input");
+               ChatMessages.a("§eFireball #" + this.y + " used! Count: " + this.A + " -> " + localInt2 + ", waiting for next input");
             } else if (this.q() == -1) {
-               b.options.keyUse.setDown(false);
-               b.options.keyJump.setDown(false);
-               m = null;
+               minecraft.options.keyUse.setDown(false);
+               minecraft.options.keyJump.setDown(false);
+               rotation = null;
                this.u = false;
-               bU__6255.a("§cNo more fireballs available!");
+               ChatMessages.a("§cNo more fireballs available!");
             }
          }
       }
@@ -332,14 +332,14 @@ public class LongJumpModule extends Module {
    }
 
    private static void u() {
-      bU__6255.a("§ePacket interception started, press Mouse5 to release each");
+      ChatMessages.a("§ePacket interception started, press Mouse5 to release each");
    }
 
    private void v() {
-      bU__6255.a("§eReceived #" + this.z + ", starting packet interception");
+      ChatMessages.a("§eReceived #" + this.z + ", starting packet interception");
    }
 
    private void w() {
-      bU__6255.a("§e" + this.z + " received");
+      ChatMessages.a("§e" + this.z + " received");
    }
 }

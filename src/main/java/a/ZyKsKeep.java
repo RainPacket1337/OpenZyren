@@ -10,15 +10,15 @@ public final class ZyKsKeep {
    private ZyKsKeep() {
    }
 
-   public static boolean attack(KillAuraModule var0, U__55 var1) {
-      if (!var0.m()) {
+   public static boolean attack(KillAuraModule paramKillAuraModule, AttackMotionEvent paramAttackMotionEvent) {
+      if (!paramKillAuraModule.isEnabled()) {
          return false;
       } else {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null) {
             return false;
-         } else if (canKeepSprint(var2.player)) {
-            var1.a(true);
+         } else if (canKeepSprint(localMinecraft.player)) {
+            paramAttackMotionEvent.setCancelled(true);
             return true;
          } else {
             return false;
@@ -26,13 +26,13 @@ public final class ZyKsKeep {
       }
    }
 
-   private static boolean canKeepSprint(Player var0) {
-      return !hasKnockback(var0.getMainHandItem()) && !hasKnockback(var0.getOffhandItem());
+   private static boolean canKeepSprint(Player paramPlayer) {
+      return !hasKnockback(paramPlayer.getMainHandItem()) && !hasKnockback(paramPlayer.getOffhandItem());
    }
 
-   private static boolean hasKnockback(ItemStack var0) {
-      for (Holder var2 : var0.getEnchantments().keySet()) {
-         if (var2.is(Enchantments.KNOCKBACK)) {
+   private static boolean hasKnockback(ItemStack paramItemStack) {
+      for (Holder localHolder : paramItemStack.getEnchantments().keySet()) {
+         if (localHolder.is(Enchantments.KNOCKBACK)) {
             return true;
          }
       }

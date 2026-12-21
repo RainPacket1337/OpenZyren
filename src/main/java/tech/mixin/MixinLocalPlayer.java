@@ -1,12 +1,12 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.Z__5a;
-import a.bx__6278;
-import a.c2;
-import a.cy__6379;
-import a.dI__6449;
-import a.n__6e;
+import a.MovementPacketEvent;
+import a.PlayerUpdateEvent;
+import a.Event;
+import a.PlayerTickEvent;
+import a.SlowdownEvent;
+import a.EventPhase;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -62,8 +62,8 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer {
    @Shadow
    protected abstract void sendIsSprintingIfNeeded();
 
-   public MixinLocalPlayer(ClientLevel var1, GameProfile var2) {
-      super(var1, var2);
+   public MixinLocalPlayer(ClientLevel paramClientLevel, GameProfile paramGameProfile) {
+      super(paramClientLevel, paramGameProfile);
    }
 
    @Inject(
@@ -74,59 +74,59 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer {
          shift = Shift.BEFORE
       )}
    )
-   public void injectUpdateEvent(CallbackInfo var1) {
-      NavenClient.b().c().a((c2)(new bx__6278()));
-      NavenClient.b().c().a((c2)(new cy__6379()));
+   public void injectUpdateEvent(CallbackInfo paramCallbackInfo) {
+      NavenClient.getInstance().getEventBus().post((Event)(new PlayerUpdateEvent()));
+      NavenClient.getInstance().getEventBus().post((Event)(new PlayerTickEvent()));
    }
 
    @Overwrite
    private void sendPosition() {
-      Z__5a var1 = new Z__5a(n__6e.PRE, this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround());
-      NavenClient.b().c().a((c2)var1);
-      if (var1.b()) {
-         NavenClient.b().c().a((c2)(new Z__5a(n__6e.POST, var1.h(), var1.i())));
+      MovementPacketEvent localMovementPacketEvent = new MovementPacketEvent(EventPhase.PRE, this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround());
+      NavenClient.getInstance().getEventBus().post((Event)localMovementPacketEvent);
+      if (localMovementPacketEvent.isCancelled()) {
+         NavenClient.getInstance().getEventBus().post((Event)(new MovementPacketEvent(EventPhase.POST, localMovementPacketEvent.getYaw(), localMovementPacketEvent.getPitch())));
       } else {
          this.sendIsSprintingIfNeeded();
          if (this.isControlledCamera()) {
-            double var2 = var1.e() - this.xLast;
-            double var4 = var1.f() - this.yLast;
-            double var6 = var1.g() - this.zLast;
-            double var8 = (double)(var1.h() - this.yRotLast);
-            double var10 = (double)(var1.i() - this.xRotLast);
+            double localDouble = localMovementPacketEvent.getX() - this.xLast;
+            double localDouble2 = localMovementPacketEvent.getY() - this.yLast;
+            double localDouble3 = localMovementPacketEvent.getZ() - this.zLast;
+            double localDouble4 = (double)(localMovementPacketEvent.getYaw() - this.yRotLast);
+            double localDouble5 = (double)(localMovementPacketEvent.getPitch() - this.xRotLast);
             this.positionReminder++;
-            boolean var12 = Mth.lengthSquared(var2, var4, var6) > Mth.square(2.0E-4) || this.positionReminder >= 20;
-            boolean var13 = var8 != 0.0 || var10 != 0.0;
+            boolean localBoolean = Mth.lengthSquared(localDouble, localDouble2, localDouble3) > Mth.square(2.0E-4) || this.positionReminder >= 20;
+            boolean localBoolean2 = localDouble4 != 0.0 || localDouble5 != 0.0;
             if (this.isPassenger()) {
-               Vec3 var14 = this.getDeltaMovement();
-               this.connection.send(new PosRot(var14.x, -999.0, var14.z, var1.h(), var1.i(), var1.j(), this.horizontalCollision));
-               var12 = false;
-            } else if (var12 && var13) {
-               this.connection.send(new PosRot(var1.e(), var1.f(), var1.g(), var1.h(), var1.i(), var1.j(), this.horizontalCollision));
-            } else if (var12) {
-               this.connection.send(new Pos(var1.e(), var1.f(), var1.g(), var1.j(), this.horizontalCollision));
-            } else if (var13) {
-               this.connection.send(new Rot(var1.h(), var1.i(), var1.j(), this.horizontalCollision));
-            } else if (this.lastOnGround != var1.j()) {
-               this.connection.send(new StatusOnly(var1.j(), this.horizontalCollision));
+               Vec3 localVec3 = this.getDeltaMovement();
+               this.connection.send(new PosRot(localVec3.x, -999.0, localVec3.z, localMovementPacketEvent.getYaw(), localMovementPacketEvent.getPitch(), localMovementPacketEvent.isOnGround(), this.horizontalCollision));
+               localBoolean = false;
+            } else if (localBoolean && localBoolean2) {
+               this.connection.send(new PosRot(localMovementPacketEvent.getX(), localMovementPacketEvent.getY(), localMovementPacketEvent.getZ(), localMovementPacketEvent.getYaw(), localMovementPacketEvent.getPitch(), localMovementPacketEvent.isOnGround(), this.horizontalCollision));
+            } else if (localBoolean) {
+               this.connection.send(new Pos(localMovementPacketEvent.getX(), localMovementPacketEvent.getY(), localMovementPacketEvent.getZ(), localMovementPacketEvent.isOnGround(), this.horizontalCollision));
+            } else if (localBoolean2) {
+               this.connection.send(new Rot(localMovementPacketEvent.getYaw(), localMovementPacketEvent.getPitch(), localMovementPacketEvent.isOnGround(), this.horizontalCollision));
+            } else if (this.lastOnGround != localMovementPacketEvent.isOnGround()) {
+               this.connection.send(new StatusOnly(localMovementPacketEvent.isOnGround(), this.horizontalCollision));
             }
 
-            if (var12) {
-               this.xLast = var1.e();
-               this.yLast = var1.f();
-               this.zLast = var1.g();
+            if (localBoolean) {
+               this.xLast = localMovementPacketEvent.getX();
+               this.yLast = localMovementPacketEvent.getY();
+               this.zLast = localMovementPacketEvent.getZ();
                this.positionReminder = 0;
             }
 
-            if (var13) {
-               this.yRotLast = var1.h();
-               this.xRotLast = var1.i();
+            if (localBoolean2) {
+               this.yRotLast = localMovementPacketEvent.getYaw();
+               this.xRotLast = localMovementPacketEvent.getPitch();
             }
 
-            this.lastOnGround = var1.j();
+            this.lastOnGround = localMovementPacketEvent.isOnGround();
             this.autoJumpEnabled = (Boolean)this.minecraft.options.autoJump().get();
          }
 
-         NavenClient.b().c().a((c2)(new Z__5a(n__6e.POST, var1.h(), var1.i())));
+         NavenClient.getInstance().getEventBus().post((Event)(new MovementPacketEvent(EventPhase.POST, localMovementPacketEvent.getYaw(), localMovementPacketEvent.getPitch())));
       }
    }
 
@@ -138,9 +138,9 @@ public abstract class MixinLocalPlayer extends AbstractClientPlayer {
          ordinal = 0
       )
    )
-   public boolean onSlowdown(LocalPlayer var1) {
-      dI__6449 var2 = new dI__6449(var1.isUsingItem());
-      NavenClient.b().c().a((c2)var2);
-      return var2.a();
+   public boolean onSlowdown(LocalPlayer paramLocalPlayer) {
+      SlowdownEvent localSlowdownEvent = new SlowdownEvent(paramLocalPlayer.isUsingItem());
+      NavenClient.getInstance().getEventBus().post((Event)localSlowdownEvent);
+      return localSlowdownEvent.isSlowdown();
    }
 }

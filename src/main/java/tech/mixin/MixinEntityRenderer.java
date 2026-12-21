@@ -18,11 +18,11 @@ public class MixinEntityRenderer<T extends Entity, S extends EntityRenderState> 
       method = {"extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V"},
       at = {@At("RETURN")}
    )
-   private void naven$hideOrProtectNameTag(T var1, S var2, float var3, CallbackInfo var4) {
-      if (var1 instanceof Player && NavenClient.b().h().a(NameTagsModule.class).m()) {
-         var2.nameTag = null;
+   private void naven$hideOrProtectNameTag(T paramValue, S paramValue2, float paramFloat, CallbackInfo paramCallbackInfo) {
+      if (paramValue instanceof Player && NavenClient.getInstance().getModuleManager().getModule(NameTagsModule.class).isEnabled()) {
+         paramValue2.nameTag = null;
       } else {
-         var2.nameTag = NameProtectModule.a(var1, var2.nameTag);
+         paramValue2.nameTag = NameProtectModule.a(paramValue, paramValue2.nameTag);
       }
    }
 }

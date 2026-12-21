@@ -7,9 +7,9 @@ import net.minecraft.world.scores.PlayerTeam;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Teams",
-   c = "Prevent attack teammates",
-   d = ModuleCategory.MISC
+   name = "Teams",
+   description = "Prevent attack teammates",
+   category = ModuleCategory.MISC
 )
 public class TeamsModule extends Module {
    private static final ChatFormatting[] m = new ChatFormatting[]{
@@ -51,60 +51,60 @@ public class TeamsModule extends Module {
       "White"
    };
    public static TeamsModule p;
-   public ck__636b q = cI__6349.a(this, "Mode").a(0).a("Scoreboard", "Color").a().f();
-   public ck__636b r = cI__6349.a(this, "Color").a(this::c).a(0).a(o).a().f();
+   public ModeValue settingMode = ValueBuilder.create(this, "Mode").defaultValue(0).modes("Scoreboard", "Color").build().asMode();
+   public ModeValue settingColor = ValueBuilder.create(this, "Color").visibleWhen(this::c).defaultValue(0).modes(o).build().asMode();
 
    public TeamsModule() {
       p = this;
    }
 
-   public static boolean a(Entity var0) {
-      if (!NavenClient.b().h().a(TeamsModule.class).m()) {
+   public static boolean a(Entity paramEntity) {
+      if (!NavenClient.getInstance().getModuleManager().getModule(TeamsModule.class).isEnabled()) {
          return false;
       } else {
-         if (var0 instanceof Player var1 && var1 != b.player) {
-            PlayerTeam var2 = b(var1);
-            PlayerTeam var3 = b(b.player);
-            if (p.q.b("Color")) {
-               if (var2 == null) {
+         if (paramEntity instanceof Player localPlayer && localPlayer != minecraft.player) {
+            PlayerTeam localPlayerTeam = b(localPlayer);
+            PlayerTeam localPlayerTeam2 = b(minecraft.player);
+            if (p.settingMode.isMode("Color")) {
+               if (localPlayerTeam == null) {
                   return false;
                }
 
-               ChatFormatting var4 = m[p.r.n()];
-               ChatFormatting var5 = var2.getColor();
-               if (var4 != null) {
-                  return var5 == var4;
+               ChatFormatting localChatFormatting = m[p.settingColor.getSelectedIndex()];
+               ChatFormatting localChatFormatting2 = localPlayerTeam.getColor();
+               if (localChatFormatting != null) {
+                  return localChatFormatting2 == localChatFormatting;
                }
 
-               if (var3 == null) {
+               if (localPlayerTeam2 == null) {
                   return false;
                }
 
-               if (var3.getName().equals(var2.getName())) {
+               if (localPlayerTeam2.getName().equals(localPlayerTeam.getName())) {
                   return true;
                }
 
-               ChatFormatting var6 = var3.getColor();
-               return var6 != null && var6 != ChatFormatting.RESET && var5 == var6;
+               ChatFormatting localChatFormatting3 = localPlayerTeam2.getColor();
+               return localChatFormatting3 != null && localChatFormatting3 != ChatFormatting.RESET && localChatFormatting2 == localChatFormatting3;
             }
 
-            return var2 != null && var3 != null && var2.getName().equals(var3.getName());
+            return localPlayerTeam != null && localPlayerTeam2 != null && localPlayerTeam.getName().equals(localPlayerTeam2.getName());
          }
 
          return false;
       }
    }
 
-   private static PlayerTeam b(Entity var0) {
-      return b.level == null ? null : b.level.getScoreboard().getPlayersTeam(var0.getScoreboardName());
+   private static PlayerTeam b(Entity paramEntity) {
+      return minecraft.level == null ? null : minecraft.level.getScoreboard().getPlayersTeam(paramEntity.getScoreboardName());
    }
 
-   public static String c(Entity var0) {
-      PlayerTeam var1 = b(var0);
-      return var1 == null ? null : var1.getName();
+   public static String c(Entity paramEntity) {
+      PlayerTeam localPlayerTeam = b(paramEntity);
+      return localPlayerTeam == null ? null : localPlayerTeam.getName();
    }
 
    private Boolean c() {
-      return this.q.b("Color");
+      return this.settingMode.isMode("Color");
    }
 }

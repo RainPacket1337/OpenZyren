@@ -3,26 +3,26 @@ package a;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "ClickGUI",
-   d = ModuleCategory.RENDER,
-   c = "The ClickGUI"
+   name = "ClickGUI",
+   category = ModuleCategory.RENDER,
+   description = "The ClickGUI"
 )
 public class ClickGUIModule extends Module {
-   el m = null;
+   ClickGuiScreen m = null;
 
    @Override
-   protected void d() {
-      super.d();
-      this.b(344);
+   protected void initializeModule() {
+      super.initializeModule();
+      this.setMouseBind(344);
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       if (this.m == null) {
-         this.m = new el();
+         this.m = new ClickGuiScreen();
       }
 
-      b.setScreen(this.m);
-      this.g();
+      minecraft.setScreen(this.m);
+      this.toggle();
    }
 }

@@ -17,91 +17,91 @@ import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AimAssist",
-   c = "Automatically aims at the nearest entity",
-   d = ModuleCategory.COMBAT
+   name = "AimAssist",
+   description = "Automatically aims at the nearest entity",
+   category = ModuleCategory.COMBAT
 )
 public class AimAssistModule extends Module {
-   cl__636c m = cI__6349.a(this, "Attack Player").a(true).a().c();
-   cl__636c o = cI__6349.a(this, "Attack Invisible").a(false).a().c();
-   cl__636c p = cI__6349.a(this, "Attack Animals").a(false).a().c();
-   cl__636c q = cI__6349.a(this, "Attack Mobs").a(false).a().c();
-   cl__636c r = cI__6349.a(this, "Click Only").a(true).a().c();
-   cl__636c s = cI__6349.a(this, "Slient Aim").a(true).a().c();
-   cm__636d t = cI__6349.a(this, "Rotation Speed").a(10.0F).d(1.0F).b(1.0F).c(90.0F).a().d();
-   cm__636d u = cI__6349.a(this, "Aim Range").a(5.0F).d(0.1F).b(1.0F).c(6.0F).a().d();
-   cm__636d v = cI__6349.a(this, "FoV").a(360.0F).d(1.0F).b(10.0F).c(360.0F).a().d();
-   ck__636b w = cI__6349.a(this, "Priority").a("Health", "FoV", "Range", "None").a().f();
-   public bh__6268 x = new bh__6268();
+   BooleanValue settingAttackPlayer = ValueBuilder.create(this, "Attack Player").defaultValue(true).build().asBoolean();
+   BooleanValue settingAttackInvisible = ValueBuilder.create(this, "Attack Invisible").defaultValue(false).build().asBoolean();
+   BooleanValue settingAttackAnimals = ValueBuilder.create(this, "Attack Animals").defaultValue(false).build().asBoolean();
+   BooleanValue settingAttackMobs = ValueBuilder.create(this, "Attack Mobs").defaultValue(false).build().asBoolean();
+   BooleanValue settingClickOnly = ValueBuilder.create(this, "Click Only").defaultValue(true).build().asBoolean();
+   BooleanValue settingSlientAim = ValueBuilder.create(this, "Slient Aim").defaultValue(true).build().asBoolean();
+   FloatValue settingRotationSpeed = ValueBuilder.create(this, "Rotation Speed").defaultValue(10.0F).increment(1.0F).minimum(1.0F).maximum(90.0F).build().asFloat();
+   FloatValue settingAimRange = ValueBuilder.create(this, "Aim Range").defaultValue(5.0F).increment(0.1F).minimum(1.0F).maximum(6.0F).build().asFloat();
+   FloatValue settingFoV = ValueBuilder.create(this, "FoV").defaultValue(360.0F).increment(1.0F).minimum(10.0F).maximum(360.0F).build().asFloat();
+   ModeValue settingPriority = ValueBuilder.create(this, "Priority").modes("Health", "FoV", "Range", "None").build().asMode();
+   public ClientVector2 screenPosition = new ClientVector2();
    public boolean y = false;
-   public boolean z = this.s.g;
+   public boolean z = this.settingSlientAim.value;
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null) {
-         if (this.r.g && !b.options.keyAttack.isDown()) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
+         if (this.settingClickOnly.value && !minecraft.options.keyAttack.isDown()) {
             this.y = false;
             return;
          }
 
-         Entity var2 = this.c();
-         float var3;
-         float var4;
-         if (var2 != null) {
-            bh__6268 var5 = dG__6447.c(var2);
-            var3 = b.player.getYRot() + dG__6447.a(var5.c(), b.player.getYRot());
-            var4 = var5.d();
+         Entity localEntity = this.c();
+         float localFloat;
+         float localFloat2;
+         if (localEntity != null) {
+            ClientVector2 localClientVector2 = RotationUtils.c(localEntity);
+            localFloat = minecraft.player.getYRot() + RotationUtils.a(localClientVector2.getX(), minecraft.player.getYRot());
+            localFloat2 = localClientVector2.getY();
             this.y = true;
          } else {
-            var3 = b.player.getYRot();
-            var4 = b.player.getXRot();
-            if (this.x.c() % 360.0F == var3 % 360.0F) {
+            localFloat = minecraft.player.getYRot();
+            localFloat2 = minecraft.player.getXRot();
+            if (this.screenPosition.getX() % 360.0F == localFloat % 360.0F) {
                this.y = false;
             }
          }
 
          if (this.y) {
-            this.x.a(dG__6447.a(this.t.p(), this.x.c(), var3));
-            this.x.b(var4);
+            this.screenPosition.setX(RotationUtils.a(this.settingRotationSpeed.getValue(), this.screenPosition.getX(), localFloat));
+            this.screenPosition.setY(localFloat2);
          } else {
-            this.x.a(var3);
-            this.x.b(var4);
+            this.screenPosition.setX(localFloat);
+            this.screenPosition.setY(localFloat2);
          }
       }
    }
 
-   public boolean a(Entity var1) {
-      if (var1 == b.player) {
+   public boolean a(Entity paramEntity) {
+      if (paramEntity == minecraft.player) {
          return false;
-      } else if (var1 instanceof LivingEntity var2) {
-         if (var2 instanceof en) {
+      } else if (paramEntity instanceof LivingEntity localLivingEntity) {
+         if (localLivingEntity instanceof FakeRemotePlayer) {
             return false;
          } else {
-            AntiBotsModule var3 = (AntiBotsModule)NavenClient.b().h().a(AntiBotsModule.class);
-            if (var3 == null || !var3.m() || !AntiBotsModule.b(var1) && !AntiBotsModule.a(var1)) {
-               if (TeamsModule.a(var2)) {
+            AntiBotsModule localAntiBotsModule = (AntiBotsModule)NavenClient.getInstance().getModuleManager().getModule(AntiBotsModule.class);
+            if (localAntiBotsModule == null || !localAntiBotsModule.isEnabled() || !AntiBotsModule.b(paramEntity) && !AntiBotsModule.a(paramEntity)) {
+               if (TeamsModule.a(localLivingEntity)) {
                   return false;
-               } else if (cG__6347.a(var2)) {
+               } else if (FriendList.a(localLivingEntity)) {
                   return false;
-               } else if (var2.isDeadOrDying() || var2.getHealth() <= 0.0F) {
+               } else if (localLivingEntity.isDeadOrDying() || localLivingEntity.getHealth() <= 0.0F) {
                   return false;
-               } else if (var1 instanceof ArmorStand) {
+               } else if (paramEntity instanceof ArmorStand) {
                   return false;
-               } else if (var1.isInvisible() && !this.o.l()) {
+               } else if (paramEntity.isInvisible() && !this.settingAttackInvisible.getValue()) {
                   return false;
-               } else if (var1 instanceof Player && !this.m.l()) {
+               } else if (paramEntity instanceof Player && !this.settingAttackPlayer.getValue()) {
                   return false;
-               } else if (!(var1 instanceof Player) || !((double)var1.getBbWidth() < 0.5) && !var2.isSleeping()) {
-                  if ((var1 instanceof Mob || var1 instanceof Slime || var1 instanceof Bat || var1 instanceof AbstractGolem) && !this.q.l()) {
+               } else if (!(paramEntity instanceof Player) || !((double)paramEntity.getBbWidth() < 0.5) && !localLivingEntity.isSleeping()) {
+                  if ((paramEntity instanceof Mob || paramEntity instanceof Slime || paramEntity instanceof Bat || paramEntity instanceof AbstractGolem) && !this.settingAttackMobs.getValue()) {
                      return false;
-                  } else if ((var1 instanceof Animal || var1 instanceof Squid) && !this.p.l()) {
+                  } else if ((paramEntity instanceof Animal || paramEntity instanceof Squid) && !this.settingAttackAnimals.getValue()) {
                      return false;
                   } else {
-                     return var1 instanceof Villager && !this.p.l() ? false : !(var1 instanceof Player) || !var1.isSpectator();
+                     return paramEntity instanceof Villager && !this.settingAttackAnimals.getValue() ? false : !(paramEntity instanceof Player) || !paramEntity.isSpectator();
                   }
                } else {
                   return false;
@@ -115,52 +115,52 @@ public class AimAssistModule extends Module {
       }
    }
 
-   public boolean b(Entity var1) {
-      if (!this.a(var1)) {
+   public boolean b(Entity paramEntity) {
+      if (!this.a(paramEntity)) {
          return false;
       } else {
-         Vec3 var2 = dG__6447.a(b.player.getEyePosition(), var1.getBoundingBox());
-         if (var2.distanceTo(b.player.getEyePosition()) > (double)this.u.p()) {
+         Vec3 localVec3 = RotationUtils.a(minecraft.player.getEyePosition(), paramEntity.getBoundingBox());
+         if (localVec3.distanceTo(minecraft.player.getEyePosition()) > (double)this.settingAimRange.getValue()) {
             return false;
          } else {
-            boolean var3 = dG__6447.a(var1, this.v.p() / 2.0F);
-            if (var1.getName().getString().equals("Standing")) {
-               System.out.println(var3);
+            boolean localBoolean = RotationUtils.a(paramEntity, this.settingFoV.getValue() / 2.0F);
+            if (paramEntity.getName().getString().equals("Standing")) {
+               System.out.println(localBoolean);
             }
 
-            return var3;
+            return localBoolean;
          }
       }
    }
 
    private Entity c() {
-      Stream<Entity> var1 = StreamSupport.<Entity>stream(b.level.entitiesForRendering().spliterator(), true).filter(AimAssistModule::f).filter(this::b);
-      List<Entity> var2 = var1.collect(Collectors.toList());
-      if (this.w.b("Range")) {
-         var2.sort(Comparator.comparingDouble(AimAssistModule::e));
-      } else if (this.w.b("FoV")) {
-         var2.sort(Comparator.comparingDouble(AimAssistModule::d));
-      } else if (this.w.b("Health")) {
-         var2.sort(Comparator.comparingDouble(AimAssistModule::c));
+      Stream<Entity> localStream = StreamSupport.<Entity>stream(minecraft.level.entitiesForRendering().spliterator(), true).filter(AimAssistModule::f).filter(this::b);
+      List<Entity> localList = localStream.collect(Collectors.toList());
+      if (this.settingPriority.isMode("Range")) {
+         localList.sort(Comparator.comparingDouble(AimAssistModule::e));
+      } else if (this.settingPriority.isMode("FoV")) {
+         localList.sort(Comparator.comparingDouble(AimAssistModule::d));
+      } else if (this.settingPriority.isMode("Health")) {
+         localList.sort(Comparator.comparingDouble(AimAssistModule::c));
       }
 
-      return var2.isEmpty() ? null : (Entity)var2.get(0);
+      return localList.isEmpty() ? null : (Entity)localList.get(0);
    }
 
-   private static double c(Entity var0) {
-      return var0 instanceof LivingEntity var1 ? (double)var1.getHealth() : 0.0;
+   private static double c(Entity paramEntity) {
+      return paramEntity instanceof LivingEntity localLivingEntity ? (double)localLivingEntity.getHealth() : 0.0;
    }
 
-   private static double d(Entity var0) {
-      return (double)dG__6447.c(cP__6350.c.a, dG__6447.c(var0).a);
+   private static double d(Entity paramEntity) {
+      return (double)RotationUtils.c(RotationManager.c.x, RotationUtils.c(paramEntity).x);
    }
 
-   private static double e(Entity var0) {
-      return (double)var0.distanceTo(b.player);
+   private static double e(Entity paramEntity) {
+      return (double)paramEntity.distanceTo(minecraft.player);
    }
 
-   private static boolean f(Entity var0) {
-      return var0 instanceof Entity;
+   private static boolean f(Entity paramEntity) {
+      return paramEntity instanceof Entity;
    }
 }
 

@@ -16,19 +16,19 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "PearlPrediction",
-   c = "Renders prediction and can automatically counter thrown ender pearls.",
-   d = ModuleCategory.MISC
+   name = "PearlPrediction",
+   description = "Renders prediction and can automatically counter thrown ender pearls.",
+   category = ModuleCategory.MISC
 )
 public class PearlPredictionModule extends Module {
-   public static bh__6268 m;
+   public static ClientVector2 screenPosition;
    public static boolean o;
-   final cm__636d p = cI__6349.a(this, "HUD Size").a(0.35F).d(0.01F).b(0.1F).c(1.0F).a().d();
-   private final Map<Integer, b2> q = new HashMap<>();
+   final FloatValue settingHUDSize = ValueBuilder.create(this, "HUD Size").defaultValue(0.35F).increment(0.01F).minimum(0.1F).maximum(1.0F).build().asFloat();
+   private final Map<Integer, PearlLandingPrediction> q = new HashMap<>();
    final Set<UUID> r = new HashSet<>();
    private static final long s = 800L;
    private long t = 0L;
@@ -37,109 +37,109 @@ public class PearlPredictionModule extends Module {
    private Vec3 w = null;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.r();
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.q.values().forEach(value -> value.a());
       this.q.clear();
       this.r();
    }
 
-   @b
-   public void a(dD__6444 var1) {
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
       if (!this.q.isEmpty()) {
-         n__6e var2 = var1.b();
-         if (var2 == n__6e.BLUR || var2 == n__6e.SHADOW || var2 == n__6e.GLOW) {
-            int var3 = new Color(0, 0, 0, 55).getRGB();
+         EventPhase localEventPhase = paramPostProcessMaskEvent.getPhase();
+         if (localEventPhase == EventPhase.BLUR || localEventPhase == EventPhase.SHADOW || localEventPhase == EventPhase.GLOW) {
+            int localInt = new Color(0, 0, 0, 55).getRGB();
 
-            for (b2 var5 : this.q.values()) {
-               if (var5.k > 0.1F && var5.l > 0.1F) {
-                  dK__644b.a(var1.a(), var5.m, var5.n, var5.m + var5.k, var5.n + var5.l, var3);
+            for (PearlLandingPrediction localPearlLandingPrediction : this.q.values()) {
+               if (localPearlLandingPrediction.k > 0.1F && localPearlLandingPrediction.l > 0.1F) {
+                  RenderUtils.a(paramPostProcessMaskEvent.getPoseStack(), localPearlLandingPrediction.m, localPearlLandingPrediction.n, localPearlLandingPrediction.m + localPearlLandingPrediction.k, localPearlLandingPrediction.n + localPearlLandingPrediction.l, localInt);
                }
             }
          }
       }
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null && b.level != null) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null && minecraft.level != null) {
          this.c();
          this.q();
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
-      if (b.player != null && !this.q.isEmpty()) {
-         GuiGraphics var2 = var1.b();
-         float var3 = b.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      if (minecraft.player != null && !this.q.isEmpty()) {
+         GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
+         float localFloat = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
-         for (b2 var5 : this.q.values()) {
-            var5.a(var3);
-            if (var5.k > 0.1F && var5.l > 0.1F) {
-               this.a(var2, var5);
+         for (PearlLandingPrediction localPearlLandingPrediction : this.q.values()) {
+            localPearlLandingPrediction.a(localFloat);
+            if (localPearlLandingPrediction.k > 0.1F && localPearlLandingPrediction.l > 0.1F) {
+               this.a(localGuiGraphics, localPearlLandingPrediction);
             }
          }
       }
    }
 
-   @b
-   public void a(V__56 var1) {
-      if (var1.c() == n__6e.SEND && b.player != null) {
-         if (var1.e() instanceof ServerboundUseItemPacket var2) {
-            InteractionHand var4 = var2.getHand();
-            if (var4 != null) {
-               this.a(var4);
+   @Subscribe
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPhase() == EventPhase.SEND && minecraft.player != null) {
+         if (paramMonitoredPacketEvent.getPacket() instanceof ServerboundUseItemPacket localServerboundUseItemPacket) {
+            InteractionHand localInteractionHand = localServerboundUseItemPacket.getHand();
+            if (localInteractionHand != null) {
+               this.a(localInteractionHand);
             }
          }
       }
    }
 
    private void c() {
-      if (b.player.getMainHandItem().is(Items.ENDER_PEARL) || b.player.getOffhandItem().is(Items.ENDER_PEARL)) {
+      if (minecraft.player.getMainHandItem().is(Items.ENDER_PEARL) || minecraft.player.getOffhandItem().is(Items.ENDER_PEARL)) {
          this.v = System.currentTimeMillis();
-         this.w = b.player.position();
+         this.w = minecraft.player.position();
       }
    }
 
-   private void a(InteractionHand var1) {
-      if (b.player.getItemInHand(var1).is(Items.ENDER_PEARL)) {
+   private void a(InteractionHand paramInteractionHand) {
+      if (minecraft.player.getItemInHand(paramInteractionHand).is(Items.ENDER_PEARL)) {
          this.t = System.currentTimeMillis();
-         this.u = b.player.position();
+         this.u = minecraft.player.position();
       }
    }
 
-   private boolean a(ThrownEnderpearl var1) {
-      if (Objects.equals(var1.getOwner(), b.player)) {
+   private boolean a(ThrownEnderpearl paramThrownEnderpearl) {
+      if (Objects.equals(paramThrownEnderpearl.getOwner(), minecraft.player)) {
          return true;
-      } else if (this.r.contains(var1.getUUID())) {
+      } else if (this.r.contains(paramThrownEnderpearl.getUUID())) {
          return true;
       } else {
-         long var2 = System.currentTimeMillis();
+         long localLong = System.currentTimeMillis();
          if (this.t != 0L && this.u != null) {
-            if (var2 - this.t > 800L) {
+            if (localLong - this.t > 800L) {
                this.t = 0L;
                this.u = null;
                return false;
-            } else if (var1.position().distanceTo(this.u) > 4.0) {
+            } else if (paramThrownEnderpearl.position().distanceTo(this.u) > 4.0) {
                return false;
             } else {
-               this.r.add(var1.getUUID());
+               this.r.add(paramThrownEnderpearl.getUUID());
                return true;
             }
          } else if (this.v != 0L && this.w != null) {
-            if (var2 - this.v > 800L) {
+            if (localLong - this.v > 800L) {
                this.v = 0L;
                this.w = null;
                return false;
-            } else if (var1.position().distanceTo(this.w) > 4.0) {
+            } else if (paramThrownEnderpearl.position().distanceTo(this.w) > 4.0) {
                return false;
             } else {
-               this.r.add(var1.getUUID());
+               this.r.add(paramThrownEnderpearl.getUUID());
                return true;
             }
          } else {
@@ -149,36 +149,36 @@ public class PearlPredictionModule extends Module {
    }
 
    private void q() {
-      HashSet var1 = new HashSet();
+      HashSet localHashSet = new HashSet();
 
-      for (Entity var3 : b.level.entitiesForRendering()) {
-         if (var3 instanceof ThrownEnderpearl) {
-            ThrownEnderpearl var4 = (ThrownEnderpearl)var3;
-            int var5 = var4.getId();
-            var1.add(var5);
-            b2 var6 = this.q.get(var5);
-            if (var6 == null) {
-               this.a(var4);
-               var6 = new b2(this, var4);
-               this.q.put(var5, var6);
+      for (Entity localEntity : minecraft.level.entitiesForRendering()) {
+         if (localEntity instanceof ThrownEnderpearl) {
+            ThrownEnderpearl localThrownEnderpearl = (ThrownEnderpearl)localEntity;
+            int localInt = localThrownEnderpearl.getId();
+            localHashSet.add(localInt);
+            PearlLandingPrediction localPearlLandingPrediction = this.q.get(localInt);
+            if (localPearlLandingPrediction == null) {
+               this.a(localThrownEnderpearl);
+               localPearlLandingPrediction = new PearlLandingPrediction(this, localThrownEnderpearl);
+               this.q.put(localInt, localPearlLandingPrediction);
             } else {
-               var6.a(var4);
+               localPearlLandingPrediction.a(localThrownEnderpearl);
             }
          }
       }
 
-      ArrayList var7 = new ArrayList();
+      ArrayList localArrayList = new ArrayList();
 
-      for (Integer var10 : this.q.keySet()) {
-         if (!var1.contains(var10)) {
-            var7.add(var10);
+      for (Integer localInteger : this.q.keySet()) {
+         if (!localHashSet.contains(localInteger)) {
+            localArrayList.add(localInteger);
          }
       }
 
-      for (Integer var11 : (Iterable<Integer>)var7) {
-         b2 var12 = this.q.remove(var11);
-         if (var12 != null) {
-            this.r.remove(var12.b);
+      for (Integer localInteger2 : (Iterable<Integer>)localArrayList) {
+         PearlLandingPrediction localPearlLandingPrediction2 = this.q.remove(localInteger2);
+         if (localPearlLandingPrediction2 != null) {
+            this.r.remove(localPearlLandingPrediction2.uuid);
          }
       }
 
@@ -188,7 +188,7 @@ public class PearlPredictionModule extends Module {
    }
 
    private void r() {
-      m = null;
+      screenPosition = null;
       o = false;
       this.t = 0L;
       this.u = null;
@@ -199,40 +199,40 @@ public class PearlPredictionModule extends Module {
       }
    }
 
-   private void a(GuiGraphics var1, b2 var2) {
-      if (var2.h != null) {
-         int var3 = new Color(0, 0, 0, 55).getRGB();
-         dK__644b.c(var1, var2.m, var2.n, var2.m + var2.k, var2.n + var2.l, var3);
-         float var4 = var2.n + 2.0F;
-         float var5 = (float)bl__626c.c.a(true, (double)this.p.p());
-         bl__626c.c.a(1.0F);
+   private void a(GuiGraphics paramGuiGraphics, PearlLandingPrediction paramPearlLandingPrediction) {
+      if (paramPearlLandingPrediction.screenPosition != null) {
+         int localInt = new Color(0, 0, 0, 55).getRGB();
+         RenderUtils.c(paramGuiGraphics, paramPearlLandingPrediction.m, paramPearlLandingPrediction.n, paramPearlLandingPrediction.m + paramPearlLandingPrediction.k, paramPearlLandingPrediction.n + paramPearlLandingPrediction.l, localInt);
+         float localFloat = paramPearlLandingPrediction.n + 2.0F;
+         float localFloat2 = (float)FontRegistry.c.a(true, (double)this.settingHUDSize.getValue());
+         FontRegistry.c.a(1.0F);
 
-         for (String var7 : var2.i) {
-            float var8 = (var2.k - bl__626c.c.a(var7, (double)this.p.p())) / 2.0F;
-            bl__626c.c.a(var1, var7, (double)(var2.m + var8), (double)var4, Color.WHITE, true, (double)this.p.p());
-            var4 += var5 * 0.875F;
+         for (String localString : paramPearlLandingPrediction.i) {
+            float localFloat3 = (paramPearlLandingPrediction.k - FontRegistry.c.a(localString, (double)this.settingHUDSize.getValue())) / 2.0F;
+            FontRegistry.c.a(paramGuiGraphics, localString, (double)(paramPearlLandingPrediction.m + localFloat3), (double)localFloat, Color.WHITE, true, (double)this.settingHUDSize.getValue());
+            localFloat += localFloat2 * 0.875F;
          }
       }
    }
 
    static Minecraft s() {
-      return b;
+      return minecraft;
    }
 
    static Minecraft t() {
-      return b;
+      return minecraft;
    }
 
    static Minecraft u() {
-      return b;
+      return minecraft;
    }
 
    static Minecraft v() {
-      return b;
+      return minecraft;
    }
 
    static Minecraft w() {
-      return b;
+      return minecraft;
    }
 }
 

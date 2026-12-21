@@ -1,11 +1,11 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.T__54;
-import a.W__57;
-import a.c2;
-import a.n__6e;
-import a.w__77;
+import a.UseItemPacketEvent;
+import a.AttackEntityEvent;
+import a.Event;
+import a.EventPhase;
+import a.BlockInteractionEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
@@ -30,17 +30,17 @@ public class MixinMultiPlayerGameMode {
          target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"
       )
    )
-   public void onSendPacket(ClientPacketListener var1, Packet<?> var2) {
-      if (var2 instanceof ServerboundUseItemPacket) {
-         T__54 var3 = new T__54(var2);
-         NavenClient.b().c().a((c2)var3);
-         if (var3.b()) {
+   public void onSendPacket(ClientPacketListener paramClientPacketListener, Packet<?> paramPacket) {
+      if (paramPacket instanceof ServerboundUseItemPacket) {
+         UseItemPacketEvent localUseItemPacketEvent = new UseItemPacketEvent(paramPacket);
+         NavenClient.getInstance().getEventBus().post((Event)localUseItemPacketEvent);
+         if (localUseItemPacketEvent.isCancelled()) {
             return;
          }
 
-         var1.send(var3.c());
+         paramClientPacketListener.send(localUseItemPacketEvent.getPacket());
       } else {
-         var1.send(var2);
+         paramClientPacketListener.send(paramPacket);
       }
    }
 
@@ -48,8 +48,8 @@ public class MixinMultiPlayerGameMode {
       method = {"startDestroyBlock"},
       at = {@At("HEAD")}
    )
-   public void onStartDestroyBlock(BlockPos var1, Direction var2, CallbackInfoReturnable<Boolean> var3) {
-      NavenClient.b().c().a((c2)(new w__77(var1, var2)));
+   public void onStartDestroyBlock(BlockPos paramBlockPos, Direction paramDirection, CallbackInfoReturnable<Boolean> paramCallbackInfoReturnable) {
+      NavenClient.getInstance().getEventBus().post((Event)(new BlockInteractionEvent(paramBlockPos, paramDirection)));
    }
 
    @Inject(
@@ -57,11 +57,11 @@ public class MixinMultiPlayerGameMode {
       at = {@At("HEAD")},
       cancellable = true
    )
-   public void onAttackPre(Player var1, Entity var2, CallbackInfo var3) {
-      W__57 var4 = new W__57(var2, n__6e.PRE);
-      NavenClient.b().c().a((c2)var4);
-      if (var4.b()) {
-         var3.cancel();
+   public void onAttackPre(Player paramPlayer, Entity paramEntity, CallbackInfo paramCallbackInfo) {
+      AttackEntityEvent localAttackEntityEvent = new AttackEntityEvent(paramEntity, EventPhase.PRE);
+      NavenClient.getInstance().getEventBus().post((Event)localAttackEntityEvent);
+      if (localAttackEntityEvent.isCancelled()) {
+         paramCallbackInfo.cancel();
       }
    }
 
@@ -69,7 +69,7 @@ public class MixinMultiPlayerGameMode {
       method = {"attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V"},
       at = {@At("RETURN")}
    )
-   public void onAttackPost(Player var1, Entity var2, CallbackInfo var3) {
-      NavenClient.b().c().a((c2)(new W__57(var2, n__6e.POST)));
+   public void onAttackPost(Player paramPlayer, Entity paramEntity, CallbackInfo paramCallbackInfo) {
+      NavenClient.getInstance().getEventBus().post((Event)(new AttackEntityEvent(paramEntity, EventPhase.POST)));
    }
 }

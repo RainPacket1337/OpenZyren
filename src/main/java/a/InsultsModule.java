@@ -2,13 +2,13 @@ package a;
 
 import java.util.Random;
 import net.minecraft.world.entity.player.Player;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Insults",
-   c = "Insult players after you kill them",
-   d = ModuleCategory.MISC
+   name = "Insults",
+   description = "Insult players after you kill them",
+   category = ModuleCategory.MISC
 )
 public class InsultsModule extends Module {
    private static final String[] m = new String[]{
@@ -40,56 +40,56 @@ public class InsultsModule extends Module {
       "Shot at head, and missed head, but hit anyways because of spread (lol)",
       "Missed %s due to resolver"
    };
-   public final ck__636b p = cI__6349.a(this, "Mode").a("Default", "Watchdog", "WhatsApp", "CSGO", "NerdyAss").a(0).a().f();
-   public final cj__636a q = cI__6349.a(this, "Prefix").a("").a().e();
-   public final cm__636d r = cI__6349.a(this, "Delay").a(0.0F).b(0.0F).c(50.0F).d(1.0F).a().d();
-   public final cl__636c s = cI__6349.a(this, "Randomizer").a(false).a().c();
-   private final Random t = new Random();
+   public final ModeValue settingMode = ValueBuilder.create(this, "Mode").modes("Default", "Watchdog", "WhatsApp", "CSGO", "NerdyAss").defaultValue(0).build().asMode();
+   public final StringValue settingPrefix = ValueBuilder.create(this, "Prefix").defaultValue("").build().asString();
+   public final FloatValue settingDelay = ValueBuilder.create(this, "Delay").defaultValue(0.0F).minimum(0.0F).maximum(50.0F).increment(1.0F).build().asFloat();
+   public final BooleanValue settingRandomizer = ValueBuilder.create(this, "Randomizer").defaultValue(false).build().asBoolean();
+   private final Random random = new Random();
    private Player u;
    private int v;
 
    public InsultsModule() {
-      this.q.b("");
+      this.settingPrefix.setValue("");
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.u = null;
       this.v = 0;
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.u = null;
       this.v = 0;
    }
 
-   @b
-   public void a(W__57 var1) {
-      if (var1.e() == n__6e.PRE && b.player != null) {
-         if (var1.c() instanceof Player var3 && var3 != b.player) {
-            this.u = var3;
+   @Subscribe
+   public void onAttackEntity(AttackEntityEvent paramAttackEntityEvent) {
+      if (paramAttackEntityEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
+         if (paramAttackEntityEvent.getEntity() instanceof Player localPlayer && localPlayer != minecraft.player) {
+            this.u = localPlayer;
             this.v = 0;
          }
       }
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       this.u = null;
       this.v = 0;
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null && b.level != null) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null && minecraft.level != null) {
          if (this.u != null) {
-            boolean var2 = !this.u.isAlive() || this.u.isDeadOrDying() || !b.level.players().contains(this.u);
-            if (var2) {
-               if ((double)((float)this.v) >= (double)this.r.p() + this.t.nextDouble() * 2.0) {
-                  String var3 = this.d(this.u.getScoreboardName());
-                  if (var3 != null && !var3.isEmpty()) {
-                     b.player.connection.sendChat(var3);
+            boolean localBoolean = !this.u.isAlive() || this.u.isDeadOrDying() || !minecraft.level.players().contains(this.u);
+            if (localBoolean) {
+               if ((double)((float)this.v) >= (double)this.settingDelay.getValue() + this.random.nextDouble() * 2.0) {
+                  String localString = this.d(this.u.getScoreboardName());
+                  if (localString != null && !localString.isEmpty()) {
+                     minecraft.player.connection.sendChat(localString);
                   }
 
                   this.u = null;
@@ -101,40 +101,40 @@ public class InsultsModule extends Module {
       }
    }
 
-   private String d(String var1) {
-      String var2;
-      if (this.p.b("Watchdog")) {
-         var2 = "[STAFF] [WATCHDOG] %s reeled in.";
-      } else if (this.p.b("WhatsApp")) {
-         var2 = "Add me on WhatsApp ";
-      } else if (this.p.b("CSGO")) {
-         var2 = o[this.t.nextInt(o.length)];
-      } else if (this.p.b("NerdyAss")) {
-         var2 = "LOL %s GOT SNIPED BY NERDYASS ON YOUTUBE";
+   private String d(String paramString) {
+      String localString;
+      if (this.settingMode.isMode("Watchdog")) {
+         localString = "[STAFF] [WATCHDOG] %s reeled in.";
+      } else if (this.settingMode.isMode("WhatsApp")) {
+         localString = "Add me on WhatsApp ";
+      } else if (this.settingMode.isMode("CSGO")) {
+         localString = o[this.random.nextInt(o.length)];
+      } else if (this.settingMode.isMode("NerdyAss")) {
+         localString = "LOL %s GOT SNIPED BY NERDYASS ON YOUTUBE";
       } else {
-         var2 = m[this.t.nextInt(m.length)];
+         localString = m[this.random.nextInt(m.length)];
       }
 
-      String var3 = String.format(var2, var1);
-      String var4 = this.q.m();
-      if (var4 != null && !var4.isEmpty()) {
-         var3 = var4 + " " + var3;
+      String localString2 = String.format(localString, paramString);
+      String localString3 = this.settingPrefix.getValue();
+      if (localString3 != null && !localString3.isEmpty()) {
+         localString2 = localString3 + " " + localString2;
       }
 
-      if (this.s.l()) {
-         var3 = var3 + " " + this.c(10);
+      if (this.settingRandomizer.getValue()) {
+         localString2 = localString2 + " " + this.c(10);
       }
 
-      return var3;
+      return localString2;
    }
 
-   private String c(int var1) {
-      StringBuilder var2 = new StringBuilder();
+   private String c(int paramInt) {
+      StringBuilder localStringBuilder = new StringBuilder();
 
-      for (int var3 = 0; var3 < var1; var3++) {
-         var2.append((char)(97 + this.t.nextInt(26)));
+      for (int index = 0; index < paramInt; index++) {
+         localStringBuilder.append((char)(97 + this.random.nextInt(26)));
       }
 
-      return var2.toString();
+      return localStringBuilder.toString();
    }
 }

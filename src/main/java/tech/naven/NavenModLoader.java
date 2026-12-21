@@ -9,7 +9,7 @@ import net.neoforged.fml.common.Mod;
    dist = {Dist.CLIENT}
 )
 public class NavenModLoader {
-   public NavenModLoader(IEventBus var1, Dist var2) {
-      NavenClientSetup.b(var1);
+   public NavenModLoader(IEventBus paramIEventBus, Dist paramDist) {
+      NavenClientSetup.b(paramIEventBus);
    }
 }

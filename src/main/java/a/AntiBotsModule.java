@@ -16,13 +16,13 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Ent
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.GameType;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AntiBots",
-   d = ModuleCategory.COMBAT,
-   c = "Prevents bots from attacking you"
+   name = "AntiBots",
+   category = ModuleCategory.COMBAT,
+   description = "Prevents bots from attacking you"
 )
 public class AntiBotsModule extends Module {
    private static final Map<UUID, String> m = new ConcurrentHashMap<>();
@@ -30,95 +30,95 @@ public class AntiBotsModule extends Module {
    private static final Map<UUID, Long> p = new ConcurrentHashMap<>();
    private static final Set<Integer> q = new HashSet<>();
    private static final Map<UUID, Long> r = new ConcurrentHashMap<>();
-   private final cm__636d s = cI__6349.a(this, "Respawn Time").a(2500.0F).d(100.0F).b(0.0F).c(10000.0F).a().d();
+   private final FloatValue settingRespawnTime = ValueBuilder.create(this, "Respawn Time").defaultValue(2500.0F).increment(100.0F).minimum(0.0F).maximum(10000.0F).build().asFloat();
 
-   public static boolean a(Entity var0) {
-      AntiBotsModule var1 = (AntiBotsModule)NavenClient.b().h().a(AntiBotsModule.class);
-      if (var1.s.p() < 1.0F) {
+   public static boolean a(Entity paramEntity) {
+      AntiBotsModule localAntiBotsModule = (AntiBotsModule)NavenClient.getInstance().getModuleManager().getModule(AntiBotsModule.class);
+      if (localAntiBotsModule.settingRespawnTime.getValue() < 1.0F) {
          return false;
       } else {
-         return !r.containsKey(var0.getUUID()) ? false : (float)(System.currentTimeMillis() - r.get(var0.getUUID())) < var1.s.p();
+         return !r.containsKey(paramEntity.getUUID()) ? false : (float)(System.currentTimeMillis() - r.get(paramEntity.getUUID())) < localAntiBotsModule.settingRespawnTime.getValue();
       }
    }
 
-   public static boolean b(Entity var0) {
-      return q.contains(var0.getId());
+   public static boolean b(Entity paramEntity) {
+      return q.contains(paramEntity.getId());
    }
 
-   @b
-   public void a(V__56 var1) {
-      if (var1.c() == n__6e.RECEIVE && b.level != null) {
-         if (var1.e() instanceof ClientboundPlayerInfoUpdatePacket) {
-            ClientboundPlayerInfoUpdatePacket var2 = (ClientboundPlayerInfoUpdatePacket)var1.e();
-            if (var2.actions().contains(Action.ADD_PLAYER)) {
-               for (Entry var4 : var2.entries()) {
-                  GameProfile var5 = var4.profile();
-                  UUID var6 = var5.id();
-                  r.put(var6, System.currentTimeMillis());
+   @Subscribe
+   public void onPlayerTrackingPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPhase() == EventPhase.RECEIVE && minecraft.level != null) {
+         if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundPlayerInfoUpdatePacket) {
+            ClientboundPlayerInfoUpdatePacket localClientboundPlayerInfoUpdatePacket = (ClientboundPlayerInfoUpdatePacket)paramMonitoredPacketEvent.getPacket();
+            if (localClientboundPlayerInfoUpdatePacket.actions().contains(Action.ADD_PLAYER)) {
+               for (Entry localEntry : localClientboundPlayerInfoUpdatePacket.entries()) {
+                  GameProfile localGameProfile = localEntry.profile();
+                  UUID localUUID = localGameProfile.id();
+                  r.put(localUUID, System.currentTimeMillis());
                }
             }
-         } else if (var1.e() instanceof ClientboundAnimatePacket) {
-            ClientboundAnimatePacket var7 = (ClientboundAnimatePacket)var1.e();
-            Entity var8 = b.level.getEntity(var7.getId());
-            if (var8 != null && var7.getAction() == 0 && r.containsKey(var8.getUUID())) {
-               r.remove(var8.getUUID());
+         } else if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundAnimatePacket) {
+            ClientboundAnimatePacket localClientboundAnimatePacket = (ClientboundAnimatePacket)paramMonitoredPacketEvent.getPacket();
+            Entity localEntity = minecraft.level.getEntity(localClientboundAnimatePacket.getId());
+            if (localEntity != null && localClientboundAnimatePacket.getAction() == 0 && r.containsKey(localEntity.getUUID())) {
+               r.remove(localEntity.getUUID());
             }
          }
       }
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       m.clear();
       o.clear();
       q.clear();
       p.clear();
    }
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         for (java.util.Map.Entry var3 : p.entrySet()) {
-            if (System.currentTimeMillis() - (Long)var3.getValue() > 500L) {
-               bU__6255.a("Fake Staff Detected! (" + m.get(var3.getKey()) + ")");
-               p.remove(var3.getKey());
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         for (java.util.Map.Entry localEntry : p.entrySet()) {
+            if (System.currentTimeMillis() - (Long)localEntry.getValue() > 500L) {
+               ChatMessages.a("Fake Staff Detected! (" + m.get(localEntry.getKey()) + ")");
+               p.remove(localEntry.getKey());
             }
          }
       }
    }
 
-   @b
-   public void b(V__56 var1) {
-      if (var1.c() == n__6e.RECEIVE) {
-         if (var1.e() instanceof ClientboundPlayerInfoUpdatePacket) {
-            ClientboundPlayerInfoUpdatePacket var3 = (ClientboundPlayerInfoUpdatePacket)var1.e();
-            if (var3.actions().contains(Action.ADD_PLAYER)) {
-               for (Entry var5 : var3.entries()) {
-                  if (var5.displayName() != null && var5.displayName().getSiblings().isEmpty() && var5.gameMode() == GameType.SURVIVAL) {
-                     UUID var6 = var5.profile().id();
-                     p.put(var6, System.currentTimeMillis());
-                     m.put(var6, var5.displayName().getString());
+   @Subscribe
+   public void onPlayerInfoPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPhase() == EventPhase.RECEIVE) {
+         if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundPlayerInfoUpdatePacket) {
+            ClientboundPlayerInfoUpdatePacket localClientboundPlayerInfoUpdatePacket = (ClientboundPlayerInfoUpdatePacket)paramMonitoredPacketEvent.getPacket();
+            if (localClientboundPlayerInfoUpdatePacket.actions().contains(Action.ADD_PLAYER)) {
+               for (Entry localEntry : localClientboundPlayerInfoUpdatePacket.entries()) {
+                  if (localEntry.displayName() != null && localEntry.displayName().getSiblings().isEmpty() && localEntry.gameMode() == GameType.SURVIVAL) {
+                     UUID localUUID = localEntry.profile().id();
+                     p.put(localUUID, System.currentTimeMillis());
+                     m.put(localUUID, localEntry.displayName().getString());
                   }
                }
             }
-         } else if (var1.e() instanceof ClientboundAddEntityPacket var2) {
-            if (var2.getType() == EntityType.PLAYER && p.containsKey(var2.getUUID())) {
-               String var8 = m.get(var2.getUUID());
-               bU__6255.a("Bot Detected! (" + var8 + ")");
-               o.put(var2.getId(), var8);
-               p.remove(var2.getUUID());
-               q.add(var2.getId());
+         } else if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundAddEntityPacket localClientboundAddEntityPacket) {
+            if (localClientboundAddEntityPacket.getType() == EntityType.PLAYER && p.containsKey(localClientboundAddEntityPacket.getUUID())) {
+               String localString = m.get(localClientboundAddEntityPacket.getUUID());
+               ChatMessages.a("Bot Detected! (" + localString + ")");
+               o.put(localClientboundAddEntityPacket.getId(), localString);
+               p.remove(localClientboundAddEntityPacket.getUUID());
+               q.add(localClientboundAddEntityPacket.getId());
             }
-         } else if (var1.e() instanceof ClientboundRemoveEntitiesPacket) {
-            ClientboundRemoveEntitiesPacket var9 = (ClientboundRemoveEntitiesPacket)var1.e();
-            IntListIterator var10 = var9.getEntityIds().iterator();
+         } else if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundRemoveEntitiesPacket) {
+            ClientboundRemoveEntitiesPacket localClientboundRemoveEntitiesPacket = (ClientboundRemoveEntitiesPacket)paramMonitoredPacketEvent.getPacket();
+            IntListIterator localIntListIterator = localClientboundRemoveEntitiesPacket.getEntityIds().iterator();
 
-            while (var10.hasNext()) {
-               Integer var11 = var10.next();
-               if (q.contains(var11)) {
-                  String var12 = o.get(var11);
-                  bU__6255.a("Bot Removed! (" + var12 + ")");
-                  q.remove(var11);
+            while (localIntListIterator.hasNext()) {
+               Integer localInteger = localIntListIterator.next();
+               if (q.contains(localInteger)) {
+                  String localString2 = o.get(localInteger);
+                  ChatMessages.a("Bot Removed! (" + localString2 + ")");
+                  q.remove(localInteger);
                }
             }
          }

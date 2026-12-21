@@ -1,17 +1,17 @@
 package a;
 
 public enum ModuleCategory {
-   COMBAT("Combat", bY__6259.b),
-   MOVEMENT("Movement", bY__6259.c),
-   RENDER("Render", bY__6259.d),
-   MISC("Misc", bY__6259.e);
+   COMBAT("Combat", IconGlyphs.b),
+   MOVEMENT("Movement", IconGlyphs.c),
+   RENDER("Render", IconGlyphs.d),
+   MISC("Misc", IconGlyphs.e);
 
    private final String b;
    private final String c;
 
-   private ModuleCategory(String var3, String var4) {
-      this.b = var3;
-      this.c = var4;
+   private ModuleCategory(String paramString, String paramString2) {
+      this.b = paramString;
+      this.c = paramString2;
    }
 
    public String a() {

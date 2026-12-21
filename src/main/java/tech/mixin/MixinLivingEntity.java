@@ -3,10 +3,10 @@ package tech.mixin;
 import a.AntiNauseaModule;
 import a.FullBrightModule;
 import a.NavenClient;
-import a.bA__6241;
-import a.bm__626d;
-import a.c2;
-import a.cV__6356;
+import a.JumpYawEvent;
+import a.FallFlyingPitchEvent;
+import a.Event;
+import a.LivingEntityRenderRotationEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -23,8 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin({LivingEntity.class})
 public abstract class MixinLivingEntity extends Entity {
-   public MixinLivingEntity(EntityType<?> var1, Level var2) {
-      super(var1, var2);
+   public MixinLivingEntity(EntityType<?> paramEntityType, Level paramLevel) {
+      super(paramEntityType, paramLevel);
    }
 
    @Redirect(
@@ -36,10 +36,10 @@ public abstract class MixinLivingEntity extends Entity {
       ),
       method = {"jumpFromGround"}
    )
-   private float modifyJumpYaw(LivingEntity var1) {
-      bA__6241 var2 = new bA__6241(var1.getYRot());
-      NavenClient.b().c().a((c2)var2);
-      return var2.a();
+   private float modifyJumpYaw(LivingEntity paramLivingEntity) {
+      JumpYawEvent localJumpYawEvent = new JumpYawEvent(paramLivingEntity.getYRot());
+      NavenClient.getInstance().getEventBus().post((Event)localJumpYawEvent);
+      return localJumpYawEvent.getYaw();
    }
 
    @Redirect(
@@ -49,10 +49,10 @@ public abstract class MixinLivingEntity extends Entity {
          target = "Lnet/minecraft/world/entity/LivingEntity;getXRot()F"
       )
    )
-   private float hookModifyFallFlyingPitch(LivingEntity var1) {
-      bm__626d var2 = new bm__626d(var1.getXRot());
-      NavenClient.b().c().a((c2)var2);
-      return var2.a();
+   private float hookModifyFallFlyingPitch(LivingEntity paramLivingEntity) {
+      FallFlyingPitchEvent localFallFlyingPitchEvent = new FallFlyingPitchEvent(paramLivingEntity.getXRot());
+      NavenClient.getInstance().getEventBus().post((Event)localFallFlyingPitchEvent);
+      return localFallFlyingPitchEvent.getPitch();
    }
 
    @Inject(
@@ -60,19 +60,19 @@ public abstract class MixinLivingEntity extends Entity {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void hasEffect(Holder<MobEffect> var1, CallbackInfoReturnable<Boolean> var2) {
-      LivingEntity var3 = (LivingEntity)(Object)this;
-      if (var3 == Minecraft.getInstance().player) {
-         FullBrightModule var4 = (FullBrightModule)NavenClient.b().h().a(FullBrightModule.class);
-         if (var1.value() == MobEffects.NIGHT_VISION.value() && var4.m()) {
-            var2.setReturnValue(true);
-            var2.cancel();
+   private void hasEffect(Holder<MobEffect> paramHolder, CallbackInfoReturnable<Boolean> paramCallbackInfoReturnable) {
+      LivingEntity localLivingEntity = (LivingEntity)(Object)this;
+      if (localLivingEntity == Minecraft.getInstance().player) {
+         FullBrightModule localFullBrightModule = (FullBrightModule)NavenClient.getInstance().getModuleManager().getModule(FullBrightModule.class);
+         if (paramHolder.value() == MobEffects.NIGHT_VISION.value() && localFullBrightModule.isEnabled()) {
+            paramCallbackInfoReturnable.setReturnValue(true);
+            paramCallbackInfoReturnable.cancel();
          }
 
-         AntiNauseaModule var5 = (AntiNauseaModule)NavenClient.b().h().a(AntiNauseaModule.class);
-         if (var1.value() == MobEffects.NAUSEA.value() && var5.m()) {
-            var2.setReturnValue(false);
-            var2.cancel();
+         AntiNauseaModule localAntiNauseaModule = (AntiNauseaModule)NavenClient.getInstance().getModuleManager().getModule(AntiNauseaModule.class);
+         if (paramHolder.value() == MobEffects.NAUSEA.value() && localAntiNauseaModule.isEnabled()) {
+            paramCallbackInfoReturnable.setReturnValue(false);
+            paramCallbackInfoReturnable.cancel();
          }
       }
    }
@@ -84,13 +84,13 @@ public abstract class MixinLivingEntity extends Entity {
       ),
       method = {"tickHeadTurn"}
    )
-   private float modifyHeadYaw(LivingEntity var1) {
-      if (var1 == Minecraft.getInstance().player) {
-         cV__6356 var2 = new cV__6356(var1.getYRot(), 0.0F, 0.0F, 0.0F);
-         NavenClient.b().c().a((c2)var2);
-         return var2.a();
+   private float modifyHeadYaw(LivingEntity paramLivingEntity) {
+      if (paramLivingEntity == Minecraft.getInstance().player) {
+         LivingEntityRenderRotationEvent localLivingEntityRenderRotationEvent = new LivingEntityRenderRotationEvent(paramLivingEntity.getYRot(), 0.0F, 0.0F, 0.0F);
+         NavenClient.getInstance().getEventBus().post((Event)localLivingEntityRenderRotationEvent);
+         return localLivingEntityRenderRotationEvent.getYaw();
       } else {
-         return var1.getYRot();
+         return paramLivingEntity.getYRot();
       }
    }
 }

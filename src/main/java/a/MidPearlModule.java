@@ -4,34 +4,34 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import tech.mixin.accessors.MultiPlayerGameModeAccessor;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "MidPearl",
-   c = "Middle-click to throw an ender pearl",
-   d = ModuleCategory.COMBAT
+   name = "MidPearl",
+   description = "Middle-click to throw an ender pearl",
+   category = ModuleCategory.COMBAT
 )
 public class MidPearlModule extends Module {
-   private final cm__636d m = cI__6349.a(this, "Min Switch Delay").a(0.0F).b(0.0F).c(1000.0F).d(50.0F).a().d();
-   private final cm__636d o = cI__6349.a(this, "Max Switch Delay").a(5.0F).b(0.0F).c(1000.0F).d(50.0F).a().d();
-   private final c_ p = new c_();
+   private final FloatValue settingMinSwitchDelay = ValueBuilder.create(this, "Min Switch Delay").defaultValue(0.0F).minimum(0.0F).maximum(1000.0F).increment(50.0F).build().asFloat();
+   private final FloatValue settingMaxSwitchDelay = ValueBuilder.create(this, "Max Switch Delay").defaultValue(5.0F).minimum(0.0F).maximum(1000.0F).increment(50.0F).build().asFloat();
+   private final MillisTimer timer = new MillisTimer();
    private boolean q;
    private boolean r;
    private int s = -1;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.s = -1;
       this.q = false;
       this.r = false;
-      this.p.a();
+      this.timer.a();
    }
 
    @Override
-   public void f() {
-      if (this.r && b.player != null && this.s >= 0) {
-         dT__6454.b(b.player.getInventory(), this.s);
+   public void onDisable() {
+      if (this.r && minecraft.player != null && this.s >= 0) {
+         InteractionUtils.b(minecraft.player.getInventory(), this.s);
       }
 
       this.r = false;
@@ -39,33 +39,33 @@ public class MidPearlModule extends Module {
       this.s = -1;
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (Module.b == null || Module.b.player == null || !Module.b.player.isUsingItem()) {
-         if (var1.a() == n__6e.PRE) {
-            if (b.player != null && b.level != null && b.gameMode != null && b.player.isAlive()) {
-               if (b.options.keyPickItem.isDown()) {
-                  this.p.a();
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (Module.minecraft == null || Module.minecraft.player == null || !Module.minecraft.player.isUsingItem()) {
+         if (paramClientTickEvent.getPhase() == EventPhase.PRE) {
+            if (minecraft.player != null && minecraft.level != null && minecraft.gameMode != null && minecraft.player.isAlive()) {
+               if (minecraft.options.keyPickItem.isDown()) {
+                  this.timer.a();
                   this.q = true;
                   this.r = false;
                }
 
-               if (this.q && this.p.a(this.c())) {
-                  int var2 = this.q();
-                  if (var2 != -1) {
-                     this.s = b.player.getInventory().getSelectedSlot();
-                     dT__6454.b(b.player.getInventory(), var2);
-                     ((MultiPlayerGameModeAccessor)b.gameMode).invokeEnsureHasSentCarriedItem();
-                     dT__6454.b(b.gameMode, b.player, InteractionHand.MAIN_HAND);
-                     this.p.a();
+               if (this.q && this.timer.a(this.c())) {
+                  int localInt = this.q();
+                  if (localInt != -1) {
+                     this.s = minecraft.player.getInventory().getSelectedSlot();
+                     InteractionUtils.b(minecraft.player.getInventory(), localInt);
+                     ((MultiPlayerGameModeAccessor)minecraft.gameMode).invokeEnsureHasSentCarriedItem();
+                     InteractionUtils.b(minecraft.gameMode, minecraft.player, InteractionHand.MAIN_HAND);
+                     this.timer.a();
                      this.q = false;
                      this.r = true;
                   }
                }
 
-               if (this.r && this.p.a(this.c())) {
+               if (this.r && this.timer.a(this.c())) {
                   if (this.s >= 0) {
-                     dT__6454.b(b.player.getInventory(), this.s);
+                     InteractionUtils.b(minecraft.player.getInventory(), this.s);
                   }
 
                   this.r = false;
@@ -76,23 +76,23 @@ public class MidPearlModule extends Module {
    }
 
    private double c() {
-      float var1 = this.m.p();
-      float var2 = this.o.p();
-      if (var2 < var1) {
-         var2 = var1;
+      float localFloat = this.settingMinSwitchDelay.getValue();
+      float localFloat2 = this.settingMaxSwitchDelay.getValue();
+      if (localFloat2 < localFloat) {
+         localFloat2 = localFloat;
       }
 
-      return cc__6363.a((double)var1, (double)var2);
+      return MathUtils.a((double)localFloat, (double)localFloat2);
    }
 
    private int q() {
-      if (b.player == null) {
+      if (minecraft.player == null) {
          return -1;
       } else {
-         for (int var1 = 0; var1 <= 8; var1++) {
-            ItemStack var2 = b.player.getInventory().getItem(var1);
-            if (!var2.isEmpty() && var2.getItem() == Items.ENDER_PEARL) {
-               return var1;
+         for (int index = 0; index <= 8; index++) {
+            ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+            if (!localItemStack.isEmpty() && localItemStack.getItem() == Items.ENDER_PEARL) {
+               return index;
             }
          }
 

@@ -1,7 +1,7 @@
 package tech.mixin;
 
 import a.NameProtectModule;
-import a.dB__6442;
+import a.TextReplacementUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -16,8 +16,8 @@ public class MixinGuiGraphics {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private String naven$protectDrawString(String var1) {
-      return dB__6442.b(var1);
+   private String naven$protectDrawString(String paramString) {
+      return TextReplacementUtils.b(paramString);
    }
 
    @ModifyVariable(
@@ -25,8 +25,8 @@ public class MixinGuiGraphics {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private Component naven$protectDrawComponent(Component var1) {
-      return NameProtectModule.a(var1);
+   private Component naven$protectDrawComponent(Component paramComponent) {
+      return NameProtectModule.a(paramComponent);
    }
 
    @ModifyVariable(
@@ -34,7 +34,7 @@ public class MixinGuiGraphics {
       at = @At("HEAD"),
       argsOnly = true
    )
-   private FormattedCharSequence naven$protectDrawSequence(FormattedCharSequence var1) {
-      return dB__6442.a(var1);
+   private FormattedCharSequence naven$protectDrawSequence(FormattedCharSequence paramFormattedCharSequence) {
+      return TextReplacementUtils.a(paramFormattedCharSequence);
    }
 }

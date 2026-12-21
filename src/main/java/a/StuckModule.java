@@ -14,13 +14,13 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Stuck",
-   c = "Stuck in air!",
-   d = ModuleCategory.MOVEMENT
+   name = "Stuck",
+   description = "Stuck in air!",
+   category = ModuleCategory.MOVEMENT
 )
 public class StuckModule extends Module {
    int m = 0;
@@ -31,57 +31,57 @@ public class StuckModule extends Module {
    Queue<ServerboundPongPacket> s = new ConcurrentLinkedQueue<>();
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.m = 0;
       this.o = null;
-      this.p = cP__6350.c.a;
-      this.q = cP__6350.c.b;
+      this.p = RotationManager.c.x;
+      this.q = RotationManager.c.y;
       this.r = false;
    }
 
    @Override
-   public void a(boolean var1) {
-      if (b.player != null) {
-         if (var1) {
-            super.a(true);
+   public void setEnabled(boolean paramBoolean) {
+      if (minecraft.player != null) {
+         if (paramBoolean) {
+            super.setEnabled(true);
          } else if (this.m == 3) {
-            super.a(false);
+            super.setEnabled(false);
          } else {
             this.r = true;
          }
       }
    }
 
-   @b
-   public void a(Z__5a var1) {
-      Module var2 = NavenClient.b().h().a(ScaffoldModule.class);
-      if (var2.m()) {
-         var2.g();
-      } else if (var1.c() == n__6e.PRE) {
-         b.player.setDeltaMovement(0.0, 0.0, 0.0);
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      Module localModule = NavenClient.getInstance().getModuleManager().getModule(ScaffoldModule.class);
+      if (localModule.isEnabled()) {
+         localModule.toggle();
+      } else if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         minecraft.player.setDeltaMovement(0.0, 0.0, 0.0);
          if (this.m == 1) {
             this.m = 2;
-            float var3 = b.player.getYRot();
-            float var4 = b.player.getXRot();
-            if (this.c() && (this.p != var3 || this.q != var4)) {
-               bk__626b.a(new Rot(var3, var4, b.player.onGround(), b.player.horizontalCollision));
+            float localFloat = minecraft.player.getYRot();
+            float localFloat2 = minecraft.player.getXRot();
+            if (this.c() && (this.p != localFloat || this.q != localFloat2)) {
+               PacketMonitor.a(new Rot(localFloat, localFloat2, minecraft.player.onGround(), minecraft.player.horizontalCollision));
 
                while (!this.s.isEmpty()) {
-                  bk__626b.a((Packet<?>)this.s.poll());
+                  PacketMonitor.a((Packet<?>)this.s.poll());
                }
 
-               this.p = var3;
-               this.q = var4;
+               this.p = localFloat;
+               this.q = localFloat2;
             }
 
-            bk__626b.a(this.o);
+            PacketMonitor.a(this.o);
          }
 
          if (this.r) {
-            bk__626b.a(new Pos(b.player.getX() + 1337.0, b.player.getY(), b.player.getZ() + 1337.0, b.player.onGround(), b.player.horizontalCollision));
+            PacketMonitor.a(new Pos(minecraft.player.getX() + 1337.0, minecraft.player.getY(), minecraft.player.getZ() + 1337.0, minecraft.player.onGround(), minecraft.player.horizontalCollision));
 
             while (!this.s.isEmpty()) {
-               bk__626b.a((Packet<?>)this.s.poll());
+               PacketMonitor.a((Packet<?>)this.s.poll());
             }
 
             this.r = false;
@@ -89,54 +89,54 @@ public class StuckModule extends Module {
       }
    }
 
-   private static boolean a(ItemStack var0) {
-      return var0.is(Items.MUSHROOM_STEW) || var0.is(Items.RABBIT_STEW) || var0.is(Items.BEETROOT_SOUP) || var0.is(Items.SUSPICIOUS_STEW);
+   private static boolean a(ItemStack paramItemStack) {
+      return paramItemStack.is(Items.MUSHROOM_STEW) || paramItemStack.is(Items.RABBIT_STEW) || paramItemStack.is(Items.BEETROOT_SOUP) || paramItemStack.is(Items.SUSPICIOUS_STEW);
    }
 
    private boolean c() {
-      if (this.o instanceof ServerboundUseItemPacket var1) {
-         ItemStack var5 = b.player.getItemInHand(var1.getHand());
-         return !a(var5) && !(var5.getItem() instanceof BowItem);
+      if (this.o instanceof ServerboundUseItemPacket localServerboundUseItemPacket) {
+         ItemStack localItemStack = minecraft.player.getItemInHand(localServerboundUseItemPacket.getHand());
+         return !a(localItemStack) && !(localItemStack.getItem() instanceof BowItem);
       } else {
-         return this.o instanceof ServerboundPlayerActionPacket var4
-            ? var4.getAction() == Action.RELEASE_USE_ITEM && b.player.getUseItem().getItem() instanceof BowItem
+         return this.o instanceof ServerboundPlayerActionPacket localServerboundPlayerActionPacket
+            ? localServerboundPlayerActionPacket.getAction() == Action.RELEASE_USE_ITEM && minecraft.player.getUseItem().getItem() instanceof BowItem
             : false;
       }
    }
 
-   @b
-   public void a(cz__637a var1) {
-      var1.a(0.0F);
-      var1.b(0.0F);
-      var1.a(false);
-      var1.b(false);
+   @Subscribe
+   public void onMoveInput(MoveInputEvent paramMoveInputEvent) {
+      paramMoveInputEvent.setForward(0.0F);
+      paramMoveInputEvent.setStrafe(0.0F);
+      paramMoveInputEvent.setJumping(false);
+      paramMoveInputEvent.setSneaking(false);
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       this.m = 3;
       this.o = null;
-      this.g();
+      this.toggle();
    }
 
-   @b(1)
-   public void a(V__56 var1) {
-      if (var1.e() instanceof ServerboundMovePlayerPacket) {
-         var1.a(true);
-      } else if (var1.e() instanceof ServerboundPongPacket) {
-         this.s.offer((ServerboundPongPacket)var1.e());
-         var1.a(true);
-      } else if (var1.e() instanceof ServerboundUseItemPacket || var1.e() instanceof ServerboundPlayerActionPacket) {
-         this.o = var1.e();
+   @Subscribe(1)
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPacket() instanceof ServerboundMovePlayerPacket) {
+         paramMonitoredPacketEvent.setCancelled(true);
+      } else if (paramMonitoredPacketEvent.getPacket() instanceof ServerboundPongPacket) {
+         this.s.offer((ServerboundPongPacket)paramMonitoredPacketEvent.getPacket());
+         paramMonitoredPacketEvent.setCancelled(true);
+      } else if (paramMonitoredPacketEvent.getPacket() instanceof ServerboundUseItemPacket || paramMonitoredPacketEvent.getPacket() instanceof ServerboundPlayerActionPacket) {
+         this.o = paramMonitoredPacketEvent.getPacket();
          this.m = 1;
-         var1.a(true);
-      } else if (var1.e() instanceof ClientboundPlayerPositionPacket) {
+         paramMonitoredPacketEvent.setCancelled(true);
+      } else if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundPlayerPositionPacket) {
          while (!this.s.isEmpty()) {
-            bk__626b.a((Packet<?>)this.s.poll());
+            PacketMonitor.a((Packet<?>)this.s.poll());
          }
 
          this.m = 3;
-         this.g();
+         this.toggle();
       }
    }
 }

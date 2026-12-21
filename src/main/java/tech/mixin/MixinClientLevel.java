@@ -17,17 +17,17 @@ public class MixinClientLevel {
          target = "Lnet/minecraft/world/entity/Entity;tick()V"
       )
    )
-   public void hookSkipTicks(Entity var1) {
-      if (NavenClient.s > 0 && var1 == Minecraft.getInstance().player) {
+   public void hookSkipTicks(Entity paramEntity) {
+      if (NavenClient.s > 0 && paramEntity == Minecraft.getInstance().player) {
          NavenClient.s--;
       } else {
-         if (!NavenClient.t.isEmpty() && var1 == Minecraft.getInstance().player) {
-            Runnable var2 = NavenClient.t.poll();
-            if (var2 != null) {
-               var2.run();
+         if (!NavenClient.scheduledTasks.isEmpty() && paramEntity == Minecraft.getInstance().player) {
+            Runnable localRunnable = NavenClient.scheduledTasks.poll();
+            if (localRunnable != null) {
+               localRunnable.run();
             }
          } else {
-            var1.tick();
+            paramEntity.tick();
          }
       }
    }

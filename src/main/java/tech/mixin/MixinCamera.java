@@ -15,12 +15,12 @@ public class MixinCamera {
       method = {"getMaxZoom"},
       cancellable = true
    )
-   private void getMaxZoom(float var1, CallbackInfoReturnable<Float> var2) {
-      if (NavenClient.b() != null && NavenClient.b().h() != null) {
-         ViewClipModule var3 = (ViewClipModule)NavenClient.b().h().a(ViewClipModule.class);
-         if (var3.m()) {
-            var2.setReturnValue((float)((double)var1 * (double)var3.m.p() * (double)var3.q.c / 100.0));
-            var2.cancel();
+   private void getMaxZoom(float paramFloat, CallbackInfoReturnable<Float> paramCallbackInfoReturnable) {
+      if (NavenClient.getInstance() != null && NavenClient.getInstance().getModuleManager() != null) {
+         ViewClipModule localViewClipModule = (ViewClipModule)NavenClient.getInstance().getModuleManager().getModule(ViewClipModule.class);
+         if (localViewClipModule.isEnabled()) {
+            paramCallbackInfoReturnable.setReturnValue((float)((double)paramFloat * (double)localViewClipModule.settingScale.getValue() * (double)localViewClipModule.animation.c / 100.0));
+            paramCallbackInfoReturnable.cancel();
          }
       }
    }

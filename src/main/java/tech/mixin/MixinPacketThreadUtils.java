@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.R__52;
-import a.c2;
+import a.IncomingPacketEvent;
+import a.Event;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.protocol.Packet;
@@ -27,21 +27,21 @@ public class MixinPacketThreadUtils {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private static <T extends PacketListener> void onEnsureRunningOnSameThread(Packet<T> var0, T var1, PacketProcessor var2, CallbackInfo var3) throws RunningOnDifferentThreadException {
-      if (!var2.isSameThread()) {
-         var2.scheduleIfPossible(() -> {
-            if (var1.isAcceptingMessages()) {
+   private static <T extends PacketListener> void onEnsureRunningOnSameThread(Packet<T> paramPacket, T paramValue, PacketProcessor paramPacketProcessor, CallbackInfo paramCallbackInfo) throws RunningOnDifferentThreadException {
+      if (!paramPacketProcessor.isSameThread()) {
+         paramPacketProcessor.scheduleIfPossible(() -> {
+            if (paramValue.isAcceptingMessages()) {
                try {
-                  R__52 var2x = new R__52((Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>)(Packet<?>)var0);
-                  NavenClient.b().c().a((c2)var2x);
-                  if (!var2x.b()) {
-                     var0.handle(var1);
+                  IncomingPacketEvent localIncomingPacketEvent = new IncomingPacketEvent((Packet<net.minecraft.network.protocol.game.ClientGamePacketListener>)(Packet<?>)paramPacket);
+                  NavenClient.getInstance().getEventBus().post((Event)localIncomingPacketEvent);
+                  if (!localIncomingPacketEvent.isCancelled()) {
+                     paramPacket.handle(paramValue);
                   }
-               } catch (Exception var3x) {
-                  LOGGER.error("Failed to handle packet {}, suppressing error", var0, var3x);
+               } catch (Exception caughtException) {
+                  LOGGER.error("Failed to handle packet {}, suppressing error", paramPacket, caughtException);
                }
             } else {
-               LOGGER.debug("Ignoring packet due to disconnection: {}", var0);
+               LOGGER.debug("Ignoring packet due to disconnection: {}", paramPacket);
             }
          });
          throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;

@@ -2,11 +2,11 @@ package tech.mixin;
 
 import a.NavenClient;
 import a.NoRenderModule;
-import a.P__50;
+import a.TitleTextEvent;
 import a.ScoreboardModule;
-import a.c2;
-import a.dk__646b;
-import a.n__6e;
+import a.Event;
+import a.ScoreboardTextEvent;
+import a.EventPhase;
 import javax.annotation.Nullable;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
@@ -48,11 +48,11 @@ public class MixinGui {
       method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At("HEAD")}
    )
-   public void hookScoreboardHead(GuiGraphics var1, Objective var2, CallbackInfo var3) {
-      var1.pose().pushMatrix();
-      ScoreboardModule var4 = (ScoreboardModule)NavenClient.b().h().a(ScoreboardModule.class);
-      if (var4.m()) {
-         var1.pose().translate(0.0F, var4.o.p());
+   public void hookScoreboardHead(GuiGraphics paramGuiGraphics, Objective paramObjective, CallbackInfo paramCallbackInfo) {
+      paramGuiGraphics.pose().pushMatrix();
+      ScoreboardModule localScoreboardModule = (ScoreboardModule)NavenClient.getInstance().getModuleManager().getModule(ScoreboardModule.class);
+      if (localScoreboardModule.isEnabled()) {
+         paramGuiGraphics.pose().translate(0.0F, localScoreboardModule.settingDown.getValue());
       }
    }
 
@@ -60,8 +60,8 @@ public class MixinGui {
       method = {"displayScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/scores/Objective;)V"},
       at = {@At("RETURN")}
    )
-   public void hookScoreboardReturn(GuiGraphics var1, Objective var2, CallbackInfo var3) {
-      var1.pose().popMatrix();
+   public void hookScoreboardReturn(GuiGraphics paramGuiGraphics, Objective paramObjective, CallbackInfo paramCallbackInfo) {
+      paramGuiGraphics.pose().popMatrix();
    }
 
    @Redirect(
@@ -72,10 +72,10 @@ public class MixinGui {
          ordinal = 2
       )
    )
-   public void hookRenderScore(GuiGraphics var1, Font var2, Component var3, int var4, int var5, int var6, boolean var7) {
-      ScoreboardModule var8 = (ScoreboardModule)NavenClient.b().h().a(ScoreboardModule.class);
-      if (!var8.m() || !var8.m.l()) {
-         var1.drawString(var2, var3, var4, var5, var6, var7);
+   public void hookRenderScore(GuiGraphics paramGuiGraphics, Font paramFont, Component paramComponent, int paramInt, int paramInt2, int paramInt3, boolean paramBoolean) {
+      ScoreboardModule localScoreboardModule = (ScoreboardModule)NavenClient.getInstance().getModuleManager().getModule(ScoreboardModule.class);
+      if (!localScoreboardModule.isEnabled() || !localScoreboardModule.settingHideRedScore.getValue()) {
+         paramGuiGraphics.drawString(paramFont, paramComponent, paramInt, paramInt2, paramInt3, paramBoolean);
       }
    }
 
@@ -86,11 +86,11 @@ public class MixinGui {
          target = "Lnet/minecraft/world/scores/PlayerTeam;formatNameForTeam(Lnet/minecraft/world/scores/Team;Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/MutableComponent;"
       )
    )
-   public MutableComponent hookScoreboardName(Team var1, Component var2) {
-      MutableComponent var3 = PlayerTeam.formatNameForTeam(var1, var2);
-      dk__646b var4 = new dk__646b(var3);
-      NavenClient.b().c().a((c2)var4);
-      return (MutableComponent)var4.a();
+   public MutableComponent hookScoreboardName(Team paramTeam, Component paramComponent) {
+      MutableComponent localMutableComponent = PlayerTeam.formatNameForTeam(paramTeam, paramComponent);
+      ScoreboardTextEvent localScoreboardTextEvent = new ScoreboardTextEvent(localMutableComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localScoreboardTextEvent);
+      return (MutableComponent)localScoreboardTextEvent.getText();
    }
 
    @Redirect(
@@ -100,11 +100,11 @@ public class MixinGui {
          target = "Lnet/minecraft/world/scores/Objective;getDisplayName()Lnet/minecraft/network/chat/Component;"
       )
    )
-   public Component hookScoreboardTitle(Objective var1) {
-      Component var2 = var1.getDisplayName();
-      dk__646b var3 = new dk__646b(var2);
-      NavenClient.b().c().a((c2)var3);
-      return var3.a();
+   public Component hookScoreboardTitle(Objective paramObjective) {
+      Component localComponent = paramObjective.getDisplayName();
+      ScoreboardTextEvent localScoreboardTextEvent = new ScoreboardTextEvent(localComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localScoreboardTextEvent);
+      return localScoreboardTextEvent.getText();
    }
 
    @Inject(
@@ -112,13 +112,13 @@ public class MixinGui {
       at = {@At("HEAD")},
       cancellable = true
    )
-   public void hookTitle(Component var1, CallbackInfo var2) {
-      P__50 var3 = new P__50(n__6e.TITLE, var1);
-      NavenClient.b().c().a((c2)var3);
-      if (!var3.b()) {
-         this.title = var3.e();
+   public void hookTitle(Component paramComponent, CallbackInfo paramCallbackInfo) {
+      TitleTextEvent localTitleTextEvent = new TitleTextEvent(EventPhase.TITLE, paramComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localTitleTextEvent);
+      if (!localTitleTextEvent.isCancelled()) {
+         this.title = localTitleTextEvent.getText();
          this.titleTime = this.titleFadeInTime + this.titleStayTime + this.titleFadeOutTime;
-         var2.cancel();
+         paramCallbackInfo.cancel();
       }
    }
 
@@ -127,12 +127,12 @@ public class MixinGui {
       at = {@At("RETURN")},
       cancellable = true
    )
-   public void hookSubtitle(Component var1, CallbackInfo var2) {
-      P__50 var3 = new P__50(n__6e.SUBTITLE, var1);
-      NavenClient.b().c().a((c2)var3);
-      if (!var3.b()) {
-         this.subtitle = var3.e();
-         var2.cancel();
+   public void hookSubtitle(Component paramComponent, CallbackInfo paramCallbackInfo) {
+      TitleTextEvent localTitleTextEvent = new TitleTextEvent(EventPhase.SUBTITLE, paramComponent);
+      NavenClient.getInstance().getEventBus().post((Event)localTitleTextEvent);
+      if (!localTitleTextEvent.isCancelled()) {
+         this.subtitle = localTitleTextEvent.getText();
+         paramCallbackInfo.cancel();
       }
    }
 
@@ -141,10 +141,10 @@ public class MixinGui {
       at = {@At("HEAD")},
       cancellable = true
    )
-   public void hookRenderEffects(GuiGraphics var1, DeltaTracker var2, CallbackInfo var3) {
-      NoRenderModule var4 = (NoRenderModule)NavenClient.b().h().a(NoRenderModule.class);
-      if (var4.m() && var4.m.l()) {
-         var3.cancel();
+   public void hookRenderEffects(GuiGraphics paramGuiGraphics, DeltaTracker paramDeltaTracker, CallbackInfo paramCallbackInfo) {
+      NoRenderModule localNoRenderModule = (NoRenderModule)NavenClient.getInstance().getModuleManager().getModule(NoRenderModule.class);
+      if (localNoRenderModule.isEnabled() && localNoRenderModule.settingDisableEffects.getValue()) {
+         paramCallbackInfo.cancel();
       }
    }
 }

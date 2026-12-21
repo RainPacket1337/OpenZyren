@@ -20,41 +20,41 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector4f;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "HUD",
-   c = "Displays information on your screen",
-   d = ModuleCategory.RENDER
+   name = "HUD",
+   description = "Displays information on your screen",
+   category = ModuleCategory.RENDER
 )
 public class HUDModule extends Module {
    public static final int m = -15634482;
    public static final int o = -1876679644;
    public static final int p = new Color(0, 0, 0, 40).getRGB();
-   private static final SimpleDateFormat q = new SimpleDateFormat("HH:mm:ss");
-   public cl__636c r = cI__6349.a(this, "Water Mark").a(true).a().c();
-   public cm__636d s = cI__6349.a(this, "Watermark Size").a(this.r::l).a(0.4F).d(0.01F).b(0.1F).c(1.0F).a().d();
-   public cl__636c t = cI__6349.a(this, "Module Toggle Sound").a(true).a().c();
-   public cl__636c u = cI__6349.a(this, "Notification").a(true).a().c();
-   public cl__636c v = cI__6349.a(this, "Array List").a(true).a().c();
-   public cl__636c w = cI__6349.a(this, "Pretty Module Name").a(HUDModule::b).a(this.v::l).a(false).a().c();
-   public cl__636c x = cI__6349.a(this, "Hide Render Modules").a(HUDModule::a).a(this.v::l).a(false).a().c();
-   public cl__636c y = cI__6349.a(this, "Rainbow").a(true).a(this.v::l).a().c();
-   public cm__636d z = cI__6349.a(this, "Rainbow Speed").a(this.v::l).b(1.0F).c(20.0F).a(10.0F).d(0.1F).a().d();
-   public cm__636d A = cI__6349.a(this, "Rainbow Offset").a(this.v::l).b(1.0F).c(20.0F).a(10.0F).d(0.1F).a().d();
-   public ck__636b B = cI__6349.a(this, "ArrayList Direction").a(this.v::l).a(0).a("Right", "Left").a().f();
-   public cm__636d C = cI__6349.a(this, "X Offset").a(this.v::l).b(-100.0F).c(100.0F).a(1.0F).d(1.0F).a().d();
-   public cm__636d D = cI__6349.a(this, "Y Offset").a(this.v::l).b(1.0F).c(100.0F).a(1.0F).d(1.0F).a().d();
-   public cm__636d E = cI__6349.a(this, "ArrayList Size").a(this.v::l).a(0.4F).d(0.01F).b(0.1F).c(1.0F).a().d();
-   public cl__636c F = cI__6349.a(this, "Target HUD").a(true).a().c();
-   public cl__636c G = cI__6349.a(this, "Target HUD Scoreboard Health").a(this.F::l).a(true).a().c();
-   public cm__636d H = cI__6349.a(this, "Target HUD X").a(this.F::l).b(0.0F).c(600.0F).a(6.0F).d(1.0F).a().d();
-   public cm__636d I = cI__6349.a(this, "Target HUD Y").a(this.F::l).b(0.0F).c(600.0F).a(40.0F).d(1.0F).a().d();
-   public cl__636c J = cI__6349.a(this, "Key Binds").a(true).a().c();
-   public cm__636d K = cI__6349.a(this, "Key Binds Opacity").a(this.J::l).b(0.0F).c(255.0F).a(90.0F).d(1.0F).a().d();
-   public cm__636d L = cI__6349.a(this, "Key Binds X").a(this.J::l).b(0.0F).c(600.0F).a(6.0F).d(1.0F).a().d();
-   public cm__636d M = cI__6349.a(this, "Key Binds Y").a(this.J::l).b(0.0F).c(600.0F).a(96.0F).d(1.0F).a().d();
+   private static final SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
+   public BooleanValue settingWaterMark = ValueBuilder.create(this, "Water Mark").defaultValue(true).build().asBoolean();
+   public FloatValue settingWatermarkSize = ValueBuilder.create(this, "Watermark Size").visibleWhen(this.settingWaterMark::getValue).defaultValue(0.4F).increment(0.01F).minimum(0.1F).maximum(1.0F).build().asFloat();
+   public BooleanValue settingModuleToggleSound = ValueBuilder.create(this, "Module Toggle Sound").defaultValue(true).build().asBoolean();
+   public BooleanValue settingNotification = ValueBuilder.create(this, "Notification").defaultValue(true).build().asBoolean();
+   public BooleanValue settingArrayList = ValueBuilder.create(this, "Array List").defaultValue(true).build().asBoolean();
+   public BooleanValue settingPrettyModuleName = ValueBuilder.create(this, "Pretty Module Name").onChange(HUDModule::b).visibleWhen(this.settingArrayList::getValue).defaultValue(false).build().asBoolean();
+   public BooleanValue settingHideRenderModules = ValueBuilder.create(this, "Hide Render Modules").onChange(HUDModule::a).visibleWhen(this.settingArrayList::getValue).defaultValue(false).build().asBoolean();
+   public BooleanValue settingRainbow = ValueBuilder.create(this, "Rainbow").defaultValue(true).visibleWhen(this.settingArrayList::getValue).build().asBoolean();
+   public FloatValue settingRainbowSpeed = ValueBuilder.create(this, "Rainbow Speed").visibleWhen(this.settingArrayList::getValue).minimum(1.0F).maximum(20.0F).defaultValue(10.0F).increment(0.1F).build().asFloat();
+   public FloatValue settingRainbowOffset = ValueBuilder.create(this, "Rainbow Offset").visibleWhen(this.settingArrayList::getValue).minimum(1.0F).maximum(20.0F).defaultValue(10.0F).increment(0.1F).build().asFloat();
+   public ModeValue settingArrayListDirection = ValueBuilder.create(this, "ArrayList Direction").visibleWhen(this.settingArrayList::getValue).defaultValue(0).modes("Right", "Left").build().asMode();
+   public FloatValue settingXOffset = ValueBuilder.create(this, "X Offset").visibleWhen(this.settingArrayList::getValue).minimum(-100.0F).maximum(100.0F).defaultValue(1.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingYOffset = ValueBuilder.create(this, "Y Offset").visibleWhen(this.settingArrayList::getValue).minimum(1.0F).maximum(100.0F).defaultValue(1.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingArrayListSize = ValueBuilder.create(this, "ArrayList Size").visibleWhen(this.settingArrayList::getValue).defaultValue(0.4F).increment(0.01F).minimum(0.1F).maximum(1.0F).build().asFloat();
+   public BooleanValue settingTargetHUD = ValueBuilder.create(this, "Target HUD").defaultValue(true).build().asBoolean();
+   public BooleanValue settingTargetHUDScoreboardHealth = ValueBuilder.create(this, "Target HUD Scoreboard Health").visibleWhen(this.settingTargetHUD::getValue).defaultValue(true).build().asBoolean();
+   public FloatValue settingTargetHUDX = ValueBuilder.create(this, "Target HUD X").visibleWhen(this.settingTargetHUD::getValue).minimum(0.0F).maximum(600.0F).defaultValue(6.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingTargetHUDY = ValueBuilder.create(this, "Target HUD Y").visibleWhen(this.settingTargetHUD::getValue).minimum(0.0F).maximum(600.0F).defaultValue(40.0F).increment(1.0F).build().asFloat();
+   public BooleanValue settingKeyBinds = ValueBuilder.create(this, "Key Binds").defaultValue(true).build().asBoolean();
+   public FloatValue settingKeyBindsOpacity = ValueBuilder.create(this, "Key Binds Opacity").visibleWhen(this.settingKeyBinds::getValue).minimum(0.0F).maximum(255.0F).defaultValue(90.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingKeyBindsX = ValueBuilder.create(this, "Key Binds X").visibleWhen(this.settingKeyBinds::getValue).minimum(0.0F).maximum(600.0F).defaultValue(6.0F).increment(1.0F).build().asFloat();
+   public FloatValue settingKeyBindsY = ValueBuilder.create(this, "Key Binds Y").visibleWhen(this.settingKeyBinds::getValue).minimum(0.0F).maximum(600.0F).defaultValue(96.0F).increment(1.0F).build().asFloat();
    List<Module> N;
    float O;
    float P;
@@ -62,35 +62,35 @@ public class HUDModule extends Module {
    private final Map<String, Integer> R = new HashMap<>();
    private LivingEntity S;
    private long T;
-   private final bJ__624a U = new bJ__624a(0.0F, 0.0F, 0.45F);
-   private final bJ__624a V = new bJ__624a(0.0F, 0.0F, 0.5F);
-   private final bJ__624a W = new bJ__624a(0.0F, 0.0F, 0.2F);
+   private final AnimatedFloat U = new AnimatedFloat(0.0F, 0.0F, 0.45F);
+   private final AnimatedFloat V = new AnimatedFloat(0.0F, 0.0F, 0.5F);
+   private final AnimatedFloat W = new AnimatedFloat(0.0F, 0.0F, 0.2F);
    private LivingEntity X;
    private int Y;
    private long Z;
-   private final List<b7> aa = new ArrayList<>();
+   private final List<AnimatedModuleEntry> aa = new ArrayList<>();
 
-   public String a(Module var1) {
-      String var2 = this.w.l() ? var1.i() : var1.b();
-      return var2 + (var1.k() == null ? "" : " §7" + var1.k());
+   public String a(Module paramModule) {
+      String localString = this.settingPrettyModuleName.getValue() ? paramModule.getDisplayName() : paramModule.getName();
+      return localString + (paramModule.getSuffix() == null ? "" : " §7" + paramModule.getSuffix());
    }
 
-   @b
-   public void a(dz__647a var1) {
-      if (this.u.l()) {
-         NavenClient.b().k().a(var1);
+   @Subscribe
+   public void onRenderNotifications(RenderHudEvent paramRenderHudEvent) {
+      if (this.settingNotification.getValue()) {
+         NavenClient.getInstance().getNotificationManager().a(paramRenderHudEvent);
       }
    }
 
-   @b
-   public void a(V__56 var1) {
-      if (this.F.l() && this.G.l()) {
-         if (var1.c() == n__6e.RECEIVE && b.player != null) {
-            if (var1.e() instanceof ClientboundSetScorePacket var3) {
-               String var4 = var3.objectiveName();
-               if ("belowHealth".equals(var4) || "health".equals(var4)) {
-                  if (!var3.owner().equals(b.player.getScoreboardName())) {
-                     this.R.put(var3.owner(), var3.score());
+   @Subscribe
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (this.settingTargetHUD.getValue() && this.settingTargetHUDScoreboardHealth.getValue()) {
+         if (paramMonitoredPacketEvent.getPhase() == EventPhase.RECEIVE && minecraft.player != null) {
+            if (paramMonitoredPacketEvent.getPacket() instanceof ClientboundSetScorePacket localClientboundSetScorePacket) {
+               String localString = localClientboundSetScorePacket.objectiveName();
+               if ("belowHealth".equals(localString) || "health".equals(localString)) {
+                  if (!localClientboundSetScorePacket.owner().equals(minecraft.player.getScoreboardName())) {
+                     this.R.put(localClientboundSetScorePacket.owner(), localClientboundSetScorePacket.score());
                   }
                }
             }
@@ -98,203 +98,203 @@ public class HUDModule extends Module {
       }
    }
 
-   @b
-   public void a(dD__6444 var1) {
-      boolean var2 = var1.b() == n__6e.BLUR || var1.b() == n__6e.SHADOW || var1.b() == n__6e.GLOW;
-      if (this.u.l() && var2) {
-         NavenClient.b().k().a(var1);
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
+      boolean localBoolean = paramPostProcessMaskEvent.getPhase() == EventPhase.BLUR || paramPostProcessMaskEvent.getPhase() == EventPhase.SHADOW || paramPostProcessMaskEvent.getPhase() == EventPhase.GLOW;
+      if (this.settingNotification.getValue() && localBoolean) {
+         NavenClient.getInstance().getNotificationManager().a(paramPostProcessMaskEvent);
       }
 
-      if (var2) {
-         for (Vector4f var5 : this.Q) {
-            if (var5.z() > 0.0F && var5.w() > 0.0F) {
-               dK__644b.a(var1.a(), var5.x(), var5.y(), var5.x() + var5.z(), var5.y() + var5.w(), 1073741824);
+      if (localBoolean) {
+         for (Vector4f localVector4f : this.Q) {
+            if (localVector4f.z() > 0.0F && localVector4f.w() > 0.0F) {
+               RenderUtils.a(paramPostProcessMaskEvent.getPoseStack(), localVector4f.x(), localVector4f.y(), localVector4f.x() + localVector4f.z(), localVector4f.y() + localVector4f.w(), 1073741824);
             }
          }
 
-         if (this.r.l() && this.O > 0.0F && this.P > 0.0F) {
-            dK__644b.b(var1.a(), 5.0F, 5.0F, this.O, this.P + 8.0F, 5.0F, Integer.MIN_VALUE);
+         if (this.settingWaterMark.getValue() && this.O > 0.0F && this.P > 0.0F) {
+            RenderUtils.b(paramPostProcessMaskEvent.getPoseStack(), 5.0F, 5.0F, this.O, this.P + 8.0F, 5.0F, Integer.MIN_VALUE);
          }
 
-         if (this.F.l() && this.U.c > 1.0F) {
-            dK__644b.b(var1.a(), this.H.p(), this.I.p(), 120.0F, 46.0F, 5.0F, Integer.MIN_VALUE);
+         if (this.settingTargetHUD.getValue() && this.U.c > 1.0F) {
+            RenderUtils.b(paramPostProcessMaskEvent.getPoseStack(), this.settingTargetHUDX.getValue(), this.settingTargetHUDY.getValue(), 120.0F, 46.0F, 5.0F, Integer.MIN_VALUE);
          }
       }
    }
 
-   @b
-   public void b(dz__647a var1) {
-      GuiGraphics var2 = var1.b();
-      bK__624b var3 = bl__626c.a;
-      if (this.r.l()) {
-         String var4 = "Zyren | " + M__4d.a() + " | Huty | " + b.getFps() + " FPS | " + q.format(new Date());
-         this.O = var3.a(var4, (double)this.s.p()) + 14.0F;
-         this.P = (float)var3.a(true, (double)this.s.p());
-         cu__6375.a(false);
-         dK__644b.b(var2, 5.0F, 5.0F, this.O, this.P + 8.0F, 5.0F, Integer.MIN_VALUE);
-         cu__6375.b(true);
-         dK__644b.c(var2, 5.0F, 5.0F, 9.0F + this.O, 8.0F, -15634482);
-         dK__644b.c(var2, 5.0F, 8.0F, 9.0F + this.O, 16.0F + this.P, -1876679644);
-         cu__6375.a();
-         var3.a(var2, var4, 12.0, 10.0, Color.WHITE, true, (double)this.s.p());
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
+      FontRenderer localFontRenderer = FontRegistry.a;
+      if (this.settingWaterMark.getValue()) {
+         String localString = "Zyren | " + BuildChannel.a() + " | Huty | " + minecraft.getFps() + " FPS | " + dateFormat.format(new Date());
+         this.O = localFontRenderer.a(localString, (double)this.settingWatermarkSize.getValue()) + 14.0F;
+         this.P = (float)localFontRenderer.a(true, (double)this.settingWatermarkSize.getValue());
+         PolygonClipper.beginMask(false);
+         RenderUtils.b(localGuiGraphics, 5.0F, 5.0F, this.O, this.P + 8.0F, 5.0F, Integer.MIN_VALUE);
+         PolygonClipper.beginClip(true);
+         RenderUtils.c(localGuiGraphics, 5.0F, 5.0F, 9.0F + this.O, 8.0F, -15634482);
+         RenderUtils.c(localGuiGraphics, 5.0F, 8.0F, 9.0F + this.O, 16.0F + this.P, -1876679644);
+         PolygonClipper.reset();
+         localFontRenderer.a(localGuiGraphics, localString, 12.0, 10.0, Color.WHITE, true, (double)this.settingWatermarkSize.getValue());
       }
 
       this.Q.clear();
-      if (this.v.l()) {
-         ModuleManager var22 = NavenClient.b().h();
-         if (c || this.N == null) {
-            this.N = new ArrayList<>(var22.c());
-            if (this.x.l()) {
+      if (this.settingArrayList.getValue()) {
+         ModuleManager localModuleManager = NavenClient.getInstance().getModuleManager();
+         if (moduleListDirty || this.N == null) {
+            this.N = new ArrayList<>(localModuleManager.getModules());
+            if (this.settingHideRenderModules.getValue()) {
                this.N.removeIf(HUDModule::b);
             }
 
-            this.N.sort((left, right) -> this.a(var3, left, right));
+            this.N.sort((left, right) -> this.a(localFontRenderer, left, right));
          }
 
-         float var5 = this.N.isEmpty() ? 0.0F : var3.a(this.a(this.N.get(0)), (double)this.E.p());
-         float var6 = this.B.b("Right") ? (float)b.getWindow().getGuiScaledWidth() - var5 - 6.0F + this.C.p() : 3.0F + this.C.p();
-         float var7 = this.D.p();
-         float var8 = 0.0F;
-         double var9 = var3.a(true, (double)this.E.p());
+         float localFloat = this.N.isEmpty() ? 0.0F : localFontRenderer.a(this.a(this.N.get(0)), (double)this.settingArrayListSize.getValue());
+         float localFloat2 = this.settingArrayListDirection.isMode("Right") ? (float)minecraft.getWindow().getGuiScaledWidth() - localFloat - 6.0F + this.settingXOffset.getValue() : 3.0F + this.settingXOffset.getValue();
+         float localFloat3 = this.settingYOffset.getValue();
+         float localFloat4 = 0.0F;
+         double localDouble = localFontRenderer.a(true, (double)this.settingArrayListSize.getValue());
 
-         for (Module var12 : this.N) {
-            bJ__624a var13 = var12.h();
-            var13.a = var12.m() ? 100.0F : 0.0F;
-            var13.a(true);
-            if (var13.c > 0.0F) {
-               String var14 = this.a(var12);
-               float var15 = var3.a(var14, (double)this.E.p());
-               float var16 = -var15 * (1.0F - var13.c / 100.0F);
-               float var17 = var5 - var15 * (var13.c / 100.0F);
-               float var18 = this.B.b("Left") ? var16 : var17;
-               dK__644b.e(var2, var6 + var18, var7 + var8 + 2.0F, var15 + 3.0F, (float)((double)(var13.c / 100.0F) * var9), p);
-               this.Q.add(new Vector4f(var6 + var18, var7 + var8 + 2.0F, var15 + 3.0F, (float)((double)(var13.c / 100.0F) * var9)));
-               int var19 = -7700993;
-               if (this.y.l()) {
-                  float var20 = (21.0F - this.z.p()) * 1000.0F;
-                  float var21 = (float)((System.currentTimeMillis() + (long)(-var8 * this.A.p())) % (long)var20) / var20;
-                  var19 = Color.HSBtoRGB(0.66F + 0.12F * var21, 0.55F, 1.0F);
+         for (Module localModule : this.N) {
+            AnimatedFloat localAnimatedFloat = localModule.getAnimation();
+            localAnimatedFloat.a = localModule.isEnabled() ? 100.0F : 0.0F;
+            localAnimatedFloat.a(true);
+            if (localAnimatedFloat.c > 0.0F) {
+               String localString2 = this.a(localModule);
+               float localFloat5 = localFontRenderer.a(localString2, (double)this.settingArrayListSize.getValue());
+               float localFloat6 = -localFloat5 * (1.0F - localAnimatedFloat.c / 100.0F);
+               float localFloat7 = localFloat - localFloat5 * (localAnimatedFloat.c / 100.0F);
+               float localFloat8 = this.settingArrayListDirection.isMode("Left") ? localFloat6 : localFloat7;
+               RenderUtils.e(localGuiGraphics, localFloat2 + localFloat8, localFloat3 + localFloat4 + 2.0F, localFloat5 + 3.0F, (float)((double)(localAnimatedFloat.c / 100.0F) * localDouble), p);
+               this.Q.add(new Vector4f(localFloat2 + localFloat8, localFloat3 + localFloat4 + 2.0F, localFloat5 + 3.0F, (float)((double)(localAnimatedFloat.c / 100.0F) * localDouble)));
+               int localInt = -7700993;
+               if (this.settingRainbow.getValue()) {
+                  float localFloat9 = (21.0F - this.settingRainbowSpeed.getValue()) * 1000.0F;
+                  float localFloat10 = (float)((System.currentTimeMillis() + (long)(-localFloat4 * this.settingRainbowOffset.getValue())) % (long)localFloat9) / localFloat9;
+                  localInt = Color.HSBtoRGB(0.66F + 0.12F * localFloat10, 0.55F, 1.0F);
                }
 
-               float var23 = var13.c / 100.0F;
-               var3.a(var23);
-               var3.a(var2, var14, (double)(var6 + var18 + 1.5F), (double)(var7 + var8 + 1.0F), new Color(var19), true, (double)this.E.p());
-               var8 += (float)((double)(var13.c / 100.0F) * var9);
+               float localFloat11 = localAnimatedFloat.c / 100.0F;
+               localFontRenderer.a(localFloat11);
+               localFontRenderer.a(localGuiGraphics, localString2, (double)(localFloat2 + localFloat8 + 1.5F), (double)(localFloat3 + localFloat4 + 1.0F), new Color(localInt), true, (double)this.settingArrayListSize.getValue());
+               localFloat4 += (float)((double)(localAnimatedFloat.c / 100.0F) * localDouble);
             }
          }
 
-         var3.a(1.0F);
+         localFontRenderer.a(1.0F);
       }
 
-      if (this.F.l()) {
-         this.a(var2, var3);
+      if (this.settingTargetHUD.getValue()) {
+         this.a(localGuiGraphics, localFontRenderer);
       }
 
-      if (this.J.l()) {
-         this.b(var2, var3);
+      if (this.settingKeyBinds.getValue()) {
+         this.b(localGuiGraphics, localFontRenderer);
       }
 
-      var3.a(1.0F);
+      localFontRenderer.a(1.0F);
    }
 
-   private void a(GuiGraphics var1, bK__624b var2) {
-      if (b.level != null && b.player != null) {
+   private void a(GuiGraphics paramGuiGraphics, FontRenderer paramFontRenderer) {
+      if (minecraft.level != null && minecraft.player != null) {
          this.c();
-         LivingEntity var3 = null;
-         if (b.screen instanceof ChatScreen) {
-            var3 = b.player;
+         LivingEntity localLivingEntity = null;
+         if (minecraft.screen instanceof ChatScreen) {
+            localLivingEntity = minecraft.player;
          } else if (KillAuraModule.r instanceof LivingEntity) {
-            var3 = (LivingEntity)KillAuraModule.r;
+            localLivingEntity = (LivingEntity)KillAuraModule.r;
          }
 
-         long var4 = System.currentTimeMillis();
-         if (var3 != null) {
-            this.S = (LivingEntity)var3;
-            this.T = var4;
+         long localLong = System.currentTimeMillis();
+         if (localLivingEntity != null) {
+            this.S = (LivingEntity)localLivingEntity;
+            this.T = localLong;
          }
 
-         boolean var6 = var3 != null || this.S != null && var4 - this.T < 300L;
-         LivingEntity var7 = var3 != null ? var3 : this.S;
-         this.U.a = var6 ? 100.0F : 0.0F;
+         boolean localBoolean = localLivingEntity != null || this.S != null && localLong - this.T < 300L;
+         LivingEntity localLivingEntity2 = localLivingEntity != null ? localLivingEntity : this.S;
+         this.U.a = localBoolean ? 100.0F : 0.0F;
          this.U.a(true);
-         float var8 = this.U.c / 100.0F;
-         if (var7 != null && !(var8 <= 0.01F)) {
+         float localFloat = this.U.c / 100.0F;
+         if (localLivingEntity2 != null && !(localFloat <= 0.01F)) {
             if (this.T == 0L) {
-               this.T = var4;
+               this.T = localLong;
             }
 
-            float var9 = this.H.p();
-            float var10 = this.I.p();
-            float var11 = 120.0F;
-            float var12 = 46.0F;
-            dK__644b.b(var1, var9, var10, var11, var12, 5.0F, new Color(0, 0, 0, (int)(80.0F * var8)).getRGB());
-            if (var7 != this.X) {
-               this.X = (LivingEntity)var7;
-               this.Y = ((LivingEntity)var7).hurtTime;
+            float localFloat2 = this.settingTargetHUDX.getValue();
+            float localFloat3 = this.settingTargetHUDY.getValue();
+            float localFloat4 = 120.0F;
+            float localFloat5 = 46.0F;
+            RenderUtils.b(paramGuiGraphics, localFloat2, localFloat3, localFloat4, localFloat5, 5.0F, new Color(0, 0, 0, (int)(80.0F * localFloat)).getRGB());
+            if (localLivingEntity2 != this.X) {
+               this.X = (LivingEntity)localLivingEntity2;
+               this.Y = ((LivingEntity)localLivingEntity2).hurtTime;
                this.Z = 0L;
             }
 
-            if (((LivingEntity)var7).hurtTime > this.Y) {
-               this.Z = var4;
+            if (((LivingEntity)localLivingEntity2).hurtTime > this.Y) {
+               this.Z = localLong;
             }
 
-            this.Y = ((LivingEntity)var7).hurtTime;
-            float var13 = 1.0F;
-            float var14 = 0.0F;
+            this.Y = ((LivingEntity)localLivingEntity2).hurtTime;
+            float localFloat6 = 1.0F;
+            float localFloat7 = 0.0F;
             if (this.Z != 0L) {
-               float var15 = (float)(var4 - this.Z) / 1500.0F;
-               if (var15 >= 1.0F) {
+               float localFloat8 = (float)(localLong - this.Z) / 1500.0F;
+               if (localFloat8 >= 1.0F) {
                   this.Z = 0L;
                } else {
-                  var13 = 0.7F + 0.3F * a(var15);
+                  localFloat6 = 0.7F + 0.3F * a(localFloat8);
                }
 
-               float var16 = (float)(var4 - this.Z) / 260.0F;
-               if (this.Z != 0L && var16 < 1.0F) {
-                  var14 = 1.0F - var16;
+               float localFloat9 = (float)(localLong - this.Z) / 260.0F;
+               if (this.Z != 0L && localFloat9 < 1.0F) {
+                  localFloat7 = 1.0F - localFloat9;
                }
             }
 
-            float var35 = var13 * Math.max(0.7F, var8);
-            float var36 = 30.0F * var35;
-            float var17 = var9 + 4.0F + (30.0F - var36) / 2.0F;
-            float var18 = var10 + 5.0F + (30.0F - var36) / 2.0F;
-            PlayerSkin var19 = this.a((LivingEntity)var7);
-            if (var19 != null) {
-               PlayerFaceRenderer.draw(var1, var19, Math.round(var17), Math.round(var18), Math.max(1, Math.round(var36)));
+            float localFloat10 = localFloat6 * Math.max(0.7F, localFloat);
+            float localFloat11 = 30.0F * localFloat10;
+            float localFloat12 = localFloat2 + 4.0F + (30.0F - localFloat11) / 2.0F;
+            float localFloat13 = localFloat3 + 5.0F + (30.0F - localFloat11) / 2.0F;
+            PlayerSkin localPlayerSkin = this.a((LivingEntity)localLivingEntity2);
+            if (localPlayerSkin != null) {
+               PlayerFaceRenderer.draw(paramGuiGraphics, localPlayerSkin, Math.round(localFloat12), Math.round(localFloat13), Math.max(1, Math.round(localFloat11)));
             }
 
-            String var20 = var7 == b.player ? NameProtectModule.d(var7.getName().getString()) : var7.getName().getString();
-            var2.a(var8);
-            dO.a(var2, var1, var20, (double)var9 + 38.0, (double)var10 + 5.0, Color.WHITE, true, 0.38F);
-            float var21 = Math.min(var7.getMaxHealth(), 20.0F);
-            float var22 = Math.min(var7.getHealth(), 20.0F);
-            float var23 = var21 > 0.0F ? Math.max(0.0F, Math.min(1.0F, var22 / var21)) : 0.0F;
-            this.V.a = var23 * 100.0F;
-            this.W.a = var23 * 100.0F;
+            String localString = localLivingEntity2 == minecraft.player ? NameProtectModule.d(localLivingEntity2.getName().getString()) : localLivingEntity2.getName().getString();
+            paramFontRenderer.a(localFloat);
+            GuiTextUtils.a(paramFontRenderer, paramGuiGraphics, localString, (double)localFloat2 + 38.0, (double)localFloat3 + 5.0, Color.WHITE, true, 0.38F);
+            float localFloat14 = Math.min(localLivingEntity2.getMaxHealth(), 20.0F);
+            float localFloat15 = Math.min(localLivingEntity2.getHealth(), 20.0F);
+            float localFloat16 = localFloat14 > 0.0F ? Math.max(0.0F, Math.min(1.0F, localFloat15 / localFloat14)) : 0.0F;
+            this.V.a = localFloat16 * 100.0F;
+            this.W.a = localFloat16 * 100.0F;
             this.V.a(true);
             this.W.a(true);
-            float var24 = var9 + 38.0F;
-            float var25 = var10 + 22.0F;
-            float var26 = var11 - 44.0F;
-            float var27 = 5.0F;
-            dK__644b.b(var1, var24, var25, var26, var27, 2.5F, new Color(0, 0, 0, (int)(110.0F * var8)).getRGB());
-            dK__644b.b(var1, var24, var25, var26 * (this.W.c / 100.0F), var27, 2.5F, new Color(99, 99, 99, (int)(120.0F * var8)).getRGB());
-            dK__644b.b(var1, var24, var25, var26 * (this.V.c / 100.0F), var27, 2.5F, new Color(0, 140, 255, (int)(255.0F * var8)).getRGB());
-            var2.a(1.0F);
-            int var28 = (int)(var9 + 38.0F);
-            int var29 = (int)(var10 + 29.0F);
+            float localFloat17 = localFloat2 + 38.0F;
+            float localFloat18 = localFloat3 + 22.0F;
+            float localFloat19 = localFloat4 - 44.0F;
+            float localFloat20 = 5.0F;
+            RenderUtils.b(paramGuiGraphics, localFloat17, localFloat18, localFloat19, localFloat20, 2.5F, new Color(0, 0, 0, (int)(110.0F * localFloat)).getRGB());
+            RenderUtils.b(paramGuiGraphics, localFloat17, localFloat18, localFloat19 * (this.W.c / 100.0F), localFloat20, 2.5F, new Color(99, 99, 99, (int)(120.0F * localFloat)).getRGB());
+            RenderUtils.b(paramGuiGraphics, localFloat17, localFloat18, localFloat19 * (this.V.c / 100.0F), localFloat20, 2.5F, new Color(0, 140, 255, (int)(255.0F * localFloat)).getRGB());
+            paramFontRenderer.a(1.0F);
+            int localInt = (int)(localFloat2 + 38.0F);
+            int localInt2 = (int)(localFloat3 + 29.0F);
 
-            for (EquipmentSlot var33 : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-               ItemStack var34 = var7.getItemBySlot(var33);
-               if (var34 != null && !var34.isEmpty()) {
-                  dO.a(var1, var34, var28, var29);
-                  var28 += 16;
+            for (EquipmentSlot localEquipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+               ItemStack localItemStack = localLivingEntity2.getItemBySlot(localEquipmentSlot);
+               if (localItemStack != null && !localItemStack.isEmpty()) {
+                  GuiTextUtils.a(paramGuiGraphics, localItemStack, localInt, localInt2);
+                  localInt += 16;
                }
             }
 
-            if (var14 > 0.0F) {
-               dK__644b.b(var1, var9, var10, var11, var12, 5.0F, new Color(255, 45, 45, (int)(110.0F * var14 * var8)).getRGB());
+            if (localFloat7 > 0.0F) {
+               RenderUtils.b(paramGuiGraphics, localFloat2, localFloat3, localFloat4, localFloat5, 5.0F, new Color(255, 45, 45, (int)(110.0F * localFloat7 * localFloat)).getRGB());
             }
          }
       } else {
@@ -303,174 +303,174 @@ public class HUDModule extends Module {
       }
    }
 
-   private static float a(float var0) {
-      if (var0 <= 0.0F) {
+   private static float a(float paramFloat) {
+      if (paramFloat <= 0.0F) {
          return 0.0F;
-      } else if (var0 >= 1.0F) {
+      } else if (paramFloat >= 1.0F) {
          return 1.0F;
       } else {
-         double var1 = Math.PI * 2.0 / 3.0;
-         return (float)(Math.pow(2.0, -10.0 * (double)var0) * Math.sin(((double)var0 * 10.0 - 0.75) * var1) + 1.0);
+         double localDouble = Math.PI * 2.0 / 3.0;
+         return (float)(Math.pow(2.0, -10.0 * (double)paramFloat) * Math.sin(((double)paramFloat * 10.0 - 0.75) * localDouble) + 1.0);
       }
    }
 
-   private PlayerSkin a(LivingEntity var1) {
+   private PlayerSkin a(LivingEntity paramLivingEntity) {
       try {
-         if (b.getConnection() == null) {
+         if (minecraft.getConnection() == null) {
             return null;
          } else {
-            PlayerInfo var2 = b.getConnection().getPlayerInfo(var1.getUUID());
-            return var2 != null ? var2.getSkin() : null;
+            PlayerInfo localPlayerInfo = minecraft.getConnection().getPlayerInfo(paramLivingEntity.getUUID());
+            return localPlayerInfo != null ? localPlayerInfo.getSkin() : null;
          }
-      } catch (Exception var3) {
+      } catch (Exception caughtException) {
          return null;
       }
    }
 
    private void c() {
-      if (!this.R.isEmpty() && b.level != null) {
-         for (AbstractClientPlayer var2 : b.level.players()) {
-            Integer var3 = this.R.get(var2.getScoreboardName());
-            if (var3 != null) {
-               float var4 = Math.max(1.0F, (float)var3.intValue());
-               if (Math.abs(var2.getHealth() - var4) > 0.01F) {
-                  var2.setHealth(var4);
+      if (!this.R.isEmpty() && minecraft.level != null) {
+         for (AbstractClientPlayer localAbstractClientPlayer : minecraft.level.players()) {
+            Integer localInteger = this.R.get(localAbstractClientPlayer.getScoreboardName());
+            if (localInteger != null) {
+               float localFloat = Math.max(1.0F, (float)localInteger.intValue());
+               if (Math.abs(localAbstractClientPlayer.getHealth() - localFloat) > 0.01F) {
+                  localAbstractClientPlayer.setHealth(localFloat);
                }
             }
          }
       }
    }
 
-   private void b(GuiGraphics var1, bK__624b var2) {
-      if (b.player == null) {
+   private void b(GuiGraphics paramGuiGraphics, FontRenderer paramFontRenderer) {
+      if (minecraft.player == null) {
          this.aa.clear();
       } else {
-         ArrayList var3 = new ArrayList();
+         ArrayList localArrayList = new ArrayList();
 
-         for (Module var5 : NavenClient.b().h().c()) {
-            if (var5.m() && var5.o() != 0 && !(var5 instanceof ClickGUIModule)) {
-               var3.add(var5);
+         for (Module localModule : NavenClient.getInstance().getModuleManager().getModules()) {
+            if (localModule.isEnabled() && localModule.getMouseBind() != 0 && !(localModule instanceof ClickGUIModule)) {
+               localArrayList.add(localModule);
             }
          }
 
-         for (Module var24 : (Iterable<Module>)var3) {
-            boolean var6 = false;
+         for (Module localModule2 : (Iterable<Module>)localArrayList) {
+            boolean localBoolean = false;
 
-            for (b7 var8 : this.aa) {
-               if (var8.a == var24) {
-                  var6 = true;
+            for (AnimatedModuleEntry localAnimatedModuleEntry : this.aa) {
+               if (localAnimatedModuleEntry.a == localModule2) {
+                  localBoolean = true;
                   break;
                }
             }
 
-            if (!var6) {
-               b7 var27 = new b7(var24);
-               var27.d.a = 100.0F;
-               var27.d.c = 0.0F;
-               this.aa.add(var27);
+            if (!localBoolean) {
+               AnimatedModuleEntry localAnimatedModuleEntry2 = new AnimatedModuleEntry(localModule2);
+               localAnimatedModuleEntry2.animation.a = 100.0F;
+               localAnimatedModuleEntry2.animation.c = 0.0F;
+               this.aa.add(localAnimatedModuleEntry2);
             }
          }
 
-         this.aa.removeIf(candidate -> HUDModule.a(var3, candidate));
+         this.aa.removeIf(candidate -> HUDModule.a(localArrayList, candidate));
          if (!this.aa.isEmpty()) {
-            float var23 = 0.4F;
-            float var25 = (float)var2.a(true, (double)var23);
-            float var26 = var25 + 8.0F;
-            float var28 = var25 + 6.0F;
-            float var29 = 2.0F;
-            float var9 = 0.0F;
+            float localFloat = 0.4F;
+            float localFloat2 = (float)paramFontRenderer.a(true, (double)localFloat);
+            float localFloat3 = localFloat2 + 8.0F;
+            float localFloat4 = localFloat2 + 6.0F;
+            float localFloat5 = 2.0F;
+            float localFloat6 = 0.0F;
 
-            for (b7 var11 : this.aa) {
-               var11.d.a(true);
-               var11.c = var11.a.i();
-               var11.b = c(var11.a.o());
-               float var12 = var2.a(var11.b, (double)var23) + 8.0F;
-               if (var12 < var28) {
-                  var12 = var28;
+            for (AnimatedModuleEntry localAnimatedModuleEntry3 : this.aa) {
+               localAnimatedModuleEntry3.animation.a(true);
+               localAnimatedModuleEntry3.c = localAnimatedModuleEntry3.a.getDisplayName();
+               localAnimatedModuleEntry3.b = c(localAnimatedModuleEntry3.a.getMouseBind());
+               float localFloat7 = paramFontRenderer.a(localAnimatedModuleEntry3.b, (double)localFloat) + 8.0F;
+               if (localFloat7 < localFloat4) {
+                  localFloat7 = localFloat4;
                }
 
-               float var13 = var12 + 3.0F + var2.a(var11.c, (double)var23) + 10.0F;
-               if (var13 > var9) {
-                  var9 = var13;
+               float localFloat8 = localFloat7 + 3.0F + paramFontRenderer.a(localAnimatedModuleEntry3.c, (double)localFloat) + 10.0F;
+               if (localFloat8 > localFloat6) {
+                  localFloat6 = localFloat8;
                }
             }
 
-            float var30 = var2.a("Hotkeys", (double)var23) + 10.0F;
-            float var31 = Math.max(var30, var9);
-            float var32 = this.L.p();
-            float var33 = this.M.p();
-            float var14 = this.K.p();
-            dK__644b.b(var1, var32, var33, var31, var26, 4.5F, new Color(0, 0, 0, (int)var14).getRGB());
-            var2.a(1.0F);
-            var2.a(var1, "Hotkeys", (double)var32 + 5.0, (double)var33 + (double)(var26 - var25) / 2.0, Color.WHITE, true, (double)var23);
-            float var15 = var33 + var26 + 3.0F;
+            float localFloat9 = paramFontRenderer.a("Hotkeys", (double)localFloat) + 10.0F;
+            float localFloat10 = Math.max(localFloat9, localFloat6);
+            float localFloat11 = this.settingKeyBindsX.getValue();
+            float localFloat12 = this.settingKeyBindsY.getValue();
+            float localFloat13 = this.settingKeyBindsOpacity.getValue();
+            RenderUtils.b(paramGuiGraphics, localFloat11, localFloat12, localFloat10, localFloat3, 4.5F, new Color(0, 0, 0, (int)localFloat13).getRGB());
+            paramFontRenderer.a(1.0F);
+            paramFontRenderer.a(paramGuiGraphics, "Hotkeys", (double)localFloat11 + 5.0, (double)localFloat12 + (double)(localFloat3 - localFloat2) / 2.0, Color.WHITE, true, (double)localFloat);
+            float localFloat14 = localFloat12 + localFloat3 + 3.0F;
 
-            for (b7 var17 : this.aa) {
-               float var18 = var17.d.c / 100.0F;
-               if (!(var18 <= 0.01F)) {
-                  int var19 = new Color(0, 0, 0, (int)(var14 * var18)).getRGB();
-                  float var20 = var2.a(var17.b, (double)var23) + 8.0F;
-                  if (var20 < var28) {
-                     var20 = var28;
+            for (AnimatedModuleEntry localAnimatedModuleEntry4 : this.aa) {
+               float localFloat15 = localAnimatedModuleEntry4.animation.c / 100.0F;
+               if (!(localFloat15 <= 0.01F)) {
+                  int localInt = new Color(0, 0, 0, (int)(localFloat13 * localFloat15)).getRGB();
+                  float localFloat16 = paramFontRenderer.a(localAnimatedModuleEntry4.b, (double)localFloat) + 8.0F;
+                  if (localFloat16 < localFloat4) {
+                     localFloat16 = localFloat4;
                   }
 
-                  float var21 = var2.a(var17.c, (double)var23) + 10.0F;
-                  dK__644b.b(var1, var32, var15, var20, var28, 4.5F, var19);
-                  dK__644b.b(var1, var32 + var20 + 3.0F, var15, var21, var28, 4.5F, var19);
-                  var2.a(var18);
-                  var2.a(
-                     var1,
-                     var17.b,
-                     (double)var32 + (double)(var20 - var2.a(var17.b, (double)var23)) / 2.0,
-                     (double)var15 + (double)(var28 - var25) / 2.0,
+                  float localFloat17 = paramFontRenderer.a(localAnimatedModuleEntry4.c, (double)localFloat) + 10.0F;
+                  RenderUtils.b(paramGuiGraphics, localFloat11, localFloat14, localFloat16, localFloat4, 4.5F, localInt);
+                  RenderUtils.b(paramGuiGraphics, localFloat11 + localFloat16 + 3.0F, localFloat14, localFloat17, localFloat4, 4.5F, localInt);
+                  paramFontRenderer.a(localFloat15);
+                  paramFontRenderer.a(
+                     paramGuiGraphics,
+                     localAnimatedModuleEntry4.b,
+                     (double)localFloat11 + (double)(localFloat16 - paramFontRenderer.a(localAnimatedModuleEntry4.b, (double)localFloat)) / 2.0,
+                     (double)localFloat14 + (double)(localFloat4 - localFloat2) / 2.0,
                      Color.WHITE,
                      true,
-                     (double)var23
+                     (double)localFloat
                   );
-                  var2.a(var1, var17.c, (double)(var32 + var20 + 8.0F), (double)var15 + (double)(var28 - var25) / 2.0, Color.WHITE, true, (double)var23);
-                  var15 += (var28 + var29) * var18;
+                  paramFontRenderer.a(paramGuiGraphics, localAnimatedModuleEntry4.c, (double)(localFloat11 + localFloat16 + 8.0F), (double)localFloat14 + (double)(localFloat4 - localFloat2) / 2.0, Color.WHITE, true, (double)localFloat);
+                  localFloat14 += (localFloat4 + localFloat5) * localFloat15;
                }
             }
 
-            var2.a(1.0F);
+            paramFontRenderer.a(1.0F);
          }
       }
    }
 
-   private static String c(int var0) {
+   private static String c(int paramInt) {
       try {
-         return var0 < 0 ? "M" + -var0 : Type.KEYSYM.getOrCreate(var0).getDisplayName().getString().toUpperCase(Locale.ROOT);
-      } catch (Exception var2) {
+         return paramInt < 0 ? "M" + -paramInt : Type.KEYSYM.getOrCreate(paramInt).getDisplayName().getString().toUpperCase(Locale.ROOT);
+      } catch (Exception caughtException) {
          return "?";
       }
    }
 
-   private static boolean a(List var0, b7 var1) {
-      if (var0.contains(var1.a)) {
+   private static boolean a(List paramList, AnimatedModuleEntry paramAnimatedModuleEntry) {
+      if (paramList.contains(paramAnimatedModuleEntry.a)) {
          return false;
       } else {
-         var1.d.a = 0.0F;
-         var1.d.a(true);
-         return var1.d.c <= 0.5F;
+         paramAnimatedModuleEntry.animation.a = 0.0F;
+         paramAnimatedModuleEntry.animation.a(true);
+         return paramAnimatedModuleEntry.animation.c <= 0.5F;
       }
    }
 
-   private int a(bK__624b var1, Module var2, Module var3) {
-      float var4 = var1.a(this.a(var2), (double)this.E.p());
-      float var5 = var1.a(this.a(var3), (double)this.E.p());
-      return Float.compare(var5, var4);
+   private int a(FontRenderer paramFontRenderer, Module paramModule, Module paramModule2) {
+      float localFloat = paramFontRenderer.a(this.a(paramModule), (double)this.settingArrayListSize.getValue());
+      float localFloat2 = paramFontRenderer.a(this.a(paramModule2), (double)this.settingArrayListSize.getValue());
+      return Float.compare(localFloat2, localFloat);
    }
 
-   private static boolean b(Module var0) {
-      return var0.l() == ModuleCategory.RENDER;
+   private static boolean b(Module paramModule) {
+      return paramModule.getCategory() == ModuleCategory.RENDER;
    }
 
-   private static void a(ci__6369 var0) {
-      Module.c = true;
+   private static void a(Value paramValue) {
+      Module.moduleListDirty = true;
    }
 
-   private static void b(ci__6369 var0) {
-      Module.c = true;
+   private static void b(Value paramValue) {
+      Module.moduleListDirty = true;
    }
 }
 

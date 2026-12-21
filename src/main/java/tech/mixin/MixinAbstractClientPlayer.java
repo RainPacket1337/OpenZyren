@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.cs__6373;
+import a.Event;
+import a.UpdateFovEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,10 +16,10 @@ public abstract class MixinAbstractClientPlayer {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void hookFoV(CallbackInfoReturnable<Float> var1) {
-      Float var2 = (Float)var1.getReturnValue();
-      cs__6373 var3 = new cs__6373(var2);
-      NavenClient.b().c().a((c2)var3);
-      var1.setReturnValue(var3.a());
+   private void hookFoV(CallbackInfoReturnable<Float> paramCallbackInfoReturnable) {
+      Float localFloat = (Float)paramCallbackInfoReturnable.getReturnValue();
+      UpdateFovEvent localUpdateFovEvent = new UpdateFovEvent(localFloat);
+      NavenClient.getInstance().getEventBus().post((Event)localUpdateFovEvent);
+      paramCallbackInfoReturnable.setReturnValue(localUpdateFovEvent.getFov());
    }
 }

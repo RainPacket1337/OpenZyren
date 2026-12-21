@@ -30,19 +30,19 @@ public class MixinTimer {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void beginRenderTickHook(long var1, boolean var3, CallbackInfoReturnable<Integer> var4) {
+   private void beginRenderTickHook(long paramLong, boolean paramBoolean, CallbackInfoReturnable<Integer> paramCallbackInfoReturnable) {
       if (NavenClient.r != 1.0F) {
-         this.realtimeDeltaTicks = (float)(var1 - this.lastUiMs) / this.msPerTick;
-         this.lastUiMs = var1;
-         if (!var3) {
-            var4.setReturnValue(0);
+         this.realtimeDeltaTicks = (float)(paramLong - this.lastUiMs) / this.msPerTick;
+         this.lastUiMs = paramLong;
+         if (!paramBoolean) {
+            paramCallbackInfoReturnable.setReturnValue(0);
          } else {
-            this.deltaTicks = (float)(var1 - this.lastMs) / this.msPerTick * NavenClient.r;
-            this.lastMs = var1;
+            this.deltaTicks = (float)(paramLong - this.lastMs) / this.msPerTick * NavenClient.r;
+            this.lastMs = paramLong;
             this.deltaTickResidual = this.deltaTickResidual + this.deltaTicks;
-            int var5 = (int)this.deltaTickResidual;
-            this.deltaTickResidual -= (float)var5;
-            var4.setReturnValue(var5);
+            int localInt = (int)this.deltaTickResidual;
+            this.deltaTickResidual -= (float)localInt;
+            paramCallbackInfoReturnable.setReturnValue(localInt);
          }
       }
    }

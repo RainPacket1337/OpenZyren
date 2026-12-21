@@ -15,7 +15,7 @@ public class MixinChatComponent {
       argsOnly = true,
       ordinal = 0
    )
-   private Component naven$protectChatMessage(Component var1) {
-      return NameProtectModule.a(var1);
+   private Component naven$protectChatMessage(Component paramComponent) {
+      return NameProtectModule.a(paramComponent);
    }
 }

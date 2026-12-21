@@ -1,19 +1,19 @@
 package a;
 
 import tech.mixin.accessors.LivingEntityAccessor;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "NoJumpDelay",
-   c = "Removes the delay when jumping",
-   d = ModuleCategory.MOVEMENT
+   name = "NoJumpDelay",
+   description = "Removes the delay when jumping",
+   category = ModuleCategory.MOVEMENT
 )
 public class NoJumpDelayModule extends Module {
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         ((LivingEntityAccessor)b.player).setNoJumpDelay(0);
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         ((LivingEntityAccessor)minecraft.player).setNoJumpDelay(0);
       }
    }
 }

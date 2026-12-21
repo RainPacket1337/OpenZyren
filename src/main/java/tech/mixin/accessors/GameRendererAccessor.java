@@ -8,5 +8,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin({GameRenderer.class})
 public interface GameRendererAccessor {
    @Invoker
-   float invokeGetFov(Camera var1, float var2, boolean var3);
+   float invokeGetFov(Camera paramCamera, float paramFloat, boolean paramBoolean);
 }

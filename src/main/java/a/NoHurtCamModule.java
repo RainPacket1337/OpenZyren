@@ -3,9 +3,9 @@ package a;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "NoHurtCam",
-   c = "Disables the hurt camera effect",
-   d = ModuleCategory.RENDER
+   name = "NoHurtCam",
+   description = "Disables the hurt camera effect",
+   category = ModuleCategory.RENDER
 )
 public class NoHurtCamModule extends Module {
 }

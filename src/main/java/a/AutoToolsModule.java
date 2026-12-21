@@ -11,79 +11,79 @@ import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "AutoTools",
-   c = "Automatically switches to the best tool for the job",
-   d = ModuleCategory.MISC
+   name = "AutoTools",
+   description = "Automatically switches to the best tool for the job",
+   category = ModuleCategory.MISC
 )
 public class AutoToolsModule extends Module {
-   private final cl__636c m = cI__6349.a(this, "Check Sword").a(true).a().c();
-   private final cl__636c o = cI__6349.a(this, "Switch Back").a(true).a().c();
-   private final cl__636c p = cI__6349.a(this, "Silent").a(this.o::l).a(true).a().c();
+   private final BooleanValue settingCheckSword = ValueBuilder.create(this, "Check Sword").defaultValue(true).build().asBoolean();
+   private final BooleanValue settingSwitchBack = ValueBuilder.create(this, "Switch Back").defaultValue(true).build().asBoolean();
+   private final BooleanValue settingSilent = ValueBuilder.create(this, "Silent").visibleWhen(this.settingSwitchBack::getValue).defaultValue(true).build().asBoolean();
    private int q = -1;
 
-   @b
-   public void a(cf__6366 var1) {
-      if (this.o.l() && this.p.l() && var1.a() == InteractionHand.MAIN_HAND && this.q != -1) {
-         var1.a(b.player.getInventory().getItem(this.q));
+   @Subscribe
+   public void onHeldItemUpdate(HeldItemUpdateEvent paramHeldItemUpdateEvent) {
+      if (this.settingSwitchBack.getValue() && this.settingSilent.getValue() && paramHeldItemUpdateEvent.getHand() == InteractionHand.MAIN_HAND && this.q != -1) {
+         paramHeldItemUpdateEvent.setItemStack(minecraft.player.getInventory().getItem(this.q));
       }
    }
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         if (b.player.isUsingItem()) {
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         if (minecraft.player.isUsingItem()) {
             return;
          }
 
-         if (b.gameMode.isDestroying()) {
-            if (this.m.l() && b4.a(b.player.getMainHandItem())) {
+         if (minecraft.gameMode.isDestroying()) {
+            if (this.settingCheckSword.getValue() && InventoryItemUtils.a(minecraft.player.getMainHandItem())) {
                return;
             }
 
-            BlockHitResult var2;
-            int var3;
-            if (b.hitResult.getType() == Type.BLOCK
-               && (var3 = this.a((var2 = (BlockHitResult)b.hitResult).getBlockPos())) != -1
-               && var3 != b.player.getInventory().getSelectedSlot()) {
-               this.q = b.player.getInventory().getSelectedSlot();
-               dT__6454.b(b.player.getInventory(), var3);
+            BlockHitResult localBlockHitResult;
+            int localInt;
+            if (minecraft.hitResult.getType() == Type.BLOCK
+               && (localInt = this.a((localBlockHitResult = (BlockHitResult)minecraft.hitResult).getBlockPos())) != -1
+               && localInt != minecraft.player.getInventory().getSelectedSlot()) {
+               this.q = minecraft.player.getInventory().getSelectedSlot();
+               InteractionUtils.b(minecraft.player.getInventory(), localInt);
             }
          }
-      } else if (!b.gameMode.isDestroying() && this.o.l() && this.q != -1 && !b.player.isUsingItem()) {
-         dT__6454.b(b.player.getInventory(), this.q);
+      } else if (!minecraft.gameMode.isDestroying() && this.settingSwitchBack.getValue() && this.q != -1 && !minecraft.player.isUsingItem()) {
+         InteractionUtils.b(minecraft.player.getInventory(), this.q);
          this.q = -1;
       }
    }
 
-   private int a(BlockPos var1) {
-      BlockState var2 = b.level.getBlockState(var1);
-      Block var3 = var2.getBlock();
-      int var4 = 0;
-      float var5 = 1.0F;
+   private int a(BlockPos paramBlockPos) {
+      BlockState localBlockState = minecraft.level.getBlockState(paramBlockPos);
+      Block localBlock = localBlockState.getBlock();
+      int localInt = 0;
+      float localFloat = 1.0F;
 
-      for (int var6 = 0; var6 < 9; var6++) {
-         ItemStack var8 = b.player.getInventory().getItem(var6);
-         if (!b4.C(var8) && !var8.isEmpty() && !var2.isAir() && (!b4.a(var8) || var3 instanceof WebBlock)) {
-            float var9 = var8.getItem().getDestroySpeed(var8, var2);
-            int var7;
-            if (var9 > 1.0F
-               && !(var3 instanceof DropExperienceBlock)
-               && !(var3 instanceof RedStoneOreBlock)
-               && (var7 = b4.a(Enchantments.EFFICIENCY, var8)) > 0) {
-               var9 += (float)(var7 * var7 + 1);
+      for (int index = 0; index < 9; index++) {
+         ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+         if (!InventoryItemUtils.C(localItemStack) && !localItemStack.isEmpty() && !localBlockState.isAir() && (!InventoryItemUtils.a(localItemStack) || localBlock instanceof WebBlock)) {
+            float localFloat2 = localItemStack.getItem().getDestroySpeed(localItemStack, localBlockState);
+            int localInt2;
+            if (localFloat2 > 1.0F
+               && !(localBlock instanceof DropExperienceBlock)
+               && !(localBlock instanceof RedStoneOreBlock)
+               && (localInt2 = InventoryItemUtils.a(Enchantments.EFFICIENCY, localItemStack)) > 0) {
+               localFloat2 += (float)(localInt2 * localInt2 + 1);
             }
 
-            if (var9 > var5) {
-               var4 = var6;
-               var5 = var9;
+            if (localFloat2 > localFloat) {
+               localInt = index;
+               localFloat = localFloat2;
             }
          }
       }
 
-      return var5 > 1.0F ? var4 : -1;
+      return localFloat > 1.0F ? localInt : -1;
    }
 }

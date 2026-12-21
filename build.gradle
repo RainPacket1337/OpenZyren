@@ -74,3 +74,18 @@ idea {
     }
 }
 
+
+tasks.register('compileSemanticSmoke', JavaCompile) {
+    dependsOn tasks.named('classes')
+    source = files('verification/SemanticSmoke.java')
+    classpath = sourceSets.main.output + configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('semantic-smoke/classes')
+}
+
+tasks.register('semanticSmoke', JavaExec) {
+    dependsOn tasks.named('compileSemanticSmoke')
+    classpath = files(tasks.named('compileSemanticSmoke').flatMap { it.destinationDirectory }) +
+            sourceSets.main.output + configurations.compileClasspath
+    mainClass = 'SemanticSmoke'
+    args file('mappings/classes.tsv').absolutePath
+}

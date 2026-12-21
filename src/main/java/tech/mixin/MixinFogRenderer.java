@@ -18,9 +18,9 @@ public class MixinFogRenderer {
       at = {@At("HEAD")},
       cancellable = true
    )
-   private void naven$isApplicable(FogType var1, Entity var2, CallbackInfoReturnable<Boolean> var3) {
-      if ((Object)this instanceof BlindnessFogEnvironment && NavenClient.b().h().a(AntiBlindnessModule.class).m()) {
-         var3.setReturnValue(false);
+   private void naven$isApplicable(FogType paramFogType, Entity paramEntity, CallbackInfoReturnable<Boolean> paramCallbackInfoReturnable) {
+      if ((Object)this instanceof BlindnessFogEnvironment && NavenClient.getInstance().getModuleManager().getModule(AntiBlindnessModule.class).isEnabled()) {
+         paramCallbackInfoReturnable.setReturnValue(false);
       }
    }
 }

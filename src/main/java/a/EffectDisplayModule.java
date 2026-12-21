@@ -14,122 +14,122 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.joml.Vector4f;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "EffectDisplay",
-   c = "Displays potion effects on the HUD",
-   d = ModuleCategory.RENDER
+   name = "EffectDisplay",
+   description = "Displays potion effects on the HUD",
+   category = ModuleCategory.RENDER
 )
 public class EffectDisplayModule extends Module {
    private List<Runnable> m;
-   private final Map<Holder<MobEffect>, dF__6446> o = new ConcurrentHashMap<>();
+   private final Map<Holder<MobEffect>, WidgetAnimationState> o = new ConcurrentHashMap<>();
    private final Color p = new Color(150, 45, 45, 255);
    private final Color q = new Color(0, 0, 0, 50);
    private final List<Vector4f> r = new ArrayList<>();
 
-   @b(4)
-   public void a(dz__647a var1) {
+   @Subscribe(4)
+   public void onRenderQueuedEffects(RenderHudEvent paramRenderHudEvent) {
       this.m.forEach(Runnable::run);
    }
 
-   @b
-   public void a(dD__6444 var1) {
-      if (var1.b() == n__6e.BLUR || var1.b() == n__6e.SHADOW) {
-         for (Vector4f var3 : this.r) {
-            if (var3.z() > 0.0F && var3.w() > 0.0F) {
-               dK__644b.b(var1.a(), var3.x(), var3.y(), var3.z(), var3.w(), 5.0F, 1073741824);
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
+      if (paramPostProcessMaskEvent.getPhase() == EventPhase.BLUR || paramPostProcessMaskEvent.getPhase() == EventPhase.SHADOW) {
+         for (Vector4f localVector4f : this.r) {
+            if (localVector4f.z() > 0.0F && localVector4f.w() > 0.0F) {
+               RenderUtils.b(paramPostProcessMaskEvent.getPoseStack(), localVector4f.x(), localVector4f.y(), localVector4f.z(), localVector4f.w(), 5.0F, 1073741824);
             }
          }
       }
    }
 
-   @b
-   public void b(dz__647a var1) {
-      if (b.player != null) {
-         GuiGraphics var2 = var1.b();
+   @Subscribe
+   public void onRenderEffectDisplay(RenderHudEvent paramRenderHudEvent) {
+      if (minecraft.player != null) {
+         GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
 
-         for (MobEffectInstance var4 : b.player.getActiveEffects()) {
-            dF__6446 var5;
-            if (this.o.containsKey(var4.getEffect())) {
-               var5 = this.o.get(var4.getEffect());
+         for (MobEffectInstance localMobEffectInstance : minecraft.player.getActiveEffects()) {
+            WidgetAnimationState localWidgetAnimationState;
+            if (this.o.containsKey(localMobEffectInstance.getEffect())) {
+               localWidgetAnimationState = this.o.get(localMobEffectInstance.getEffect());
             } else {
-               var5 = new dF__6446();
-               this.o.put(var4.getEffect(), var5);
+               localWidgetAnimationState = new WidgetAnimationState();
+               this.o.put(localMobEffectInstance.getEffect(), localWidgetAnimationState);
             }
 
-            var5.d = Math.max(var5.d, var4.getDuration());
-            var5.e = var4.getDuration();
-            var5.f = var4.getAmplifier();
-            var5.g = false;
+            localWidgetAnimationState.d = Math.max(localWidgetAnimationState.d, localMobEffectInstance.getDuration());
+            localWidgetAnimationState.e = localMobEffectInstance.getDuration();
+            localWidgetAnimationState.f = localMobEffectInstance.getAmplifier();
+            localWidgetAnimationState.g = false;
          }
 
-         int var12 = b.getWindow().getGuiScaledHeight() / 2 - this.o.size() * 16;
+         int localInt = minecraft.getWindow().getGuiScaledHeight() / 2 - this.o.size() * 16;
          this.m = Lists.newArrayListWithExpectedSize(this.o.size());
          this.r.clear();
 
-         for (Entry var14 : this.o.entrySet()) {
-            dF__6446 var6 = (dF__6446)var14.getValue();
-            String var7 = this.a((Holder<MobEffect>)var14.getKey(), var6);
-            if (var6.b.c == -1.0F) {
-               var6.b.c = (float)var12;
+         for (Entry localEntry : this.o.entrySet()) {
+            WidgetAnimationState localWidgetAnimationState2 = (WidgetAnimationState)localEntry.getValue();
+            String localString = this.a((Holder<MobEffect>)localEntry.getKey(), localWidgetAnimationState2);
+            if (localWidgetAnimationState2.b.c == -1.0F) {
+               localWidgetAnimationState2.b.c = (float)localInt;
             }
 
-            bK__624b var8 = bl__626c.c;
-            var6.h = 25.0F + var8.a(var7, 0.3) + 20.0F;
-            float var9 = var6.a.c;
-            float var10 = var6.b.c;
-            var6.g = !b.player.hasEffect((Holder)var14.getKey());
-            if (var6.g) {
-               var6.a.a = -var6.h - 20.0F;
-               if (var9 <= -var6.h - 20.0F) {
-                  this.o.remove(var14.getKey());
+            FontRenderer localFontRenderer = FontRegistry.c;
+            localWidgetAnimationState2.h = 25.0F + localFontRenderer.a(localString, 0.3) + 20.0F;
+            float localFloat = localWidgetAnimationState2.a.c;
+            float localFloat2 = localWidgetAnimationState2.b.c;
+            localWidgetAnimationState2.g = !minecraft.player.hasEffect((Holder)localEntry.getKey());
+            if (localWidgetAnimationState2.g) {
+               localWidgetAnimationState2.a.a = -localWidgetAnimationState2.h - 20.0F;
+               if (localFloat <= -localWidgetAnimationState2.h - 20.0F) {
+                  this.o.remove(localEntry.getKey());
                }
             } else {
-               var6.c.a = (float)var6.e / (float)var6.d * var6.h;
-               if (var6.c.c <= 0.0F) {
-                  var6.c.c = var6.c.a;
+               localWidgetAnimationState2.c.a = (float)localWidgetAnimationState2.e / (float)localWidgetAnimationState2.d * localWidgetAnimationState2.h;
+               if (localWidgetAnimationState2.c.c <= 0.0F) {
+                  localWidgetAnimationState2.c.c = localWidgetAnimationState2.c.a;
                }
 
-               var6.a.a = 10.0F;
-               var6.b.a = (float)var12;
-               var6.b.a(true);
+               localWidgetAnimationState2.a.a = 10.0F;
+               localWidgetAnimationState2.b.a = (float)localInt;
+               localWidgetAnimationState2.b.a(true);
             }
 
-            var6.c.a(true);
-            var6.a.a(true);
-            this.r.add(new Vector4f(var9 + 2.0F, var10 + 2.0F, var6.h - 2.0F, 28.0F));
-            cu__6375.a(false);
-            dK__644b.b(var2, var9 + 2.0F, var10 + 2.0F, var6.h - 2.0F, 28.0F, 5.0F, -1);
-            cu__6375.b(true);
-            dK__644b.e(var2, var9, var10, var6.h, 30.0F, this.q.getRGB());
-            dK__644b.e(var2, var9, var10, var6.c.c, 30.0F, this.q.getRGB());
-            cu__6375.a();
-            dK__644b.b(var2, var9 + var6.h - 10.0F, var10 + 7.0F, 5.0F, 18.0F, 2.0F, this.p.getRGB());
-            var8.a(var2, var7, (double)(var9 + 27.0F), (double)(var10 + 7.0F), this.p, true, 0.3);
-            String var11 = StringUtil.formatTickDuration(var6.e, b.level.tickRateManager().tickrate());
-            var8.a(var2, var11, (double)(var9 + 27.0F), (double)(var10 + 17.0F), Color.WHITE, true, 0.25);
-            var12 += 34;
+            localWidgetAnimationState2.c.a(true);
+            localWidgetAnimationState2.a.a(true);
+            this.r.add(new Vector4f(localFloat + 2.0F, localFloat2 + 2.0F, localWidgetAnimationState2.h - 2.0F, 28.0F));
+            PolygonClipper.beginMask(false);
+            RenderUtils.b(localGuiGraphics, localFloat + 2.0F, localFloat2 + 2.0F, localWidgetAnimationState2.h - 2.0F, 28.0F, 5.0F, -1);
+            PolygonClipper.beginClip(true);
+            RenderUtils.e(localGuiGraphics, localFloat, localFloat2, localWidgetAnimationState2.h, 30.0F, this.q.getRGB());
+            RenderUtils.e(localGuiGraphics, localFloat, localFloat2, localWidgetAnimationState2.c.c, 30.0F, this.q.getRGB());
+            PolygonClipper.reset();
+            RenderUtils.b(localGuiGraphics, localFloat + localWidgetAnimationState2.h - 10.0F, localFloat2 + 7.0F, 5.0F, 18.0F, 2.0F, this.p.getRGB());
+            localFontRenderer.a(localGuiGraphics, localString, (double)(localFloat + 27.0F), (double)(localFloat2 + 7.0F), this.p, true, 0.3);
+            String localString2 = StringUtil.formatTickDuration(localWidgetAnimationState2.e, minecraft.level.tickRateManager().tickrate());
+            localFontRenderer.a(localGuiGraphics, localString2, (double)(localFloat + 27.0F), (double)(localFloat2 + 17.0F), Color.WHITE, true, 0.25);
+            localInt += 34;
          }
       }
    }
 
-   public String a(Holder<MobEffect> var1, dF__6446 var2) {
-      String var3 = ((MobEffect)var1.value()).getDisplayName().getString();
-      String var4;
-      if (var2.f == 0) {
-         var4 = "";
-      } else if (var2.f == 1) {
-         var4 = " " + I18n.get("enchantment.level.2", new Object[0]);
-      } else if (var2.f == 2) {
-         var4 = " " + I18n.get("enchantment.level.3", new Object[0]);
-      } else if (var2.f == 3) {
-         var4 = " " + I18n.get("enchantment.level.4", new Object[0]);
+   public String a(Holder<MobEffect> paramHolder, WidgetAnimationState paramWidgetAnimationState) {
+      String localString = ((MobEffect)paramHolder.value()).getDisplayName().getString();
+      String localString2;
+      if (paramWidgetAnimationState.f == 0) {
+         localString2 = "";
+      } else if (paramWidgetAnimationState.f == 1) {
+         localString2 = " " + I18n.get("enchantment.level.2", new Object[0]);
+      } else if (paramWidgetAnimationState.f == 2) {
+         localString2 = " " + I18n.get("enchantment.level.3", new Object[0]);
+      } else if (paramWidgetAnimationState.f == 3) {
+         localString2 = " " + I18n.get("enchantment.level.4", new Object[0]);
       } else {
-         var4 = " " + var2.f;
+         localString2 = " " + paramWidgetAnimationState.f;
       }
 
-      return var3 + var4;
+      return localString + localString2;
    }
 }

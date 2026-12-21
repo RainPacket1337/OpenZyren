@@ -10,13 +10,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "OpaiIsland",
-   c = "Glass Dynamic Island (Raven B4 visual)",
-   d = ModuleCategory.RENDER
+   name = "OpaiIsland",
+   description = "Glass Dynamic Island (Raven B4 visual)",
+   category = ModuleCategory.RENDER
 )
 public class OpaiIslandModule extends Module {
    private static final int m = -1641205705;
@@ -45,33 +45,33 @@ public class OpaiIslandModule extends Module {
    private static final String[] K = new String[]{"Default", "Raven", "Rainbow", "Red", "Green", "Blue", "Yellow", "Pink", "Cyan", "White", "Custom"};
    private static final float L = 0.3F;
    private static final ResourceLocation M = ResourceLocation.fromNamespaceAndPath("naven", "textures/deepseek_logo.png");
-   public cm__636d N = cI__6349.a(this, "Gui size").a(1.0F).d(0.1F).b(0.6F).c(2.0F).a().d();
-   public cm__636d O = cI__6349.a(this, "X Offset").a(0.0F).d(1.0F).b(-400.0F).c(400.0F).a().d();
-   public cm__636d P = cI__6349.a(this, "Y Offset").a(0.0F).d(1.0F).b(-100.0F).c(200.0F).a().d();
-   public cm__636d Q = cI__6349.a(this, "Bg Opacity").a(72.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public cm__636d R = cI__6349.a(this, "Glow").a(55.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public cm__636d S = cI__6349.a(this, "Display Time").a(1600.0F).d(100.0F).b(500.0F).c(5000.0F).a().d();
-   public cl__636c T = cI__6349.a(this, "Text Shadow").a(true).a().c();
-   public cl__636c U = cI__6349.a(this, "FPS Dynamic Color").a(true).a().c();
-   public cl__636c V = cI__6349.a(this, "Scaffold Counter").a(true).a().c();
-   public cl__636c W = cI__6349.a(this, "Bed Progress").a(true).a().c();
-   public cl__636c X = cI__6349.a(this, "Bed Alert").a(true).a().c();
-   public ck__636b Y = cI__6349.a(this, "Bar Theme").a(J).a().f();
-   public cm__636d Z = cI__6349.a(this, "Custom Red").a(255.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d aa = cI__6349.a(this, "Custom Green").a(85.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d ab = cI__6349.a(this, "Custom Blue").a(85.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public ck__636b ac = cI__6349.a(this, "Card Bar Theme").a(J).a(8).a().f();
-   public cm__636d ad = cI__6349.a(this, "Card Bar R").a(255.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d ae = cI__6349.a(this, "Card Bar G").a(255.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d af = cI__6349.a(this, "Card Bar B").a(255.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d ag = cI__6349.a(this, "Card Bar Opacity").a(100.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public cm__636d ah = cI__6349.a(this, "Card Bar BG Opacity").a(15.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public cm__636d ai = cI__6349.a(this, "Bed Bar Opacity").a(100.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public cm__636d aj = cI__6349.a(this, "Bed Bar BG Opacity").a(15.0F).d(1.0F).b(0.0F).c(100.0F).a().d();
-   public ck__636b ak = cI__6349.a(this, "Raven Logo Theme").a(K).a().f();
-   public cm__636d al = cI__6349.a(this, "Raven Logo R").a(187.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d am = cI__6349.a(this, "Raven Logo G").a(195.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
-   public cm__636d an = cI__6349.a(this, "Raven Logo B").a(255.0F).d(1.0F).b(0.0F).c(255.0F).a().d();
+   public FloatValue settingGuiSize = ValueBuilder.create(this, "Gui size").defaultValue(1.0F).increment(0.1F).minimum(0.6F).maximum(2.0F).build().asFloat();
+   public FloatValue settingXOffset = ValueBuilder.create(this, "X Offset").defaultValue(0.0F).increment(1.0F).minimum(-400.0F).maximum(400.0F).build().asFloat();
+   public FloatValue settingYOffset = ValueBuilder.create(this, "Y Offset").defaultValue(0.0F).increment(1.0F).minimum(-100.0F).maximum(200.0F).build().asFloat();
+   public FloatValue settingBgOpacity = ValueBuilder.create(this, "Bg Opacity").defaultValue(72.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public FloatValue settingGlow = ValueBuilder.create(this, "Glow").defaultValue(55.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public FloatValue settingDisplayTime = ValueBuilder.create(this, "Display Time").defaultValue(1600.0F).increment(100.0F).minimum(500.0F).maximum(5000.0F).build().asFloat();
+   public BooleanValue settingTextShadow = ValueBuilder.create(this, "Text Shadow").defaultValue(true).build().asBoolean();
+   public BooleanValue settingFPSDynamicColor = ValueBuilder.create(this, "FPS Dynamic Color").defaultValue(true).build().asBoolean();
+   public BooleanValue settingScaffoldCounter = ValueBuilder.create(this, "Scaffold Counter").defaultValue(true).build().asBoolean();
+   public BooleanValue settingBedProgress = ValueBuilder.create(this, "Bed Progress").defaultValue(true).build().asBoolean();
+   public BooleanValue settingBedAlert = ValueBuilder.create(this, "Bed Alert").defaultValue(true).build().asBoolean();
+   public ModeValue settingBarTheme = ValueBuilder.create(this, "Bar Theme").modes(J).build().asMode();
+   public FloatValue settingCustomRed = ValueBuilder.create(this, "Custom Red").defaultValue(255.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingCustomGreen = ValueBuilder.create(this, "Custom Green").defaultValue(85.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingCustomBlue = ValueBuilder.create(this, "Custom Blue").defaultValue(85.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public ModeValue settingCardBarTheme = ValueBuilder.create(this, "Card Bar Theme").modes(J).defaultValue(8).build().asMode();
+   public FloatValue settingCardBarR = ValueBuilder.create(this, "Card Bar R").defaultValue(255.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingCardBarG = ValueBuilder.create(this, "Card Bar G").defaultValue(255.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingCardBarB = ValueBuilder.create(this, "Card Bar B").defaultValue(255.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingCardBarOpacity = ValueBuilder.create(this, "Card Bar Opacity").defaultValue(100.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public FloatValue settingCardBarBGOpacity = ValueBuilder.create(this, "Card Bar BG Opacity").defaultValue(15.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public FloatValue settingBedBarOpacity = ValueBuilder.create(this, "Bed Bar Opacity").defaultValue(100.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public FloatValue settingBedBarBGOpacity = ValueBuilder.create(this, "Bed Bar BG Opacity").defaultValue(15.0F).increment(1.0F).minimum(0.0F).maximum(100.0F).build().asFloat();
+   public ModeValue settingRavenLogoTheme = ValueBuilder.create(this, "Raven Logo Theme").modes(K).build().asMode();
+   public FloatValue settingRavenLogoR = ValueBuilder.create(this, "Raven Logo R").defaultValue(187.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingRavenLogoG = ValueBuilder.create(this, "Raven Logo G").defaultValue(195.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
+   public FloatValue settingRavenLogoB = ValueBuilder.create(this, "Raven Logo B").defaultValue(255.0F).increment(1.0F).minimum(0.0F).maximum(255.0F).build().asFloat();
    private long ao = -1L;
    private String ap = "";
    private boolean aq = true;
@@ -92,9 +92,9 @@ public class OpaiIslandModule extends Module {
    private long aF;
    private static final long aG = 3000L;
    private static final long aH = 2000L;
-   private final dn__646e aI = new dn__646e();
-   private final dn__646e aJ = new dn__646e();
-   private final dn__646e aK = new dn__646e();
+   private final DampedSpring aI = new DampedSpring();
+   private final DampedSpring aJ = new DampedSpring();
+   private final DampedSpring aK = new DampedSpring();
    private static final float aL = 23.0F;
    private static final float aM = 36.0F;
    private static final float aN = 50.0F;
@@ -104,7 +104,7 @@ public class OpaiIslandModule extends Module {
    private static final float aR = 8.5F;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.ar.clear();
       this.as = false;
       this.ao = -1L;
@@ -121,7 +121,7 @@ public class OpaiIslandModule extends Module {
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.ar.clear();
       this.au = 0;
       this.ay = false;
@@ -130,31 +130,31 @@ public class OpaiIslandModule extends Module {
       this.aK.a();
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null && b.level != null) {
-         long var2 = System.currentTimeMillis();
-         List var4 = NavenClient.b().h().c();
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null && minecraft.level != null) {
+         long localLong = System.currentTimeMillis();
+         List localList = NavenClient.getInstance().getModuleManager().getModules();
          if (!this.as) {
-            for (Module var6 : (Iterable<Module>)var4) {
-               if (!var6.b().equals("OpaiIsland")) {
-                  this.ar.put(var6.b(), var6.m());
+            for (Module localModule : (Iterable<Module>)localList) {
+               if (!localModule.getName().equals("OpaiIsland")) {
+                  this.ar.put(localModule.getName(), localModule.isEnabled());
                }
             }
 
             this.as = true;
          } else {
-            for (Module var10 : (Iterable<Module>)var4) {
-               if (!var10.b().equals("OpaiIsland")) {
-                  boolean var7 = var10.m();
-                  Boolean var8 = this.ar.get(var10.b());
-                  if (var8 == null) {
-                     this.ar.put(var10.b(), var7);
-                  } else if (var8 != var7) {
-                     this.ar.put(var10.b(), var7);
-                     this.ao = var2;
-                     this.aq = var7;
-                     this.ap = var10.b();
+            for (Module localModule2 : (Iterable<Module>)localList) {
+               if (!localModule2.getName().equals("OpaiIsland")) {
+                  boolean localBoolean = localModule2.isEnabled();
+                  Boolean localBoolean2 = this.ar.get(localModule2.getName());
+                  if (localBoolean2 == null) {
+                     this.ar.put(localModule2.getName(), localBoolean);
+                  } else if (localBoolean2 != localBoolean) {
+                     this.ar.put(localModule2.getName(), localBoolean);
+                     this.ao = localLong;
+                     this.aq = localBoolean;
+                     this.ap = localModule2.getName();
                   }
                }
             }
@@ -162,30 +162,30 @@ public class OpaiIslandModule extends Module {
       }
    }
 
-   @b
-   public void a(Q__51 var1) {
-      String var2 = var1.c();
-      if (var2 != null) {
-         String var3 = var2.replaceAll("§.", "");
-         if (var3.contains("[BED_ALERT]")) {
-            int var4 = var3.indexOf("[BED_ALERT]");
-            String var5 = var3.substring(var4 + "[BED_ALERT]".length()).trim();
-            String[] var6 = var5.split("\\|");
-            if (var6.length >= 2) {
-               this.aD = var6[0].trim();
+   @Subscribe
+   public void onChatSend(ChatSendEvent paramChatSendEvent) {
+      String localString = paramChatSendEvent.getMessage();
+      if (localString != null) {
+         String localString2 = localString.replaceAll("§.", "");
+         if (localString2.contains("[BED_ALERT]")) {
+            int localInt = localString2.indexOf("[BED_ALERT]");
+            String localString3 = localString2.substring(localInt + "[BED_ALERT]".length()).trim();
+            String[] localStringArray = localString3.split("\\|");
+            if (localStringArray.length >= 2) {
+               this.aD = localStringArray[0].trim();
 
                try {
-                  this.aE = Integer.parseInt(var6[1].trim());
-               } catch (NumberFormatException var9) {
+                  this.aE = Integer.parseInt(localStringArray[1].trim());
+               } catch (NumberFormatException caughtNumberFormatException) {
                   this.aE = 0;
                }
 
                this.aC = System.currentTimeMillis();
-               long var7 = System.currentTimeMillis();
-               if (var7 - this.aF > 2000L) {
-                  this.aF = var7;
-                  if (b.player != null) {
-                     b.player.playSound(SoundEvents.ANVIL_LAND, 1.0F, 1.0F);
+               long localLong = System.currentTimeMillis();
+               if (localLong - this.aF > 2000L) {
+                  this.aF = localLong;
+                  if (minecraft.player != null) {
+                     minecraft.player.playSound(SoundEvents.ANVIL_LAND, 1.0F, 1.0F);
                   }
                }
             }
@@ -193,340 +193,340 @@ public class OpaiIslandModule extends Module {
       }
    }
 
-   private int a(float var1, float var2, float var3) {
-      var1 = (var1 % 360.0F + 360.0F) % 360.0F;
-      float var4 = var3 * var2;
-      float var5 = var4 * (1.0F - Math.abs(var1 / 60.0F % 2.0F - 1.0F));
-      float var6 = var3 - var4;
-      float var7;
-      float var8;
-      float var9;
-      if (var1 < 60.0F) {
-         var7 = var4;
-         var8 = var5;
-         var9 = 0.0F;
-      } else if (var1 < 120.0F) {
-         var7 = var5;
-         var8 = var4;
-         var9 = 0.0F;
-      } else if (var1 < 180.0F) {
-         var7 = 0.0F;
-         var8 = var4;
-         var9 = var5;
-      } else if (var1 < 240.0F) {
-         var7 = 0.0F;
-         var8 = var5;
-         var9 = var4;
-      } else if (var1 < 300.0F) {
-         var7 = var5;
-         var8 = 0.0F;
-         var9 = var4;
+   private int a(float paramFloat, float paramFloat2, float paramFloat3) {
+      paramFloat = (paramFloat % 360.0F + 360.0F) % 360.0F;
+      float localFloat = paramFloat3 * paramFloat2;
+      float localFloat2 = localFloat * (1.0F - Math.abs(paramFloat / 60.0F % 2.0F - 1.0F));
+      float localFloat3 = paramFloat3 - localFloat;
+      float localFloat4;
+      float localFloat5;
+      float localFloat6;
+      if (paramFloat < 60.0F) {
+         localFloat4 = localFloat;
+         localFloat5 = localFloat2;
+         localFloat6 = 0.0F;
+      } else if (paramFloat < 120.0F) {
+         localFloat4 = localFloat2;
+         localFloat5 = localFloat;
+         localFloat6 = 0.0F;
+      } else if (paramFloat < 180.0F) {
+         localFloat4 = 0.0F;
+         localFloat5 = localFloat;
+         localFloat6 = localFloat2;
+      } else if (paramFloat < 240.0F) {
+         localFloat4 = 0.0F;
+         localFloat5 = localFloat2;
+         localFloat6 = localFloat;
+      } else if (paramFloat < 300.0F) {
+         localFloat4 = localFloat2;
+         localFloat5 = 0.0F;
+         localFloat6 = localFloat;
       } else {
-         var7 = var4;
-         var8 = 0.0F;
-         var9 = var5;
+         localFloat4 = localFloat;
+         localFloat5 = 0.0F;
+         localFloat6 = localFloat2;
       }
 
-      int var10 = Math.max(0, Math.min(255, (int)((var7 + var6) * 255.0F)));
-      int var11 = Math.max(0, Math.min(255, (int)((var8 + var6) * 255.0F)));
-      int var12 = Math.max(0, Math.min(255, (int)((var9 + var6) * 255.0F)));
-      return 0xFF000000 | var10 << 16 | var11 << 8 | var12;
+      int localInt = Math.max(0, Math.min(255, (int)((localFloat4 + localFloat3) * 255.0F)));
+      int localInt2 = Math.max(0, Math.min(255, (int)((localFloat5 + localFloat3) * 255.0F)));
+      int localInt3 = Math.max(0, Math.min(255, (int)((localFloat6 + localFloat3) * 255.0F)));
+      return 0xFF000000 | localInt << 16 | localInt2 << 8 | localInt3;
    }
 
-   private int a(int var1, int var2, int var3, int var4, long var5) {
-      if (var1 == 0) {
+   private int a(int paramInt, int paramInt2, int paramInt3, int paramInt4, long paramLong) {
+      if (paramInt == 0) {
          return -5635841;
-      } else if (var1 == 1) {
-         return this.a((float)(var5 % 3000L) / 3000.0F * 360.0F, 1.0F, 1.0F);
-      } else if (var1 == 2) {
+      } else if (paramInt == 1) {
+         return this.a((float)(paramLong % 3000L) / 3000.0F * 360.0F, 1.0F, 1.0F);
+      } else if (paramInt == 2) {
          return -48060;
-      } else if (var1 == 3) {
+      } else if (paramInt == 3) {
          return -11751600;
-      } else if (var1 == 4) {
+      } else if (paramInt == 4) {
          return -12285697;
-      } else if (var1 == 5) {
+      } else if (paramInt == 5) {
          return -8892;
-      } else if (var1 == 6) {
+      } else if (paramInt == 6) {
          return -39220;
-      } else if (var1 == 7) {
+      } else if (paramInt == 7) {
          return -12263971;
-      } else if (var1 == 8) {
+      } else if (paramInt == 8) {
          return -1;
       } else {
-         int var7 = Math.max(0, Math.min(255, var2));
-         int var8 = Math.max(0, Math.min(255, var3));
-         int var9 = Math.max(0, Math.min(255, var4));
-         return 0xFF000000 | var7 << 16 | var8 << 8 | var9;
+         int localInt = Math.max(0, Math.min(255, paramInt2));
+         int localInt2 = Math.max(0, Math.min(255, paramInt3));
+         int localInt3 = Math.max(0, Math.min(255, paramInt4));
+         return 0xFF000000 | localInt << 16 | localInt2 << 8 | localInt3;
       }
    }
 
-   private int a(long var1) {
-      int var3 = this.ak.n();
-      if (var3 == 0) {
+   private int a(long paramLong) {
+      int localInt = this.settingRavenLogoTheme.getSelectedIndex();
+      if (localInt == 0) {
          return 0;
-      } else if (var3 == 1) {
+      } else if (localInt == 1) {
          return -5635841;
-      } else if (var3 == 2) {
-         return this.a((float)(var1 % 3000L) / 3000.0F * 360.0F, 1.0F, 1.0F);
-      } else if (var3 == 3) {
+      } else if (localInt == 2) {
+         return this.a((float)(paramLong % 3000L) / 3000.0F * 360.0F, 1.0F, 1.0F);
+      } else if (localInt == 3) {
          return -48060;
-      } else if (var3 == 4) {
+      } else if (localInt == 4) {
          return -11751600;
-      } else if (var3 == 5) {
+      } else if (localInt == 5) {
          return -12285697;
-      } else if (var3 == 6) {
+      } else if (localInt == 6) {
          return -8892;
-      } else if (var3 == 7) {
+      } else if (localInt == 7) {
          return -39220;
-      } else if (var3 == 8) {
+      } else if (localInt == 8) {
          return -12263971;
-      } else if (var3 == 9) {
+      } else if (localInt == 9) {
          return -1;
       } else {
-         int var4 = Math.max(0, Math.min(255, (int)this.al.p()));
-         int var5 = Math.max(0, Math.min(255, (int)this.am.p()));
-         int var6 = Math.max(0, Math.min(255, (int)this.an.p()));
-         return 0xFF000000 | var4 << 16 | var5 << 8 | var6;
+         int localInt2 = Math.max(0, Math.min(255, (int)this.settingRavenLogoR.getValue()));
+         int localInt3 = Math.max(0, Math.min(255, (int)this.settingRavenLogoG.getValue()));
+         int localInt4 = Math.max(0, Math.min(255, (int)this.settingRavenLogoB.getValue()));
+         return 0xFF000000 | localInt2 << 16 | localInt3 << 8 | localInt4;
       }
    }
 
-   private int b(long var1) {
-      return this.a(this.Y.n(), (int)this.Z.p(), (int)this.aa.p(), (int)this.ab.p(), var1);
+   private int b(long paramLong) {
+      return this.a(this.settingBarTheme.getSelectedIndex(), (int)this.settingCustomRed.getValue(), (int)this.settingCustomGreen.getValue(), (int)this.settingCustomBlue.getValue(), paramLong);
    }
 
-   private int c(long var1) {
-      return this.a(this.ac.n(), (int)this.ad.p(), (int)this.ae.p(), (int)this.af.p(), var1);
+   private int c(long paramLong) {
+      return this.a(this.settingCardBarTheme.getSelectedIndex(), (int)this.settingCardBarR.getValue(), (int)this.settingCardBarG.getValue(), (int)this.settingCardBarB.getValue(), paramLong);
    }
 
-   private int a(int var1, float var2) {
-      if (var2 < 0.0F) {
-         var2 = 0.0F;
+   private int a(int paramInt, float paramFloat) {
+      if (paramFloat < 0.0F) {
+         paramFloat = 0.0F;
       }
 
-      if (var2 > 1.0F) {
-         var2 = 1.0F;
+      if (paramFloat > 1.0F) {
+         paramFloat = 1.0F;
       }
 
-      int var3 = (int)((float)(var1 >> 24 & 0xFF) * var2);
-      return var3 << 24 | var1 & 16777215;
+      int localInt = (int)((float)(paramInt >> 24 & 0xFF) * paramFloat);
+      return localInt << 24 | paramInt & 16777215;
    }
 
-   private boolean a(ItemStack var1) {
-      if (var1 != null && var1.getItem() instanceof BlockItem && var1.getCount() > 0) {
-         String var2 = BuiltInRegistries.BLOCK.getKey(((BlockItem)var1.getItem()).getBlock()).getPath().toLowerCase();
-         return !var2.contains("snow_layer")
-            && !var2.contains("torch")
-            && !var2.contains("sign")
-            && !var2.contains("door")
-            && !var2.contains("ladder")
-            && !var2.contains("button")
-            && !var2.contains("lever")
-            && !var2.contains("pressure_plate")
-            && !var2.contains("rail")
-            && !var2.contains("web")
-            && !var2.contains("sapling")
-            && !var2.contains("flower")
-            && !var2.contains("mushroom")
-            && !var2.contains("cactus")
-            && !var2.contains("vine")
-            && !var2.contains("tallgrass")
-            && !var2.contains("deadbush")
-            && !var2.contains("waterlily")
-            && !var2.contains("carpet")
-            && !var2.contains("banner")
-            && !var2.contains("skull")
-            && !var2.contains("pot")
-            && !var2.contains("bed")
-            && !var2.contains("chest")
-            && !var2.contains("furnace")
-            && !var2.contains("crafting_table")
-            && !var2.contains("anvil")
-            && !var2.contains("brewing_stand")
-            && !var2.contains("enchanting_table")
-            && !var2.contains("jukebox")
-            && !var2.contains("noteblock")
-            && !var2.contains("dispenser")
-            && !var2.contains("dropper")
-            && !var2.contains("hopper")
-            && !var2.contains("piston")
-            && !var2.contains("tnt")
-            && !var2.contains("slab")
-            && !var2.contains("stairs")
-            && !var2.contains("fence")
-            && !var2.contains("pane")
-            && !var2.contains("iron_bars")
-            && !var2.contains("glass_pane")
-            && !var2.contains("cobblestone_wall")
-            && !var2.contains("fence_gate")
-            && !var2.contains("trapdoor");
+   private boolean a(ItemStack paramItemStack) {
+      if (paramItemStack != null && paramItemStack.getItem() instanceof BlockItem && paramItemStack.getCount() > 0) {
+         String localString = BuiltInRegistries.BLOCK.getKey(((BlockItem)paramItemStack.getItem()).getBlock()).getPath().toLowerCase();
+         return !localString.contains("snow_layer")
+            && !localString.contains("torch")
+            && !localString.contains("sign")
+            && !localString.contains("door")
+            && !localString.contains("ladder")
+            && !localString.contains("button")
+            && !localString.contains("lever")
+            && !localString.contains("pressure_plate")
+            && !localString.contains("rail")
+            && !localString.contains("web")
+            && !localString.contains("sapling")
+            && !localString.contains("flower")
+            && !localString.contains("mushroom")
+            && !localString.contains("cactus")
+            && !localString.contains("vine")
+            && !localString.contains("tallgrass")
+            && !localString.contains("deadbush")
+            && !localString.contains("waterlily")
+            && !localString.contains("carpet")
+            && !localString.contains("banner")
+            && !localString.contains("skull")
+            && !localString.contains("pot")
+            && !localString.contains("bed")
+            && !localString.contains("chest")
+            && !localString.contains("furnace")
+            && !localString.contains("crafting_table")
+            && !localString.contains("anvil")
+            && !localString.contains("brewing_stand")
+            && !localString.contains("enchanting_table")
+            && !localString.contains("jukebox")
+            && !localString.contains("noteblock")
+            && !localString.contains("dispenser")
+            && !localString.contains("dropper")
+            && !localString.contains("hopper")
+            && !localString.contains("piston")
+            && !localString.contains("tnt")
+            && !localString.contains("slab")
+            && !localString.contains("stairs")
+            && !localString.contains("fence")
+            && !localString.contains("pane")
+            && !localString.contains("iron_bars")
+            && !localString.contains("glass_pane")
+            && !localString.contains("cobblestone_wall")
+            && !localString.contains("fence_gate")
+            && !localString.contains("trapdoor");
       } else {
          return false;
       }
    }
 
    private int c() {
-      int var1 = 0;
+      int localInt = 0;
 
-      for (int var2 = 0; var2 < 36; var2++) {
-         ItemStack var3 = b.player.getInventory().getItem(var2);
-         if (this.a(var3)) {
-            var1 += var3.getCount();
+      for (int index = 0; index < 36; index++) {
+         ItemStack localItemStack = minecraft.player.getInventory().getItem(index);
+         if (this.a(localItemStack)) {
+            localInt += localItemStack.getCount();
          }
       }
 
-      return var1;
+      return localInt;
    }
 
    private boolean q() {
-      ScaffoldModule var1 = (ScaffoldModule)NavenClient.b().h().a(ScaffoldModule.class);
-      return var1 != null && var1.m();
+      ScaffoldModule localScaffoldModule = (ScaffoldModule)NavenClient.getInstance().getModuleManager().getModule(ScaffoldModule.class);
+      return localScaffoldModule != null && localScaffoldModule.isEnabled();
    }
 
    private void r() {
-      if (b.player == null) {
+      if (minecraft.player == null) {
          this.ay = false;
       } else {
-         double var1 = b.player.getX();
-         double var3 = b.player.getZ();
-         long var5 = System.currentTimeMillis();
+         double localDouble = minecraft.player.getX();
+         double localDouble2 = minecraft.player.getZ();
+         long localLong = System.currentTimeMillis();
          if (!this.ay) {
-            this.av = var1;
-            this.aw = var3;
-            this.ax = var5;
+            this.av = localDouble;
+            this.aw = localDouble2;
+            this.ax = localLong;
             this.ay = true;
          } else {
-            long var7 = var5 - this.ax;
-            if (var7 >= 100L) {
-               double var9 = var1 - this.av;
-               double var11 = var3 - this.aw;
-               double var13 = Math.sqrt(var9 * var9 + var11 * var11);
-               double var15 = var13 / ((double)var7 / 1000.0);
-               if (var15 < 30.0) {
-                  this.az = this.az * 0.6F + (float)var15 * 0.4F;
+            long localLong2 = localLong - this.ax;
+            if (localLong2 >= 100L) {
+               double localDouble3 = localDouble - this.av;
+               double localDouble4 = localDouble2 - this.aw;
+               double localDouble5 = Math.sqrt(localDouble3 * localDouble3 + localDouble4 * localDouble4);
+               double localDouble6 = localDouble5 / ((double)localLong2 / 1000.0);
+               if (localDouble6 < 30.0) {
+                  this.az = this.az * 0.6F + (float)localDouble6 * 0.4F;
                }
 
-               this.av = var1;
-               this.aw = var3;
-               this.ax = var5;
+               this.av = localDouble;
+               this.aw = localDouble2;
+               this.ax = localLong;
             }
          }
       }
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, float var5, float var6, int var7) {
-      dK__644b.b(var1, var2, var3, var4, var5, var6, var7);
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, float paramFloat5, int paramInt) {
+      RenderUtils.b(paramGuiGraphics, paramFloat, paramFloat2, paramFloat3, paramFloat4, paramFloat5, paramInt);
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, float var5, int var6) {
-      dK__644b.c(var1, var2, var3, var4, var5, var6);
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, int paramInt) {
+      RenderUtils.c(paramGuiGraphics, paramFloat, paramFloat2, paramFloat3, paramFloat4, paramInt);
    }
 
-   private void b(GuiGraphics var1, float var2, float var3, float var4, float var5, float var6, int var7) {
-      float var8 = var4 - var2;
-      float var9 = var5 - var3;
-      float var10 = (float)Math.sqrt((double)(var8 * var8 + var9 * var9));
-      if (!(var10 < 0.001F)) {
-         int var11 = Math.max(1, (int)(var10 / Math.max(0.5F, var6 * 0.5F)));
+   private void b(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, float paramFloat5, int paramInt) {
+      float localFloat = paramFloat3 - paramFloat;
+      float localFloat2 = paramFloat4 - paramFloat2;
+      float localFloat3 = (float)Math.sqrt((double)(localFloat * localFloat + localFloat2 * localFloat2));
+      if (!(localFloat3 < 0.001F)) {
+         int localInt = Math.max(1, (int)(localFloat3 / Math.max(0.5F, paramFloat5 * 0.5F)));
 
-         for (int var12 = 0; var12 <= var11; var12++) {
-            float var13 = (float)var12 / (float)var11;
-            float var14 = var2 + var8 * var13;
-            float var15 = var3 + var9 * var13;
-            this.a(var1, var14 - var6 / 2.0F, var15 - var6 / 2.0F, var14 + var6 / 2.0F, var15 + var6 / 2.0F, var7);
+         for (int index = 0; index <= localInt; index++) {
+            float localFloat4 = (float)index / (float)localInt;
+            float localFloat5 = paramFloat + localFloat * localFloat4;
+            float localFloat6 = paramFloat2 + localFloat2 * localFloat4;
+            this.a(paramGuiGraphics, localFloat5 - paramFloat5 / 2.0F, localFloat6 - paramFloat5 / 2.0F, localFloat5 + paramFloat5 / 2.0F, localFloat6 + paramFloat5 / 2.0F, paramInt);
          }
       }
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, int var5) {
-      this.a(var1, var2 - var4, var3 - var4, var4 * 2.0F, var4 * 2.0F, var4, var5);
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, int paramInt) {
+      this.a(paramGuiGraphics, paramFloat - paramFloat3, paramFloat2 - paramFloat3, paramFloat3 * 2.0F, paramFloat3 * 2.0F, paramFloat3, paramInt);
    }
 
-   private float a(String var1, float var2) {
-      return (float)bl__626c.b.a(var1, this.T.l(), (double)(0.3F * var2));
+   private float a(String paramString, float paramFloat) {
+      return (float)FontRegistry.b.a(paramString, this.settingTextShadow.getValue(), (double)(0.3F * paramFloat));
    }
 
-   private float a(GuiGraphics var1, String var2, float var3, float var4, float var5, int var6) {
-      return (float)bl__626c.b.a(var1, var2, (double)var3, (double)var4, new Color(var6, true), this.T.l(), (double)(0.3F * var5));
+   private float a(GuiGraphics paramGuiGraphics, String paramString, float paramFloat, float paramFloat2, float paramFloat3, int paramInt) {
+      return (float)FontRegistry.b.a(paramGuiGraphics, paramString, (double)paramFloat, (double)paramFloat2, new Color(paramInt, true), this.settingTextShadow.getValue(), (double)(0.3F * paramFloat3));
    }
 
-   private void b(GuiGraphics var1, float var2, float var3, float var4, float var5, int var6) {
-      float var7 = var4 * 0.5F;
-      float var8 = var3 - var7;
-      float var9 = var3 + var7;
-      float var10 = var2 - var7 * 0.9F;
-      float var11 = var2 + var7 * 0.9F;
-      float var12 = var3 - var7 * 0.5F;
-      float var13 = var3 + var7 * 0.5F;
-      this.b(var1, var2, var8, var11, var12, var5, var6);
-      this.b(var1, var11, var12, var2, var3, var5, var6);
-      this.b(var1, var2, var3, var10, var12, var5, var6);
-      this.b(var1, var10, var12, var2, var8, var5, var6);
-      this.b(var1, var10, var12, var10, var13, var5, var6);
-      this.b(var1, var10, var13, var2, var9, var5, var6);
-      this.b(var1, var2, var9, var11, var13, var5, var6);
-      this.b(var1, var11, var13, var11, var12, var5, var6);
-      this.b(var1, var2, var3, var2, var9, var5, var6);
+   private void b(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, int paramInt) {
+      float localFloat = paramFloat3 * 0.5F;
+      float localFloat2 = paramFloat2 - localFloat;
+      float localFloat3 = paramFloat2 + localFloat;
+      float localFloat4 = paramFloat - localFloat * 0.9F;
+      float localFloat5 = paramFloat + localFloat * 0.9F;
+      float localFloat6 = paramFloat2 - localFloat * 0.5F;
+      float localFloat7 = paramFloat2 + localFloat * 0.5F;
+      this.b(paramGuiGraphics, paramFloat, localFloat2, localFloat5, localFloat6, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, localFloat5, localFloat6, paramFloat, paramFloat2, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, paramFloat, paramFloat2, localFloat4, localFloat6, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, localFloat4, localFloat6, paramFloat, localFloat2, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, localFloat4, localFloat6, localFloat4, localFloat7, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, localFloat4, localFloat7, paramFloat, localFloat3, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, paramFloat, localFloat3, localFloat5, localFloat7, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, localFloat5, localFloat7, localFloat5, localFloat6, paramFloat4, paramInt);
+      this.b(paramGuiGraphics, paramFloat, paramFloat2, paramFloat, localFloat3, paramFloat4, paramInt);
    }
 
-   private void b(GuiGraphics var1, float var2, float var3, float var4, int var5) {
-      float var6 = var4 / 24.0F;
-      this.a(var1, var2 + 0.0F * var6, var3 + 4.0F * var6, 3.0F * var6, 14.0F * var6, 1.2F * var6, var5);
-      this.a(var1, var2 + 3.0F * var6, var3 + 11.0F * var6, 21.0F * var6, 4.0F * var6, 1.2F * var6, var5);
-      this.a(var1, var2 + 6.0F * var6, var3 + 6.0F * var6, 10.0F * var6, 5.0F * var6, 1.2F * var6, var5);
+   private void b(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, int paramInt) {
+      float localFloat = paramFloat3 / 24.0F;
+      this.a(paramGuiGraphics, paramFloat + 0.0F * localFloat, paramFloat2 + 4.0F * localFloat, 3.0F * localFloat, 14.0F * localFloat, 1.2F * localFloat, paramInt);
+      this.a(paramGuiGraphics, paramFloat + 3.0F * localFloat, paramFloat2 + 11.0F * localFloat, 21.0F * localFloat, 4.0F * localFloat, 1.2F * localFloat, paramInt);
+      this.a(paramGuiGraphics, paramFloat + 6.0F * localFloat, paramFloat2 + 6.0F * localFloat, 10.0F * localFloat, 5.0F * localFloat, 1.2F * localFloat, paramInt);
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-      float[] var8 = new float[]{8.0F, 6.0F, 4.0F, 2.0F};
-      float[] var9 = new float[]{0.04F, 0.07F, 0.1F, 0.15F};
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, float paramFloat5, float paramFloat6) {
+      float[] localFloatArray = new float[]{8.0F, 6.0F, 4.0F, 2.0F};
+      float[] localFloatArray2 = new float[]{0.04F, 0.07F, 0.1F, 0.15F};
 
-      for (int var10 = 0; var10 < var8.length; var10++) {
-         float var11 = var8[var10];
-         int var12 = (int)(var9[var10] * var7 * 255.0F);
-         if (var12 > 0) {
-            this.a(var1, var2 - var11, var3 - var11, var4 + 2.0F * var11, var5 + 2.0F * var11, var6 + var11, var12 << 24 | 0);
+      for (int index = 0; index < localFloatArray.length; index++) {
+         float localFloat = localFloatArray[index];
+         int localInt = (int)(localFloatArray2[index] * paramFloat6 * 255.0F);
+         if (localInt > 0) {
+            this.a(paramGuiGraphics, paramFloat - localFloat, paramFloat2 - localFloat, paramFloat3 + 2.0F * localFloat, paramFloat4 + 2.0F * localFloat, paramFloat5 + localFloat, localInt << 24 | 0);
          }
       }
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, int var5, int var6, int var7) {
-      this.a(var1, var2 + 5.0F, var3 + 10.0F, 26.0F, 16.0F, 8.0F, var5);
-      this.a(var1, var2 + 6.0F, var3 + 11.0F, 24.0F, 14.0F, 7.0F, var6);
-      float var8 = 8.0F + 3.5F * var4;
-      float var9 = var2 + 8.5F + 8.5F * var4;
-      float var10 = var3 + 13.5F - 1.25F * var4;
-      this.a(var1, var9, var10, var8, var8, var8 / 2.0F, var7);
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, int paramInt, int paramInt2, int paramInt3) {
+      this.a(paramGuiGraphics, paramFloat + 5.0F, paramFloat2 + 10.0F, 26.0F, 16.0F, 8.0F, paramInt);
+      this.a(paramGuiGraphics, paramFloat + 6.0F, paramFloat2 + 11.0F, 24.0F, 14.0F, 7.0F, paramInt2);
+      float localFloat = 8.0F + 3.5F * paramFloat3;
+      float localFloat2 = paramFloat + 8.5F + 8.5F * paramFloat3;
+      float localFloat3 = paramFloat2 + 13.5F - 1.25F * paramFloat3;
+      this.a(paramGuiGraphics, localFloat2, localFloat3, localFloat, localFloat, localFloat / 2.0F, paramInt3);
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, int var4, int var5, int var6) {
-      this.a(var1, var2 + 7.0F, var3 + 8.0F, 24.0F, 24.0F, 7.0F, var4);
-      if (var6 == 0) {
-         this.b(var1, var2 + 13.0F, var3 + 20.0F, var2 + 18.0F, var3 + 25.0F, 2.0F, var5);
-         this.b(var1, var2 + 18.0F, var3 + 25.0F, var2 + 26.0F, var3 + 14.0F, 2.0F, var5);
-      } else if (var6 == 1) {
-         this.b(var1, var2 + 19.0F, var3 + 13.0F, var2 + 19.0F, var3 + 22.0F, 2.0F, var5);
-         this.a(var1, var2 + 19.0F, var3 + 26.0F, 1.2F, var5);
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, int paramInt, int paramInt2, int paramInt3) {
+      this.a(paramGuiGraphics, paramFloat + 7.0F, paramFloat2 + 8.0F, 24.0F, 24.0F, 7.0F, paramInt);
+      if (paramInt3 == 0) {
+         this.b(paramGuiGraphics, paramFloat + 13.0F, paramFloat2 + 20.0F, paramFloat + 18.0F, paramFloat2 + 25.0F, 2.0F, paramInt2);
+         this.b(paramGuiGraphics, paramFloat + 18.0F, paramFloat2 + 25.0F, paramFloat + 26.0F, paramFloat2 + 14.0F, 2.0F, paramInt2);
+      } else if (paramInt3 == 1) {
+         this.b(paramGuiGraphics, paramFloat + 19.0F, paramFloat2 + 13.0F, paramFloat + 19.0F, paramFloat2 + 22.0F, 2.0F, paramInt2);
+         this.a(paramGuiGraphics, paramFloat + 19.0F, paramFloat2 + 26.0F, 1.2F, paramInt2);
       } else {
-         this.b(var1, var2 + 19.0F, var3 + 16.0F, var2 + 19.0F, var3 + 26.0F, 2.0F, var5);
-         this.a(var1, var2 + 19.0F, var3 + 13.0F, 1.2F, var5);
+         this.b(paramGuiGraphics, paramFloat + 19.0F, paramFloat2 + 16.0F, paramFloat + 19.0F, paramFloat2 + 26.0F, 2.0F, paramInt2);
+         this.a(paramGuiGraphics, paramFloat + 19.0F, paramFloat2 + 13.0F, 1.2F, paramInt2);
       }
    }
 
-   private void c(GuiGraphics var1, float var2, float var3, float var4, int var5) {
-      float var6 = var4 * 0.32F;
-      this.a(var1, var2 + var4 / 2.0F, var3 + var4 * 0.35F, var6, var5);
-      this.a(var1, var2 + var4 * 0.15F, var3 + var4 * 0.68F, var4 * 0.7F, var4 * 0.27F, var4 * 0.15F, var5);
+   private void c(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, int paramInt) {
+      float localFloat = paramFloat3 * 0.32F;
+      this.a(paramGuiGraphics, paramFloat + paramFloat3 / 2.0F, paramFloat2 + paramFloat3 * 0.35F, localFloat, paramInt);
+      this.a(paramGuiGraphics, paramFloat + paramFloat3 * 0.15F, paramFloat2 + paramFloat3 * 0.68F, paramFloat3 * 0.7F, paramFloat3 * 0.27F, paramFloat3 * 0.15F, paramInt);
    }
 
-   @b
-   public void a(dz__647a var1) {
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
       try {
-         GuiGraphics var2 = var1.b();
-         float var3 = this.N.p();
-         boolean var4 = this.T.l();
-         float var5 = this.S.p();
-         long var6 = System.currentTimeMillis();
-         boolean var8 = this.V.l() && this.q();
-         if (var8) {
+         GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
+         float localFloat = this.settingGuiSize.getValue();
+         boolean localBoolean = this.settingTextShadow.getValue();
+         float localFloat2 = this.settingDisplayTime.getValue();
+         long localLong = System.currentTimeMillis();
+         boolean localBoolean2 = this.settingScaffoldCounter.getValue() && this.q();
+         if (localBoolean2) {
             this.r();
             this.at = this.c();
             if (this.au == 0) {
@@ -543,260 +543,260 @@ public class OpaiIslandModule extends Module {
 
          this.aB = false;
          this.aA = 0.0F;
-         float var9 = 0.0F;
-         if (this.X.l() && this.aC != -1L) {
-            long var10 = var6 - this.aC;
-            if (var10 < 3000L) {
-               var9 = 1.0F;
+         float localFloat3 = 0.0F;
+         if (this.settingBedAlert.getValue() && this.aC != -1L) {
+            long localLong2 = localLong - this.aC;
+            if (localLong2 < 3000L) {
+               localFloat3 = 1.0F;
             } else {
                this.aC = -1L;
             }
          }
 
-         float var91 = 0.0F;
+         float localFloat4 = 0.0F;
          if (this.ao != -1L) {
-            if ((float)(var6 - this.ao) < var5) {
-               var91 = 1.0F;
+            if ((float)(localLong - this.ao) < localFloat2) {
+               localFloat4 = 1.0F;
             } else {
                this.ao = -1L;
             }
          }
 
-         byte var11 = 0;
-         if (var9 > 0.0F) {
-            var11 = 1;
-         } else if (var8) {
-            var11 = 2;
+         byte localByte = 0;
+         if (localFloat3 > 0.0F) {
+            localByte = 1;
+         } else if (localBoolean2) {
+            localByte = 2;
          } else if (this.aB) {
-            var11 = 3;
-         } else if (var91 > 0.0F) {
-            var11 = 4;
+            localByte = 3;
+         } else if (localFloat4 > 0.0F) {
+            localByte = 4;
          }
 
-         float var12 = 8.0F * var3;
-         float var13 = 24.0F * var3;
-         float var14 = 18.0F * var3;
-         float var15 = 12.0F * var3;
-         float var16 = 4.0F * var3;
-         float var17 = 8.0F * var3;
-         float var18 = 1.0F;
-         float var19 = 1.05F;
-         float var20 = 0.95F;
-         float var21 = 1.0F;
-         float var22 = 0.95F;
-         float var23 = 0.9F;
-         int var24 = this.a(var6);
-         String var25 = "60";
-         int var26 = -8337392;
+         float localFloat5 = 8.0F * localFloat;
+         float localFloat6 = 24.0F * localFloat;
+         float localFloat7 = 18.0F * localFloat;
+         float localFloat8 = 12.0F * localFloat;
+         float localFloat9 = 4.0F * localFloat;
+         float localFloat10 = 8.0F * localFloat;
+         float localFloat11 = 1.0F;
+         float localFloat12 = 1.05F;
+         float localFloat13 = 0.95F;
+         float localFloat14 = 1.0F;
+         float localFloat15 = 0.95F;
+         float localFloat16 = 0.9F;
+         int localInt = this.a(localLong);
+         String localString = "60";
+         int localInt2 = -8337392;
 
          try {
-            int var27 = b.getFps();
-            var25 = String.valueOf(var27);
-            if (this.U.l()) {
-               if (var27 < 30) {
-                  var26 = -3523026;
-               } else if (var27 < 60) {
-                  var26 = -3637976;
+            int localInt3 = minecraft.getFps();
+            localString = String.valueOf(localInt3);
+            if (this.settingFPSDynamicColor.getValue()) {
+               if (localInt3 < 30) {
+                  localInt2 = -3523026;
+               } else if (localInt3 < 60) {
+                  localInt2 = -3637976;
                } else {
-                  var26 = -8337392;
+                  localInt2 = -8337392;
                }
             } else {
-               var26 = -1777178;
+               localInt2 = -1777178;
             }
-         } catch (Throwable var89) {
+         } catch (Throwable caughtThrowable) {
          }
 
-         float var92 = this.a(var25, var18);
-         float var28 = this.a("FPS:", var18);
-         String var29 = b.player == null ? "Player" : b.player.getGameProfile().name();
-         float var30 = 0.0F;
-         var30 += var14 + var16;
-         var30 += this.a("ccbulexNaven NextGen", var18);
-         var30 += 5.0F * var3;
-         var30 += this.a(var29, var18);
-         var30 += 5.0F * var3;
-         var30 += var28 + var16;
-         var30 += var92;
-         float var31 = var17 + var30 + var17;
-         String var32 = "Scaffold Toggled";
-         String var33 = String.format("%.2f", this.az);
-         String var34 = this.at + " blocks left - " + var33 + " block/s";
-         float var35 = this.a(var32, var19);
-         float var36 = this.a(var34, var20);
-         float var37 = Math.max(var35, var36);
-         float var38 = 36.0F * var3 + var37 + 8.0F * var3;
-         String var39 = "Breaking Bed";
-         String var40 = "Break Progress: ";
-         String var41 = (int)(this.aA * 100.0F) + "%";
-         String var42 = var40 + var41;
-         float var43 = Math.max(this.a(var39, var22), this.a(var42, var23));
-         float var44 = 28.0F * var3 + var43;
-         String var45 = "Module Toggled";
-         String var46 = this.ap + " has been ";
-         String var47 = this.aq ? "Enabled" : "Disabled";
-         String var48 = var46 + var47;
-         float var49 = this.a(var45, var19);
-         float var50 = this.a(var48, var20);
-         float var51 = Math.max(var49, var50);
-         float var52 = 80.0F * var3 + var51;
-         String var53 = "Bed Alert!";
-         String var54 = this.aD + " is " + this.aE + " blocks away";
-         float var55 = Math.max(this.a(var53, var19), this.a(var54, var20));
-         float var56 = 28.0F * var3 + var55;
-         float var57;
-         float var58;
-         float var59;
-         switch (var11) {
+         float localFloat17 = this.a(localString, localFloat11);
+         float localFloat18 = this.a("FPS:", localFloat11);
+         String localString2 = minecraft.player == null ? "Player" : minecraft.player.getGameProfile().name();
+         float localFloat19 = 0.0F;
+         localFloat19 += localFloat7 + localFloat9;
+         localFloat19 += this.a("ccbulexNaven NextGen", localFloat11);
+         localFloat19 += 5.0F * localFloat;
+         localFloat19 += this.a(localString2, localFloat11);
+         localFloat19 += 5.0F * localFloat;
+         localFloat19 += localFloat18 + localFloat9;
+         localFloat19 += localFloat17;
+         float localFloat20 = localFloat10 + localFloat19 + localFloat10;
+         String localString3 = "Scaffold Toggled";
+         String localString4 = String.format("%.2f", this.az);
+         String localString5 = this.at + " blocks left - " + localString4 + " block/s";
+         float localFloat21 = this.a(localString3, localFloat12);
+         float localFloat22 = this.a(localString5, localFloat13);
+         float localFloat23 = Math.max(localFloat21, localFloat22);
+         float localFloat24 = 36.0F * localFloat + localFloat23 + 8.0F * localFloat;
+         String localString6 = "Breaking Bed";
+         String localString7 = "Break Progress: ";
+         String localString8 = (int)(this.aA * 100.0F) + "%";
+         String localString9 = localString7 + localString8;
+         float localFloat25 = Math.max(this.a(localString6, localFloat15), this.a(localString9, localFloat16));
+         float localFloat26 = 28.0F * localFloat + localFloat25;
+         String localString10 = "Module Toggled";
+         String localString11 = this.ap + " has been ";
+         String localString12 = this.aq ? "Enabled" : "Disabled";
+         String localString13 = localString11 + localString12;
+         float localFloat27 = this.a(localString10, localFloat12);
+         float localFloat28 = this.a(localString13, localFloat13);
+         float localFloat29 = Math.max(localFloat27, localFloat28);
+         float localFloat30 = 80.0F * localFloat + localFloat29;
+         String localString14 = "Bed Alert!";
+         String localString15 = this.aD + " is " + this.aE + " blocks away";
+         float localFloat31 = Math.max(this.a(localString14, localFloat12), this.a(localString15, localFloat13));
+         float localFloat32 = 28.0F * localFloat + localFloat31;
+         float localFloat33;
+         float localFloat34;
+         float localFloat35;
+         switch (localByte) {
             case 1:
-               var57 = var56;
-               var58 = 36.0F * var3;
-               var59 = 15.0F * var3;
+               localFloat33 = localFloat32;
+               localFloat34 = 36.0F * localFloat;
+               localFloat35 = 15.0F * localFloat;
                break;
             case 2:
-               var57 = var38;
-               var58 = 50.0F * var3;
-               var59 = 15.0F * var3;
+               localFloat33 = localFloat24;
+               localFloat34 = 50.0F * localFloat;
+               localFloat35 = 15.0F * localFloat;
                break;
             case 3:
-               var57 = var44;
-               var58 = 48.0F * var3;
-               var59 = 15.0F * var3;
+               localFloat33 = localFloat26;
+               localFloat34 = 48.0F * localFloat;
+               localFloat35 = 15.0F * localFloat;
                break;
             case 4:
-               var57 = var52;
-               var58 = 36.0F * var3;
-               var59 = 15.0F * var3;
+               localFloat33 = localFloat30;
+               localFloat34 = 36.0F * localFloat;
+               localFloat35 = 15.0F * localFloat;
                break;
             default:
-               var57 = var31;
-               var58 = 23.0F * var3;
-               var59 = 21.0F * var3;
+               localFloat33 = localFloat20;
+               localFloat34 = 23.0F * localFloat;
+               localFloat35 = 21.0F * localFloat;
          }
 
-         float var60 = 175.0F * var3;
-         if (var57 < var60) {
-            var57 = var60;
+         float localFloat36 = 175.0F * localFloat;
+         if (localFloat33 < localFloat36) {
+            localFloat33 = localFloat36;
          }
 
-         boolean var61 = var11 == 0;
-         double var62 = var61 != (this.aJ.b == (double)(23.0F * var3)) ? (var61 ? 5.5 : 7.25) : 0.0;
-         float var64 = this.aI.a(var57, var6, var62);
-         float var65 = this.aJ.a(var58, var6, var62);
-         float var66 = this.aK.a(var59, var6, var62);
-         float var67 = var64;
-         float var68 = var65;
-         float var69 = var61 ? var65 / 2.0F : 8.5F * var3;
-         float var70 = (float)b.getWindow().getGuiScaledWidth();
-         float var71 = (var70 - var64) / 2.0F + this.O.p();
-         float var72 = var66 + this.P.p();
-         float var73 = this.R.p() / 100.0F;
-         if (var73 > 0.01F) {
-            float[][] var74 = new float[][]{{10.0F, 0.05F}, {7.0F, 0.09F}, {4.5F, 0.14F}, {2.5F, 0.2F}, {1.0F, 0.28F}};
+         boolean localBoolean3 = localByte == 0;
+         double localDouble = localBoolean3 != (this.aJ.b == (double)(23.0F * localFloat)) ? (localBoolean3 ? 5.5 : 7.25) : 0.0;
+         float localFloat37 = this.aI.a(localFloat33, localLong, localDouble);
+         float localFloat38 = this.aJ.a(localFloat34, localLong, localDouble);
+         float localFloat39 = this.aK.a(localFloat35, localLong, localDouble);
+         float localFloat40 = localFloat37;
+         float localFloat41 = localFloat38;
+         float localFloat42 = localBoolean3 ? localFloat38 / 2.0F : 8.5F * localFloat;
+         float localFloat43 = (float)minecraft.getWindow().getGuiScaledWidth();
+         float localFloat44 = (localFloat43 - localFloat37) / 2.0F + this.settingXOffset.getValue();
+         float localFloat45 = localFloat39 + this.settingYOffset.getValue();
+         float localFloat46 = this.settingGlow.getValue() / 100.0F;
+         if (localFloat46 > 0.01F) {
+            float[][] localFloatArrayArray = new float[][]{{10.0F, 0.05F}, {7.0F, 0.09F}, {4.5F, 0.14F}, {2.5F, 0.2F}, {1.0F, 0.28F}};
 
-            for (float[] var78 : var74) {
-               float var79 = var78[0] * var3;
-               int var80 = (int)(var78[1] * var73 * 255.0F);
-               var80 = Math.max(0, Math.min(255, var80));
-               this.a(var2, var71 - var79, var72 - var79, var67 + 2.0F * var79, var68 + 2.0F * var79, var69 + var79, var80 << 24 | 1315860);
+            for (float[] localFloatArray : localFloatArrayArray) {
+               float localFloat47 = localFloatArray[0] * localFloat;
+               int localInt4 = (int)(localFloatArray[1] * localFloat46 * 255.0F);
+               localInt4 = Math.max(0, Math.min(255, localInt4));
+               this.a(localGuiGraphics, localFloat44 - localFloat47, localFloat45 - localFloat47, localFloat40 + 2.0F * localFloat47, localFloat41 + 2.0F * localFloat47, localFloat42 + localFloat47, localInt4 << 24 | 1315860);
             }
          }
 
-         if (!var61) {
-            this.a(var2, var71, var72, var67, var68, var69, 0.9F);
+         if (!localBoolean3) {
+            this.a(localGuiGraphics, localFloat44, localFloat45, localFloat40, localFloat41, localFloat42, 0.9F);
          }
 
-         int var100 = Math.max(0, Math.min(255, (int)((double)this.Q.p() / 100.0 * 255.0)));
-         int var101 = var100 << 24 | 2961463;
-         this.a(var2, var71, var72, var67, var68, var69, var101);
-         if (var11 == 1) {
-            float var102 = var71 + 14.0F * var3;
-            this.a(var2, var53, var102, var72 + 13.5F * var3, var19, -43691);
-            this.a(var2, var54, var102, var72 + 24.75F * var3, var20, -1);
-         } else if (var11 == 2) {
-            float var103 = 28.0F * var3;
-            float var107 = var71 + 4.0F * var3;
-            float var117 = var72 + 5.0F * var3;
-            this.a(var2, var107, var117, var103, var103, 7.0F * var3, -938207722);
-            this.b(var2, var107 + var103 / 2.0F, var117 + var103 / 2.0F, var103 * 0.5F, 1.4F * var3, -4471809);
-            float var120 = var71 + 36.0F * var3;
-            this.a(var2, var32, var120, var72 + 13.0F * var3, var21, -4471809);
-            String var125 = this.at + " blocks left - ";
-            this.a(var2, var125, var120, var72 + 25.0F * var3, var20, -1);
-            float var81 = this.a(var125, var20);
-            this.a(var2, var33 + " block/s", var120 + var81, var72 + 25.0F * var3, var20, -11141291);
-            float var82 = var71 + 4.0F * var3;
-            float var83 = var67 - 8.0F * var3;
-            float var84 = 8.0F * var3;
-            float var85 = var72 + var68 - var84 - 5.0F * var3;
-            this.a(var2, var82, var85, var83, var84, var84 / 2.0F, -13355466);
-            float var86 = 0.0F;
+         int localInt5 = Math.max(0, Math.min(255, (int)((double)this.settingBgOpacity.getValue() / 100.0 * 255.0)));
+         int localInt6 = localInt5 << 24 | 2961463;
+         this.a(localGuiGraphics, localFloat44, localFloat45, localFloat40, localFloat41, localFloat42, localInt6);
+         if (localByte == 1) {
+            float localFloat48 = localFloat44 + 14.0F * localFloat;
+            this.a(localGuiGraphics, localString14, localFloat48, localFloat45 + 13.5F * localFloat, localFloat12, -43691);
+            this.a(localGuiGraphics, localString15, localFloat48, localFloat45 + 24.75F * localFloat, localFloat13, -1);
+         } else if (localByte == 2) {
+            float localFloat49 = 28.0F * localFloat;
+            float localFloat50 = localFloat44 + 4.0F * localFloat;
+            float localFloat51 = localFloat45 + 5.0F * localFloat;
+            this.a(localGuiGraphics, localFloat50, localFloat51, localFloat49, localFloat49, 7.0F * localFloat, -938207722);
+            this.b(localGuiGraphics, localFloat50 + localFloat49 / 2.0F, localFloat51 + localFloat49 / 2.0F, localFloat49 * 0.5F, 1.4F * localFloat, -4471809);
+            float localFloat52 = localFloat44 + 36.0F * localFloat;
+            this.a(localGuiGraphics, localString3, localFloat52, localFloat45 + 13.0F * localFloat, localFloat14, -4471809);
+            String localString16 = this.at + " blocks left - ";
+            this.a(localGuiGraphics, localString16, localFloat52, localFloat45 + 25.0F * localFloat, localFloat13, -1);
+            float localFloat53 = this.a(localString16, localFloat13);
+            this.a(localGuiGraphics, localString4 + " block/s", localFloat52 + localFloat53, localFloat45 + 25.0F * localFloat, localFloat13, -11141291);
+            float localFloat54 = localFloat44 + 4.0F * localFloat;
+            float localFloat55 = localFloat40 - 8.0F * localFloat;
+            float localFloat56 = 8.0F * localFloat;
+            float localFloat57 = localFloat45 + localFloat41 - localFloat56 - 5.0F * localFloat;
+            this.a(localGuiGraphics, localFloat54, localFloat57, localFloat55, localFloat56, localFloat56 / 2.0F, -13355466);
+            float localFloat58 = 0.0F;
             if (this.au > 0) {
-               var86 = Math.min((float)this.at / (float)this.au, 1.0F);
+               localFloat58 = Math.min((float)this.at / (float)this.au, 1.0F);
             }
 
-            if (var86 > 0.005F) {
-               float var87 = var83 * var86;
-               if (var87 < var84) {
-                  var87 = var84;
+            if (localFloat58 > 0.005F) {
+               float localFloat59 = localFloat55 * localFloat58;
+               if (localFloat59 < localFloat56) {
+                  localFloat59 = localFloat56;
                }
 
-               int var88 = this.a(this.c(var6), this.ag.p() / 100.0F);
-               this.a(var2, var82, var85, var87, var84, Math.min(var84 / 2.0F, var87 / 2.0F), var88);
+               int localInt7 = this.a(this.c(localLong), this.settingCardBarOpacity.getValue() / 100.0F);
+               this.a(localGuiGraphics, localFloat54, localFloat57, localFloat59, localFloat56, Math.min(localFloat56 / 2.0F, localFloat59 / 2.0F), localInt7);
             }
-         } else if (var11 == 3) {
-            float var104 = var71 + 14.0F * var3;
-            this.a(var2, var39, var104, var72 + 12.0F * var3, var22, -4471809);
-            this.a(var2, var40, var104, var72 + 24.0F * var3, var23, -1);
-            float var108 = this.a(var40, var23);
-            this.a(var2, var41, var104 + var108, var72 + 24.0F * var3, var23, -1);
-            float var118 = var71 + 4.0F * var3;
-            float var121 = var67 - 8.0F * var3;
-            float var126 = 7.5F * var3;
-            float var128 = var72 + var68 - var126 - 5.5F * var3;
-            this.a(var2, var118, var128, var121, var126, var126 / 2.0F, 1882469437);
+         } else if (localByte == 3) {
+            float localFloat60 = localFloat44 + 14.0F * localFloat;
+            this.a(localGuiGraphics, localString6, localFloat60, localFloat45 + 12.0F * localFloat, localFloat15, -4471809);
+            this.a(localGuiGraphics, localString7, localFloat60, localFloat45 + 24.0F * localFloat, localFloat16, -1);
+            float localFloat61 = this.a(localString7, localFloat16);
+            this.a(localGuiGraphics, localString8, localFloat60 + localFloat61, localFloat45 + 24.0F * localFloat, localFloat16, -1);
+            float localFloat62 = localFloat44 + 4.0F * localFloat;
+            float localFloat63 = localFloat40 - 8.0F * localFloat;
+            float localFloat64 = 7.5F * localFloat;
+            float localFloat65 = localFloat45 + localFloat41 - localFloat64 - 5.5F * localFloat;
+            this.a(localGuiGraphics, localFloat62, localFloat65, localFloat63, localFloat64, localFloat64 / 2.0F, 1882469437);
             if (this.aA > 0.005F) {
-               float var130 = var121 * this.aA;
-               if (var130 < var126) {
-                  var130 = var126;
+               float localFloat66 = localFloat63 * this.aA;
+               if (localFloat66 < localFloat64) {
+                  localFloat66 = localFloat64;
                }
 
-               int var133 = this.a(this.b(var6), this.ai.p() / 100.0F);
-               this.a(var2, var118, var128, var130, var126, Math.min(var126 / 2.0F, var130 / 2.0F), var133);
+               int localInt8 = this.a(this.b(localLong), this.settingBedBarOpacity.getValue() / 100.0F);
+               this.a(localGuiGraphics, localFloat62, localFloat65, localFloat66, localFloat64, Math.min(localFloat64 / 2.0F, localFloat66 / 2.0F), localInt8);
             }
-         } else if (var11 == 4) {
-            float var105 = this.aq ? 1.0F : 0.0F;
-            int var109 = this.aq ? -4471809 : -9935494;
-            int var119 = this.aq ? -4471809 : -13224901;
-            this.a(var2, var71, var72, var105, var109, var119, -8027000);
-            float var122 = var71 + (var67 - var51) / 2.0F;
-            this.a(var2, var45, var122, var72 + 11.0F * var3, var19, -1);
-            int var127 = this.aq ? -11141291 : -43691;
-            this.a(var2, var46, var122, var72 + 22.0F * var3, var20, -1777178);
-            float var129 = this.a(var46, var20);
-            this.a(var2, var47, var122 + var129, var72 + 22.0F * var3, var20, var127);
+         } else if (localByte == 4) {
+            float localFloat67 = this.aq ? 1.0F : 0.0F;
+            int localInt9 = this.aq ? -4471809 : -9935494;
+            int localInt10 = this.aq ? -4471809 : -13224901;
+            this.a(localGuiGraphics, localFloat44, localFloat45, localFloat67, localInt9, localInt10, -8027000);
+            float localFloat68 = localFloat44 + (localFloat40 - localFloat29) / 2.0F;
+            this.a(localGuiGraphics, localString10, localFloat68, localFloat45 + 11.0F * localFloat, localFloat12, -1);
+            int localInt11 = this.aq ? -11141291 : -43691;
+            this.a(localGuiGraphics, localString11, localFloat68, localFloat45 + 22.0F * localFloat, localFloat13, -1777178);
+            float localFloat69 = this.a(localString11, localFloat13);
+            this.a(localGuiGraphics, localString12, localFloat68 + localFloat69, localFloat45 + 22.0F * localFloat, localFloat13, localInt11);
          } else {
-            float var106 = var72 + var68 / 2.0F;
-            float var110 = var71 + var17;
-            float var123 = var106 - var14 / 2.0F;
-            var2.blit(M, (int)var110, (int)var123, 0, 0, (float)((int)var14), (float)((int)var14), 225.0F, 225.0F);
-            if (var24 != 0) {
-               int var131 = var24 & 16777215 | 1610612736;
-               this.a(var2, var110, var123, var14, var14, var14 / 2.0F, var131);
+            float localFloat70 = localFloat45 + localFloat41 / 2.0F;
+            float localFloat71 = localFloat44 + localFloat10;
+            float localFloat72 = localFloat70 - localFloat7 / 2.0F;
+            localGuiGraphics.blit(M, (int)localFloat71, (int)localFloat72, 0, 0, (float)((int)localFloat7), (float)((int)localFloat7), 225.0F, 225.0F);
+            if (localInt != 0) {
+               int localInt12 = localInt & 16777215 | 1610612736;
+               this.a(localGuiGraphics, localFloat71, localFloat72, localFloat7, localFloat7, localFloat7 / 2.0F, localInt12);
             }
 
-            var110 += var14 + var16;
-            int var132 = var24 == 0 ? -4471809 : var24;
-            this.a(var2, "ccbulexNaven NextGen", var110, var106 - 3.0F * var3, var18, var132);
-            var110 += this.a("ccbulexNaven NextGen", var18);
-            var110 += 5.0F * var3;
-            this.a(var2, var29, var110, var106 - 3.0F * var3, var18, -1777178);
-            var110 += this.a(var29, var18);
-            var110 += 5.0F * var3;
-            this.a(var2, "FPS:", var110, var106 - 3.0F * var3, var18, var26);
-            var110 += var28 + var16;
-            this.a(var2, var25, var110, var106 - 3.0F * var3, var18, var26);
+            localFloat71 += localFloat7 + localFloat9;
+            int localInt13 = localInt == 0 ? -4471809 : localInt;
+            this.a(localGuiGraphics, "ccbulexNaven NextGen", localFloat71, localFloat70 - 3.0F * localFloat, localFloat11, localInt13);
+            localFloat71 += this.a("ccbulexNaven NextGen", localFloat11);
+            localFloat71 += 5.0F * localFloat;
+            this.a(localGuiGraphics, localString2, localFloat71, localFloat70 - 3.0F * localFloat, localFloat11, -1777178);
+            localFloat71 += this.a(localString2, localFloat11);
+            localFloat71 += 5.0F * localFloat;
+            this.a(localGuiGraphics, "FPS:", localFloat71, localFloat70 - 3.0F * localFloat, localFloat11, localInt2);
+            localFloat71 += localFloat18 + localFloat9;
+            this.a(localGuiGraphics, localString, localFloat71, localFloat70 - 3.0F * localFloat, localFloat11, localInt2);
          }
-      } catch (Throwable var90) {
+      } catch (Throwable caughtThrowable2) {
       }
    }
 }

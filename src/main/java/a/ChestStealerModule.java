@@ -16,59 +16,59 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "ChestStealer",
-   c = "Automatically steals items from chests",
-   d = ModuleCategory.MISC
+   name = "ChestStealer",
+   description = "Automatically steals items from chests",
+   category = ModuleCategory.MISC
 )
 public class ChestStealerModule extends Module {
-   private static final c_ m = new c_();
-   private final cm__636d o = cI__6349.a(this, "Delay (ms)").a(110.0F).d(10.0F).b(0.0F).c(500.0F).a().d();
-   private final cl__636c p = cI__6349.a(this, "Ender Chest").a(false).a().c();
-   private final cl__636c q = cI__6349.a(this, "ACA Bypass").a(true).a().c();
+   private static final MillisTimer timer = new MillisTimer();
+   private final FloatValue settingDelayMs = ValueBuilder.create(this, "Delay (ms)").defaultValue(110.0F).increment(10.0F).minimum(0.0F).maximum(500.0F).build().asFloat();
+   private final BooleanValue settingEnderChest = ValueBuilder.create(this, "Ender Chest").defaultValue(false).build().asBoolean();
+   private final BooleanValue settingACABypass = ValueBuilder.create(this, "ACA Bypass").defaultValue(true).build().asBoolean();
    private Screen r;
    private long s;
    private long t;
    private long u;
 
    public static boolean c() {
-      return !m.a(150.0);
+      return !timer.a(150.0);
    }
 
-   @b(1)
-   public void a(Z__5a var1) {
-      if (!dT__6454.b()) {
-         if (var1.c() == n__6e.PRE && b.player != null) {
-            long var2 = System.currentTimeMillis();
-            Screen var4 = b.screen;
-            if (var4 instanceof ContainerScreen var5) {
-               ChestMenu var6 = (ChestMenu)var5.getMenu();
-               if (var4 != this.r) {
-                  m.a();
-                  this.s = var2;
+   @Subscribe(1)
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (!InteractionUtils.b()) {
+         if (paramMovementPacketEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
+            long localLong = System.currentTimeMillis();
+            Screen localScreen = minecraft.screen;
+            if (localScreen instanceof ContainerScreen localContainerScreen) {
+               ChestMenu localChestMenu = (ChestMenu)localContainerScreen.getMenu();
+               if (localScreen != this.r) {
+                  timer.a();
+                  this.s = localLong;
                   this.t = 0L;
                   this.u = 0L;
                } else {
-                  String var7 = var5.getTitle().getString();
-                  String var8 = Component.translatable("container.chest").getString();
-                  String var9 = Component.translatable("container.chestDouble").getString();
-                  String var10 = Component.translatable("container.enderchest").getString();
-                  if (var7.equals(var8) || var7.equals(var9) || var7.equals("Chest") || this.p.l() && var7.equals(var10)) {
-                     if (this.a(var6) && this.b(var2)) {
-                        b.player.closeContainer();
+                  String localString = localContainerScreen.getTitle().getString();
+                  String localString2 = Component.translatable("container.chest").getString();
+                  String localString3 = Component.translatable("container.chestDouble").getString();
+                  String localString4 = Component.translatable("container.enderchest").getString();
+                  if (localString.equals(localString2) || localString.equals(localString3) || localString.equals("Chest") || this.settingEnderChest.getValue() && localString.equals(localString4)) {
+                     if (this.a(localChestMenu) && this.b(localLong)) {
+                        minecraft.player.closeContainer();
                      } else {
-                        List var11 = IntStream.range(0, var6.getRowCount() * 9).boxed().collect(Collectors.toList());
-                        Collections.shuffle(var11);
+                        List localList = IntStream.range(0, localChestMenu.getRowCount() * 9).boxed().collect(Collectors.toList());
+                        Collections.shuffle(localList);
 
-                        for (Integer var13 : (Iterable<Integer>)var11) {
-                           ItemStack var14 = var6.getSlot(var13).getItem();
-                           if (a(var14) && this.a(var6, var14) && this.a(var2)) {
-                              b.gameMode.handleInventoryMouseClick(var6.containerId, var13, 0, ClickType.QUICK_MOVE, b.player);
-                              this.c(var2);
-                              m.a();
+                        for (Integer localInteger : (Iterable<Integer>)localList) {
+                           ItemStack localItemStack = localChestMenu.getSlot(localInteger).getItem();
+                           if (a(localItemStack) && this.a(localChestMenu, localItemStack) && this.a(localLong)) {
+                              minecraft.gameMode.handleInventoryMouseClick(localChestMenu.containerId, localInteger, 0, ClickType.QUICK_MOVE, minecraft.player);
+                              this.c(localLong);
+                              timer.a();
                               break;
                            }
                         }
@@ -77,54 +77,54 @@ public class ChestStealerModule extends Module {
                }
             }
 
-            this.r = var4;
+            this.r = localScreen;
          }
       }
    }
 
-   private boolean a(long var1) {
-      if (!this.q.l()) {
-         return m.a((double)this.o.p());
-      } else if (b.player.isShiftKeyDown()) {
+   private boolean a(long paramLong) {
+      if (!this.settingACABypass.getValue()) {
+         return timer.a((double)this.settingDelayMs.getValue());
+      } else if (minecraft.player.isShiftKeyDown()) {
          return false;
-      } else if (b.player.isSprinting()) {
-         b.player.setSprinting(false);
-         b.options.keySprint.setDown(false);
+      } else if (minecraft.player.isSprinting()) {
+         minecraft.player.setSprinting(false);
+         minecraft.options.keySprint.setDown(false);
          return false;
       } else {
-         return var1 - this.s < 300L ? false : this.t == 0L || var1 - this.t >= this.u;
+         return paramLong - this.s < 300L ? false : this.t == 0L || paramLong - this.t >= this.u;
       }
    }
 
-   private boolean b(long var1) {
-      return !this.q.l() ? m.a((double)this.o.p()) : var1 - this.s >= 500L && (this.t == 0L || var1 - this.t >= 220L);
+   private boolean b(long paramLong) {
+      return !this.settingACABypass.getValue() ? timer.a((double)this.settingDelayMs.getValue()) : paramLong - this.s >= 500L && (this.t == 0L || paramLong - this.t >= 220L);
    }
 
-   private void c(long var1) {
-      long var3 = Math.max(150L, (long)this.o.p());
-      double var5 = Math.pow(Math.random(), 1.4);
-      double var7 = 1.0 + 2.6 * var5;
+   private void c(long paramLong) {
+      long localLong = Math.max(150L, (long)this.settingDelayMs.getValue());
+      double localDouble = Math.pow(Math.random(), 1.4);
+      double localDouble2 = 1.0 + 2.6 * localDouble;
       if (Math.random() < 0.07) {
-         var7 += 2.5 + Math.random() * 3.5;
+         localDouble2 += 2.5 + Math.random() * 3.5;
       }
 
-      this.u = (long)((double)var3 * var7);
-      this.t = var1;
+      this.u = (long)((double)localLong * localDouble2);
+      this.t = paramLong;
    }
 
-   private boolean a(ChestMenu var1, ItemStack var2) {
-      if (!b4.C(var2) && !b4.j(var2)) {
-         for (int var3 = 0; var3 < var1.getRowCount() * 9; var3++) {
-            ItemStack var6 = var1.getSlot(var3).getItem();
-            if (b4.f(var2) && b4.f(var6)
-               ? b4.e(var2) == b4.e(var6) && b4.A(var6) > b4.A(var2)
+   private boolean a(ChestMenu paramChestMenu, ItemStack paramItemStack) {
+      if (!InventoryItemUtils.C(paramItemStack) && !InventoryItemUtils.j(paramItemStack)) {
+         for (int index = 0; index < paramChestMenu.getRowCount() * 9; index++) {
+            ItemStack localItemStack = paramChestMenu.getSlot(index).getItem();
+            if (InventoryItemUtils.f(paramItemStack) && InventoryItemUtils.f(localItemStack)
+               ? InventoryItemUtils.e(paramItemStack) == InventoryItemUtils.e(localItemStack) && InventoryItemUtils.A(localItemStack) > InventoryItemUtils.A(paramItemStack)
                : (
-                  b4.a(var2) && b4.a(var6)
-                     ? b4.z(var6) > b4.z(var2)
+                  InventoryItemUtils.a(paramItemStack) && InventoryItemUtils.a(localItemStack)
+                     ? InventoryItemUtils.z(localItemStack) > InventoryItemUtils.z(paramItemStack)
                      : (
-                        b4.b(var2) && b4.b(var6)
-                           ? b4.x(var6) > b4.x(var2)
-                           : (b4.c(var2) && b4.c(var6) ? b4.x(var6) > b4.x(var2) : b4.d(var2) && b4.d(var6) && b4.x(var6) > b4.x(var2))
+                        InventoryItemUtils.b(paramItemStack) && InventoryItemUtils.b(localItemStack)
+                           ? InventoryItemUtils.x(localItemStack) > InventoryItemUtils.x(paramItemStack)
+                           : (InventoryItemUtils.c(paramItemStack) && InventoryItemUtils.c(localItemStack) ? InventoryItemUtils.x(localItemStack) > InventoryItemUtils.x(paramItemStack) : InventoryItemUtils.d(paramItemStack) && InventoryItemUtils.d(localItemStack) && InventoryItemUtils.x(localItemStack) > InventoryItemUtils.x(paramItemStack))
                      )
                )) {
                return false;
@@ -137,10 +137,10 @@ public class ChestStealerModule extends Module {
       }
    }
 
-   private boolean a(ChestMenu var1) {
-      for (int var2 = 0; var2 < var1.getRowCount() * 9; var2++) {
-         ItemStack var3 = var1.getSlot(var2).getItem();
-         if (!var3.isEmpty() && a(var3) && this.a(var1, var3)) {
+   private boolean a(ChestMenu paramChestMenu) {
+      for (int index = 0; index < paramChestMenu.getRowCount() * 9; index++) {
+         ItemStack localItemStack = paramChestMenu.getSlot(index).getItem();
+         if (!localItemStack.isEmpty() && a(localItemStack) && this.a(paramChestMenu, localItemStack)) {
             return false;
          }
       }
@@ -148,51 +148,51 @@ public class ChestStealerModule extends Module {
       return true;
    }
 
-   public static boolean a(ItemStack var0) {
-      if (var0.isEmpty()) {
+   public static boolean a(ItemStack paramItemStack) {
+      if (paramItemStack.isEmpty()) {
          return false;
-      } else if (b4.C(var0) || b4.j(var0)) {
+      } else if (InventoryItemUtils.C(paramItemStack) || InventoryItemUtils.j(paramItemStack)) {
          return true;
-      } else if (b4.f(var0)) {
-         EquipmentSlot var10 = b4.e(var0);
-         float var3 = b4.A(var0);
-         return !(var3 <= b4.a(var10));
-      } else if (b4.a(var0)) {
-         float var9 = b4.z(var0);
-         return !(var9 <= b4.e());
-      } else if (b4.b(var0)) {
-         float var8 = b4.x(var0);
-         return !(var8 <= b4.n());
-      } else if (b4.c(var0)) {
-         float var7 = b4.x(var0);
-         return !(var7 <= b4.p());
-      } else if (b4.d(var0)) {
-         float var6 = b4.x(var0);
-         return !(var6 <= b4.s());
-      } else if (var0.getItem() instanceof CrossbowItem) {
-         float var5 = b4.B(var0);
-         return !(var5 <= b4.u());
-      } else if (var0.getItem() instanceof BowItem && b4.t(var0)) {
-         float var4 = b4.v(var0);
-         return !(var4 <= b4.w());
-      } else if (var0.getItem() instanceof BowItem && b4.u(var0)) {
-         float var2 = b4.w(var0);
-         return !(var2 <= b4.y());
-      } else if (var0.getItem() == Items.COMPASS) {
-         return !b4.b(var0.getItem());
-      } else if (var0.getItem() == Items.WATER_BUCKET && b4.c(Items.WATER_BUCKET) >= InventoryManagerModule.t()) {
+      } else if (InventoryItemUtils.f(paramItemStack)) {
+         EquipmentSlot localEquipmentSlot = InventoryItemUtils.e(paramItemStack);
+         float localFloat = InventoryItemUtils.A(paramItemStack);
+         return !(localFloat <= InventoryItemUtils.a(localEquipmentSlot));
+      } else if (InventoryItemUtils.a(paramItemStack)) {
+         float localFloat2 = InventoryItemUtils.z(paramItemStack);
+         return !(localFloat2 <= InventoryItemUtils.e());
+      } else if (InventoryItemUtils.b(paramItemStack)) {
+         float localFloat3 = InventoryItemUtils.x(paramItemStack);
+         return !(localFloat3 <= InventoryItemUtils.n());
+      } else if (InventoryItemUtils.c(paramItemStack)) {
+         float localFloat4 = InventoryItemUtils.x(paramItemStack);
+         return !(localFloat4 <= InventoryItemUtils.p());
+      } else if (InventoryItemUtils.d(paramItemStack)) {
+         float localFloat5 = InventoryItemUtils.x(paramItemStack);
+         return !(localFloat5 <= InventoryItemUtils.s());
+      } else if (paramItemStack.getItem() instanceof CrossbowItem) {
+         float localFloat6 = InventoryItemUtils.B(paramItemStack);
+         return !(localFloat6 <= InventoryItemUtils.u());
+      } else if (paramItemStack.getItem() instanceof BowItem && InventoryItemUtils.t(paramItemStack)) {
+         float localFloat7 = InventoryItemUtils.v(paramItemStack);
+         return !(localFloat7 <= InventoryItemUtils.w());
+      } else if (paramItemStack.getItem() instanceof BowItem && InventoryItemUtils.u(paramItemStack)) {
+         float localFloat8 = InventoryItemUtils.w(paramItemStack);
+         return !(localFloat8 <= InventoryItemUtils.y());
+      } else if (paramItemStack.getItem() == Items.COMPASS) {
+         return !InventoryItemUtils.b(paramItemStack.getItem());
+      } else if (paramItemStack.getItem() == Items.WATER_BUCKET && InventoryItemUtils.c(Items.WATER_BUCKET) >= InventoryManagerModule.t()) {
          return false;
-      } else if (var0.getItem() == Items.LAVA_BUCKET && b4.c(Items.LAVA_BUCKET) >= InventoryManagerModule.u()) {
+      } else if (paramItemStack.getItem() == Items.LAVA_BUCKET && InventoryItemUtils.c(Items.LAVA_BUCKET) >= InventoryManagerModule.u()) {
          return false;
-      } else if (var0.getItem() instanceof BlockItem && ScaffoldModule.a(var0) && b4.i() + var0.getCount() >= InventoryManagerModule.c()) {
+      } else if (paramItemStack.getItem() instanceof BlockItem && ScaffoldModule.a(paramItemStack) && InventoryItemUtils.i() + paramItemStack.getCount() >= InventoryManagerModule.c()) {
          return false;
-      } else if (var0.getItem() == Items.ARROW && b4.c(Items.ARROW) + var0.getCount() >= InventoryManagerModule.s()) {
+      } else if (paramItemStack.getItem() == Items.ARROW && InventoryItemUtils.c(Items.ARROW) + paramItemStack.getCount() >= InventoryManagerModule.s()) {
          return false;
-      } else if (var0.getItem() instanceof FishingRodItem && b4.c(Items.FISHING_ROD) >= 1) {
+      } else if (paramItemStack.getItem() instanceof FishingRodItem && InventoryItemUtils.c(Items.FISHING_ROD) >= 1) {
          return false;
-      } else if (var0.getItem() != Items.SNOWBALL && var0.getItem() != Items.EGG
-         || b4.c(Items.SNOWBALL) + b4.c(Items.EGG) + var0.getCount() < InventoryManagerModule.r() && InventoryManagerModule.q()) {
-         return b4.h(var0) ? false : b4.D(var0);
+      } else if (paramItemStack.getItem() != Items.SNOWBALL && paramItemStack.getItem() != Items.EGG
+         || InventoryItemUtils.c(Items.SNOWBALL) + InventoryItemUtils.c(Items.EGG) + paramItemStack.getCount() < InventoryManagerModule.r() && InventoryManagerModule.q()) {
+         return InventoryItemUtils.h(paramItemStack) ? false : InventoryItemUtils.D(paramItemStack);
       } else {
          return false;
       }

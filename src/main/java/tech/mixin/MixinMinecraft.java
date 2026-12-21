@@ -2,12 +2,12 @@ package tech.mixin;
 
 import a.GlowModule;
 import a.NavenClient;
-import a.X__58;
-import a.c2;
-import a.cK__634b;
-import a.dQ__6451;
-import a.dc__6463;
-import a.n__6e;
+import a.ClickEvent;
+import a.Event;
+import a.ShutdownEvent;
+import a.ClientTickEvent;
+import a.AnimationStep;
+import a.EventPhase;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.main.GameConfig;
@@ -32,31 +32,31 @@ public class MixinMinecraft {
       method = {"<init>"},
       at = {@At("TAIL")}
    )
-   private void onInit(CallbackInfo var1) {
-      NavenClient.a();
+   private void onInit(CallbackInfo paramCallbackInfo) {
+      NavenClient.initialize();
    }
 
    @Inject(
       method = {"<init>"},
       at = {@At("RETURN")}
    )
-   public void onInit(GameConfig var1, CallbackInfo var2) {
+   public void onInit(GameConfig paramGameConfig, CallbackInfo paramCallbackInfo) {
       System.setProperty("java.awt.headless", "false");
 
       try {
-         ModList.get().getMods().removeIf(var0 -> var0.getModId().contains("naven"));
-         ArrayList var3 = new ArrayList();
+         ModList.get().getMods().removeIf(paramIModInfo -> paramIModInfo.getModId().contains("naven"));
+         ArrayList localArrayList = new ArrayList();
 
-         for (IModFileInfo var5 : ModList.get().getModFiles()) {
-            for (IModInfo var7 : var5.getMods()) {
-               if (var7.getModId().contains("naven")) {
-                  var3.add(var5);
+         for (IModFileInfo localIModFileInfo : ModList.get().getModFiles()) {
+            for (IModInfo localIModInfo : localIModFileInfo.getMods()) {
+               if (localIModInfo.getModId().contains("naven")) {
+                  localArrayList.add(localIModFileInfo);
                }
             }
          }
 
-         ModList.get().getModFiles().removeAll(var3);
-      } catch (UnsupportedOperationException var8) {
+         ModList.get().getModFiles().removeAll(localArrayList);
+      } catch (UnsupportedOperationException caughtUnsupportedOperationException) {
       }
    }
 
@@ -65,9 +65,9 @@ public class MixinMinecraft {
       at = {@At("HEAD")},
       remap = false
    )
-   private void shutdown(CallbackInfo var1) {
-      if (NavenClient.b() != null && NavenClient.b().c() != null) {
-         NavenClient.b().c().a((c2)(new cK__634b()));
+   private void shutdown(CallbackInfo paramCallbackInfo) {
+      if (NavenClient.getInstance() != null && NavenClient.getInstance().getEventBus() != null) {
+         NavenClient.getInstance().getEventBus().post((Event)(new ShutdownEvent()));
       }
    }
 
@@ -75,9 +75,9 @@ public class MixinMinecraft {
       method = {"tick"},
       at = {@At("HEAD")}
    )
-   private void tickPre(CallbackInfo var1) {
-      if (NavenClient.b() != null && NavenClient.b().c() != null) {
-         NavenClient.b().c().a((c2)(new dQ__6451(n__6e.PRE)));
+   private void tickPre(CallbackInfo paramCallbackInfo) {
+      if (NavenClient.getInstance() != null && NavenClient.getInstance().getEventBus() != null) {
+         NavenClient.getInstance().getEventBus().post((Event)(new ClientTickEvent(EventPhase.PRE)));
       }
    }
 
@@ -85,9 +85,9 @@ public class MixinMinecraft {
       method = {"tick"},
       at = {@At("TAIL")}
    )
-   private void tickPost(CallbackInfo var1) {
-      if (NavenClient.b() != null && NavenClient.b().c() != null) {
-         NavenClient.b().c().a((c2)(new dQ__6451(n__6e.POST)));
+   private void tickPost(CallbackInfo paramCallbackInfo) {
+      if (NavenClient.getInstance() != null && NavenClient.getInstance().getEventBus() != null) {
+         NavenClient.getInstance().getEventBus().post((Event)(new ClientTickEvent(EventPhase.POST)));
       }
    }
 
@@ -96,9 +96,9 @@ public class MixinMinecraft {
       at = {@At("RETURN")},
       cancellable = true
    )
-   private void shouldEntityAppearGlowing(Entity var1, CallbackInfoReturnable<Boolean> var2) {
-      if (GlowModule.a(var1)) {
-         var2.setReturnValue(true);
+   private void shouldEntityAppearGlowing(Entity paramEntity, CallbackInfoReturnable<Boolean> paramCallbackInfoReturnable) {
+      if (GlowModule.a(paramEntity)) {
+         paramCallbackInfoReturnable.setReturnValue(true);
       }
    }
 
@@ -106,11 +106,11 @@ public class MixinMinecraft {
       method = {"runTick"},
       at = {@At("HEAD")}
    )
-   private void runTick(CallbackInfo var1) {
-      long var2 = System.nanoTime() / 1000000L;
-      int var4 = (int)(var2 - this.naven_Modern$lastFrame);
-      this.naven_Modern$lastFrame = var2;
-      dc__6463.a = var4;
+   private void runTick(CallbackInfo paramCallbackInfo) {
+      long localLong = System.nanoTime() / 1000000L;
+      int localInt = (int)(localLong - this.naven_Modern$lastFrame);
+      this.naven_Modern$lastFrame = localLong;
+      AnimationStep.a = localInt;
    }
 
    @Inject(
@@ -123,12 +123,12 @@ public class MixinMinecraft {
       )},
       cancellable = true
    )
-   private void clickEvent(CallbackInfo var1) {
-      if (NavenClient.b() != null && NavenClient.b().c() != null) {
-         X__58 var2 = new X__58();
-         NavenClient.b().c().a((c2)var2);
-         if (var2.b()) {
-            var1.cancel();
+   private void clickEvent(CallbackInfo paramCallbackInfo) {
+      if (NavenClient.getInstance() != null && NavenClient.getInstance().getEventBus() != null) {
+         ClickEvent localClickEvent = new ClickEvent();
+         NavenClient.getInstance().getEventBus().post((Event)localClickEvent);
+         if (localClickEvent.isCancelled()) {
+            paramCallbackInfo.cancel();
          }
       }
    }

@@ -4,56 +4,56 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Eagle",
-   c = "在方块边缘自动潜行，避免搭路时摔落",
-   d = ModuleCategory.MOVEMENT
+   name = "Eagle",
+   description = "在方块边缘自动潜行，避免搭路时摔落",
+   category = ModuleCategory.MOVEMENT
 )
 public class EagleModule extends Module {
-   public final cm__636d m = cI__6349.a(this, "Min Sneak Hold Time").b(0.0F).c(1500.0F).a(0.0F).d(50.0F).a().d();
-   public final cl__636c o = cI__6349.a(this, "Only Blocks").a(false).a().c();
-   public final cl__636c p = cI__6349.a(this, "Only Looking Down").a(false).a(this::a).a().c();
-   public final cl__636c q = cI__6349.a(this, "Only While Sneaking").a(false).a().c();
+   public final FloatValue settingMinSneakHoldTime = ValueBuilder.create(this, "Min Sneak Hold Time").minimum(0.0F).maximum(1500.0F).defaultValue(0.0F).increment(50.0F).build().asFloat();
+   public final BooleanValue settingOnlyBlocks = ValueBuilder.create(this, "Only Blocks").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingOnlyLookingDown = ValueBuilder.create(this, "Only Looking Down").defaultValue(false).onChange(this::a).build().asBoolean();
+   public final BooleanValue settingOnlyWhileSneaking = ValueBuilder.create(this, "Only While Sneaking").defaultValue(false).build().asBoolean();
    private boolean r;
    private boolean s;
    private boolean t;
    private boolean u;
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.c();
-      if (this.p.l() && !this.v()) {
+      if (this.settingOnlyLookingDown.getValue() && !this.v()) {
          this.r();
       } else {
-         if (this.o.l() && !this.u()) {
+         if (this.settingOnlyBlocks.getValue() && !this.u()) {
             this.r();
          }
       }
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.r = false;
       this.r();
       this.s = false;
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       this.c();
    }
 
-   @b(0)
-   public void a(O__4f var1) {
-      if (b.options != null && var1.c() == b.options.keyShift.getKey().getValue()) {
-         if (var1.e()) {
+   @Subscribe(0)
+   public void onClientKey(ClientKeyEvent paramClientKeyEvent) {
+      if (minecraft.options != null && paramClientKeyEvent.getKeyCode() == minecraft.options.keyShift.getKey().getValue()) {
+         if (paramClientKeyEvent.isPressed()) {
             this.t = true;
-            if (!this.q.l() && this.o.l() && this.u()) {
+            if (!this.settingOnlyWhileSneaking.getValue() && this.settingOnlyBlocks.getValue() && this.u()) {
                this.r = true;
-               var1.a(true);
+               paramClientKeyEvent.setCancelled(true);
             }
          } else {
             this.t = false;
@@ -64,37 +64,37 @@ public class EagleModule extends Module {
       }
    }
 
-   @b
-   public void a(cz__637a var1) {
-      boolean var2 = var1.d();
-      if (this.r || var2) {
-         if (!this.s() || b.screen != null || !b.isWindowActive() || this.q.l() && !this.t) {
+   @Subscribe
+   public void onMoveInput(MoveInputEvent paramMoveInputEvent) {
+      boolean localBoolean = paramMoveInputEvent.isSneaking();
+      if (this.r || localBoolean) {
+         if (!this.s() || minecraft.screen != null || !minecraft.isWindowActive() || this.settingOnlyWhileSneaking.getValue() && !this.t) {
             if (this.r || this.s) {
-               var1.b(false);
+               paramMoveInputEvent.setSneaking(false);
             }
          } else {
-            var1.b(true);
+            paramMoveInputEvent.setSneaking(true);
          }
       }
 
-      this.u = var1.d();
+      this.u = paramMoveInputEvent.isSneaking();
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE) {
-         if (this.s() && b.screen == null && b.isWindowActive()) {
-            if (this.o.l() && !this.u()) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE) {
+         if (this.s() && minecraft.screen == null && minecraft.isWindowActive()) {
+            if (this.settingOnlyBlocks.getValue() && !this.u()) {
                this.r();
-            } else if (b.options.keyJump.isDown()) {
+            } else if (minecraft.options.keyJump.isDown()) {
                this.r();
-            } else if (this.q.l() && !this.t) {
+            } else if (this.settingOnlyWhileSneaking.getValue() && !this.t) {
                this.r();
-            } else if (b.options.keyShift.isDown() && !this.q.l()) {
+            } else if (minecraft.options.keyShift.isDown() && !this.settingOnlyWhileSneaking.getValue()) {
                this.r();
-            } else if (b.player.isSprinting()) {
+            } else if (minecraft.player.isSprinting()) {
                this.r();
-            } else if (b.player.onGround() && this.t()) {
+            } else if (minecraft.player.onGround() && this.t()) {
                this.s = this.r;
                this.r = true;
             } else {
@@ -120,8 +120,8 @@ public class EagleModule extends Module {
    }
 
    private void r() {
-      if (this.s && b.options != null && !b.options.keyShift.isDown()) {
-         b.options.keyShift.setDown(false);
+      if (this.s && minecraft.options != null && !minecraft.options.keyShift.isDown()) {
+         minecraft.options.keyShift.setDown(false);
       }
 
       this.r = false;
@@ -129,15 +129,15 @@ public class EagleModule extends Module {
    }
 
    private boolean s() {
-      return b.player != null && b.level != null;
+      return minecraft.player != null && minecraft.level != null;
    }
 
    private boolean t() {
       if (!this.s()) {
          return false;
       } else {
-         BlockPos var1 = BlockPos.containing(b.player.getX(), b.player.getY() - 0.5, b.player.getZ());
-         return b.level.getBlockState(var1).isAir();
+         BlockPos localBlockPos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getY() - 0.5, minecraft.player.getZ());
+         return minecraft.level.getBlockState(localBlockPos).isAir();
       }
    }
 
@@ -145,14 +145,14 @@ public class EagleModule extends Module {
       if (!this.s()) {
          return false;
       } else {
-         int var1 = (int)Math.floor(b.player.getX());
-         int var2 = (int)Math.floor(b.player.getZ());
-         int var3 = ((int)Math.floor(b.player.getY()) >> 4) * 16;
-         if (!b.level.hasChunkAt(new BlockPos(var1, var3, var2))) {
+         int localInt = (int)Math.floor(minecraft.player.getX());
+         int localInt2 = (int)Math.floor(minecraft.player.getZ());
+         int localInt3 = ((int)Math.floor(minecraft.player.getY()) >> 4) * 16;
+         if (!minecraft.level.hasChunkAt(new BlockPos(localInt, localInt3, localInt2))) {
             return false;
          } else {
-            for (int var4 = var3; var4 < var3 + 16; var4++) {
-               if (!b.level.getBlockState(new BlockPos(var1, var4, var2)).isAir()) {
+            for (int index = localInt3; index < localInt3 + 16; index++) {
+               if (!minecraft.level.getBlockState(new BlockPos(localInt, index, localInt2)).isAir()) {
                   return true;
                }
             }
@@ -166,16 +166,16 @@ public class EagleModule extends Module {
       if (!this.s()) {
          return false;
       } else {
-         Vec3 var1 = b.player.getEyePosition();
+         Vec3 localVec3 = minecraft.player.getEyePosition();
 
-         for (double var2 = 0.0; var2 <= 8.0; var2 += 0.01) {
-            BlockPos var4 = BlockPos.containing(var1.x, var1.y - var2, var1.z);
-            if (!b.level.hasChunkAt(var4)) {
+         for (double index = 0.0; index <= 8.0; index += 0.01) {
+            BlockPos localBlockPos = BlockPos.containing(localVec3.x, localVec3.y - index, localVec3.z);
+            if (!minecraft.level.hasChunkAt(localBlockPos)) {
                return false;
             }
 
-            BlockState var5 = b.level.getBlockState(var4);
-            if (!var5.isAir() && var5.getBlock() != Blocks.WATER && var5.getBlock() != Blocks.LAVA) {
+            BlockState localBlockState = minecraft.level.getBlockState(localBlockPos);
+            if (!localBlockState.isAir() && localBlockState.getBlock() != Blocks.WATER && localBlockState.getBlock() != Blocks.LAVA) {
                return true;
             }
          }
@@ -184,8 +184,8 @@ public class EagleModule extends Module {
       }
    }
 
-   private void a(ci__6369 var1) {
-      if (!var1.c().l()) {
+   private void a(Value paramValue) {
+      if (!paramValue.asBoolean().getValue()) {
          this.r();
       }
    }

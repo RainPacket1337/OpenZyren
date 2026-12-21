@@ -1,9 +1,9 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.by__6279;
-import a.c2;
-import a.da__6461;
+import a.HttpUtils;
+import a.Event;
+import a.ClientPacketEvent;
 import java.io.IOException;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.Connection;
@@ -26,10 +26,10 @@ public class MixinClientPacketListener {
          ordinal = 1
       )
    )
-   public void onSendPacket(Connection var1, Packet<?> var2) {
-      da__6461 var3 = new da__6461(var2);
-      NavenClient.b().c().a((c2)var3);
-      var1.send(var3.a());
+   public void onSendPacket(Connection paramConnection, Packet<?> paramPacket) {
+      ClientPacketEvent localClientPacketEvent = new ClientPacketEvent(paramPacket);
+      NavenClient.getInstance().getEventBus().post((Event)localClientPacketEvent);
+      paramConnection.send(localClientPacketEvent.getPacket());
    }
 
    @Inject(
@@ -41,10 +41,10 @@ public class MixinClientPacketListener {
       )},
       cancellable = true
    )
-   private void onLogin(ClientboundLoginPacket var1, CallbackInfo var2) {
+   private void onLogin(ClientboundLoginPacket paramClientboundLoginPacket, CallbackInfo paramCallbackInfo) {
       try {
-         by__6279.a("http://127.0.0.1:23233/api/setHook?hook=0");
-      } catch (IOException var4) {
+         HttpUtils.a("http://127.0.0.1:23233/api/setHook?hook=0");
+      } catch (IOException caughtIOException) {
       }
    }
 }

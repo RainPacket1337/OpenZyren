@@ -1,7 +1,7 @@
 package tech.naven;
 
-import a.F__46;
-import a.c4;
+import a.WorldShapeRenderer;
+import a.RenderPipelineRegistry;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -20,93 +20,93 @@ public final class NavenClientSetup {
    private NavenClientSetup() {
    }
 
-   public static void b(IEventBus var0) {
-      var0.addListener((FMLClientSetupEvent event) -> b(event));
-      var0.addListener((ConfigureMainRenderTargetEvent event) -> b(event));
-      var0.addListener((net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) -> c4.a(event));
-      F__46.c();
+   public static void b(IEventBus paramIEventBus) {
+      paramIEventBus.addListener((FMLClientSetupEvent event) -> b(event));
+      paramIEventBus.addListener((ConfigureMainRenderTargetEvent event) -> b(event));
+      paramIEventBus.addListener((net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) -> RenderPipelineRegistry.a(event));
+      WorldShapeRenderer.c();
    }
 
-   private static void b(FMLClientSetupEvent var0) {
-      var0.enqueueWork(() -> {
+   private static void b(FMLClientSetupEvent paramFMLClientSetupEvent) {
+      paramFMLClientSetupEvent.enqueueWork(() -> {
          try {
-            Minecraft var0x = Minecraft.getInstance();
-            long var1 = GLFW.glfwGetCurrentContext();
-            if (var1 == 0L) {
+            Minecraft localMinecraft = Minecraft.getInstance();
+            long localLong = GLFW.glfwGetCurrentContext();
+            if (localLong == 0L) {
                return;
             }
 
-            ByteBuffer var3 = b("/assets/naven/icon_16x16.png");
-            ByteBuffer var4 = b("/assets/naven/icon_32x32.png");
-            if (var3 == null || var4 == null) {
+            ByteBuffer localByteBuffer = b("/assets/naven/icon_16x16.png");
+            ByteBuffer localByteBuffer2 = b("/assets/naven/icon_32x32.png");
+            if (localByteBuffer == null || localByteBuffer2 == null) {
                return;
             }
 
-            Buffer var5 = GLFWImage.malloc(2);
+            Buffer localBuffer = GLFWImage.malloc(2);
 
             try {
-               ((Buffer)var5.position(0)).width(16).height(16).pixels(var3);
-               ((Buffer)var5.position(1)).width(32).height(32).pixels(var4);
-               var5.position(0);
-               GLFW.glfwSetWindowIcon(var1, var5);
-            } catch (Throwable var9) {
-               if (var5 != null) {
+               ((Buffer)localBuffer.position(0)).width(16).height(16).pixels(localByteBuffer);
+               ((Buffer)localBuffer.position(1)).width(32).height(32).pixels(localByteBuffer2);
+               localBuffer.position(0);
+               GLFW.glfwSetWindowIcon(localLong, localBuffer);
+            } catch (Throwable caughtThrowable) {
+               if (localBuffer != null) {
                   try {
-                     var5.close();
-                  } catch (Throwable var8) {
-                     var9.addSuppressed(var8);
+                     localBuffer.close();
+                  } catch (Throwable caughtThrowable2) {
+                     caughtThrowable.addSuppressed(caughtThrowable2);
                   }
                }
 
-               throw var9;
+               throw caughtThrowable;
             }
 
-            if (var5 != null) {
-               var5.close();
+            if (localBuffer != null) {
+               localBuffer.close();
             }
-         } catch (Throwable var10) {
-            var10.printStackTrace();
+         } catch (Throwable caughtThrowable3) {
+            caughtThrowable3.printStackTrace();
          }
       });
    }
 
-   private static ByteBuffer b(String var0) throws IOException {
-      ByteBuffer var8;
-      try (InputStream var1 = NavenClientSetup.class.getResourceAsStream(var0)) {
-         if (var1 == null) {
+   private static ByteBuffer b(String paramString) throws IOException {
+      ByteBuffer localByteBuffer;
+      try (InputStream localInputStream = NavenClientSetup.class.getResourceAsStream(paramString)) {
+         if (localInputStream == null) {
             return null;
          }
 
-         byte[] var2 = var1.readAllBytes();
-         ByteBuffer var3 = MemoryUtil.memAlloc(var2.length).put(var2).flip();
+         byte[] localByteArray = localInputStream.readAllBytes();
+         ByteBuffer localByteBuffer2 = MemoryUtil.memAlloc(localByteArray.length).put(localByteArray).flip();
 
          try {
-            IntBuffer var4 = MemoryUtil.memAllocInt(1);
-            IntBuffer var5 = MemoryUtil.memAllocInt(1);
-            IntBuffer var6 = MemoryUtil.memAllocInt(1);
+            IntBuffer localIntBuffer = MemoryUtil.memAllocInt(1);
+            IntBuffer localIntBuffer2 = MemoryUtil.memAllocInt(1);
+            IntBuffer localIntBuffer3 = MemoryUtil.memAllocInt(1);
 
             try {
-               ByteBuffer var7 = STBImage.stbi_load_from_memory(var3, var4, var5, var6, 4);
-               if (var7 != null) {
+               ByteBuffer localByteBuffer3 = STBImage.stbi_load_from_memory(localByteBuffer2, localIntBuffer, localIntBuffer2, localIntBuffer3, 4);
+               if (localByteBuffer3 != null) {
                   STBImage.stbi_set_flip_vertically_on_load(false);
                }
 
-               var8 = var7;
+               localByteBuffer = localByteBuffer3;
             } finally {
-               MemoryUtil.memFree(var4);
-               MemoryUtil.memFree(var5);
-               MemoryUtil.memFree(var6);
+               MemoryUtil.memFree(localIntBuffer);
+               MemoryUtil.memFree(localIntBuffer2);
+               MemoryUtil.memFree(localIntBuffer3);
             }
          } finally {
-            MemoryUtil.memFree(var3);
+            MemoryUtil.memFree(localByteBuffer2);
          }
       }
 
-      return var8;
+      return localByteBuffer;
    }
 
-   private static void b(ConfigureMainRenderTargetEvent var0) {
-      var0.enableStencil();
+   private static void b(ConfigureMainRenderTargetEvent paramConfigureMainRenderTargetEvent) {
+      paramConfigureMainRenderTargetEvent.enableStencil();
    }
 }
 

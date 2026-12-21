@@ -28,13 +28,13 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector4f;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "KillAura",
-   c = "Automatically attacks entities.(Another Kill Aura)",
-   d = ModuleCategory.COMBAT
+   name = "KillAura",
+   description = "Automatically attacks entities.(Another Kill Aura)",
+   category = ModuleCategory.COMBAT
 )
 public class KillAuraModule extends Module {
    public static KillAuraModule m;
@@ -44,87 +44,87 @@ public class KillAuraModule extends Module {
    public static Entity r;
    public static Entity s;
    public static List<Entity> t = new ArrayList<>();
-   public static bh__6268 u;
-   public final cl__636c v = cI__6349.a(this, "Attack Player").a(true).a().c();
-   public final cl__636c w = cI__6349.a(this, "Attack Invisible").a(false).a().c();
-   public final cl__636c x = cI__6349.a(this, "Attack Animals").a(false).a().c();
-   public final cl__636c y = cI__6349.a(this, "Attack Mobs").a(false).a().c();
-   public final cl__636c z = cI__6349.a(this, "Multi Attack").a(false).a().c();
-   public final cl__636c A = cI__6349.a(this, "Inf Switch").a(false).a().c();
-   public final cl__636c B = cI__6349.a(this, "Prefer Baby").a(false).a().c();
-   public final cl__636c C = cI__6349.a(this, "Target HUD").a(false).a().c();
-   public final cl__636c D = cI__6349.a(this, "Sprint Sync").a(false).a().c();
-   public final cl__636c E = cI__6349.a(this, "Target ESP").a(false).a().c();
-   public final cl__636c F = cI__6349.a(this, "No Use Item").a(false).a().c();
-   public final cl__636c G = cI__6349.a(this, "Above Target").a(false).a().c();
-   public final cm__636d H = cI__6349.a(this, "Aim Range").a(6.0F).d(0.1F).b(1.0F).c(6.0F).a().d();
-   public final cm__636d I = cI__6349.a(this, "APS").a(10.0F).d(3.0F).b(3.0F).c(20.0F).a().d();
-   public final cm__636d J = cI__6349.a(this, "Switch Attack Times").a(10.0F).d(1.0F).b(1.0F).c(20.0F).a().d();
-   public final cm__636d K = cI__6349.a(this, "Switch Size").a(1.0F).d(1.0F).b(1.0F).c(5.0F).a(() -> !this.A.l()).a().d();
-   public final cm__636d L = cI__6349.a(this, "Switch Delay").a(1.0F).d(1.0F).b(1.0F).c(10.0F).a().d();
-   public final cm__636d M = cI__6349.a(this, "FOV").a(360.0F).d(1.0F).b(10.0F).c(360.0F).a().d();
-   public final cm__636d N = cI__6349.a(this, "Hurt Time").a(10.0F).d(1.0F).b(0.0F).c(10.0F).a().d();
-   public final ck__636b O = cI__6349.a(this, "Rotations").a("Smooth", "Snap", "Smart", "Bite+").a(0).a().f();
-   public final ck__636b P = cI__6349.a(this, "Sort").a("Distance", "FOV", "Health", "None").a(0).a().f();
-   public final ck__636b Q = cI__6349.a(this, "Attack Mode").a("Single", "Switch", "Multi", "None").a(0).a().f();
-   public final cl__636c R = cI__6349.a(this, "Bite Max").a(false).a().c();
-   public final cl__636c S = cI__6349.a(this, "Bite Boost").a(false).a().c();
-   public final cl__636c T = cI__6349.a(this, "HvHBite Boost").a(true).a().c();
-   public final cm__636d U = cI__6349.a(this, "Bite Boost Multiplier").a(1.21F).d(0.01F).b(1.21F).c(1.5F).a().d();
-   public final cl__636c V = cI__6349.a(this, "Turn Matrix").a(true).a().c();
-   public final cl__636c W = cI__6349.a(this, "Full Turn").a(true).a().c();
-   public final cl__636c X = cI__6349.a(this, "Angle Priority").a(true).a().c();
-   public final cl__636c Y = cI__6349.a(this, "Prediction Stack").a(true).a().c();
-   public final cl__636c Z = cI__6349.a(this, "Micro Snap").a(true).a().c();
-   public final cl__636c aa = cI__6349.a(this, "Axis Sync").a(true).a().c();
-   public final cm__636d ab = cI__6349.a(this, "Turn Matrix Power").a(180.0F).d(0.01F).b(180.0F).c(2000000.0F).a().d();
-   public final cl__636c ac = cI__6349.a(this, "Full Turn 42x").a(false).a(() -> this.V.l()).a().c();
-   public final cl__636c ad = cI__6349.a(this, "1 Tick Turn").a(false).a().c();
-   public final cl__636c ae = cI__6349.a(this, "Absolute Turn").a(false).a().c();
-   public final cl__636c af = cI__6349.a(this, "Rotation Speed").a(false).a(() -> this.V.l()).a().c();
-   public final cl__636c ag = cI__6349.a(this, "Fast Rotate").a(true).a().c();
-   public final cm__636d ah = cI__6349.a(this, "Rotation Prediction").a(30.0F).d(0.1F).b(0.0F).c(30.0F).a().d();
-   public final cm__636d ai = cI__6349.a(this, "Face Lock Range").a(6.0F).d(0.1F).b(0.0F).c(6.0F).a().d();
+   public static ClientVector2 screenPosition;
+   public final BooleanValue v = ValueBuilder.create(this, "Attack Player").defaultValue(true).build().asBoolean();
+   public final BooleanValue w = ValueBuilder.create(this, "Attack Invisible").defaultValue(false).build().asBoolean();
+   public final BooleanValue x = ValueBuilder.create(this, "Attack Animals").defaultValue(false).build().asBoolean();
+   public final BooleanValue y = ValueBuilder.create(this, "Attack Mobs").defaultValue(false).build().asBoolean();
+   public final BooleanValue z = ValueBuilder.create(this, "Multi Attack").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingInfSwitch = ValueBuilder.create(this, "Inf Switch").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingPreferBaby = ValueBuilder.create(this, "Prefer Baby").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingTargetHUD = ValueBuilder.create(this, "Target HUD").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingSprintSync = ValueBuilder.create(this, "Sprint Sync").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingTargetESP = ValueBuilder.create(this, "Target ESP").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingNoUseItem = ValueBuilder.create(this, "No Use Item").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingAboveTarget = ValueBuilder.create(this, "Above Target").defaultValue(false).build().asBoolean();
+   public final FloatValue settingAimRange = ValueBuilder.create(this, "Aim Range").defaultValue(6.0F).increment(0.1F).minimum(1.0F).maximum(6.0F).build().asFloat();
+   public final FloatValue settingAPS = ValueBuilder.create(this, "APS").defaultValue(10.0F).increment(3.0F).minimum(3.0F).maximum(20.0F).build().asFloat();
+   public final FloatValue settingSwitchAttackTimes = ValueBuilder.create(this, "Switch Attack Times").defaultValue(10.0F).increment(1.0F).minimum(1.0F).maximum(20.0F).build().asFloat();
+   public final FloatValue settingSwitchSize = ValueBuilder.create(this, "Switch Size").defaultValue(1.0F).increment(1.0F).minimum(1.0F).maximum(5.0F).visibleWhen(() -> !this.settingInfSwitch.getValue()).build().asFloat();
+   public final FloatValue settingSwitchDelay = ValueBuilder.create(this, "Switch Delay").defaultValue(1.0F).increment(1.0F).minimum(1.0F).maximum(10.0F).build().asFloat();
+   public final FloatValue settingFOV = ValueBuilder.create(this, "FOV").defaultValue(360.0F).increment(1.0F).minimum(10.0F).maximum(360.0F).build().asFloat();
+   public final FloatValue settingHurtTime = ValueBuilder.create(this, "Hurt Time").defaultValue(10.0F).increment(1.0F).minimum(0.0F).maximum(10.0F).build().asFloat();
+   public final ModeValue settingRotations = ValueBuilder.create(this, "Rotations").modes("Smooth", "Snap", "Smart", "Bite+").defaultValue(0).build().asMode();
+   public final ModeValue settingSort = ValueBuilder.create(this, "Sort").modes("Distance", "FOV", "Health", "None").defaultValue(0).build().asMode();
+   public final ModeValue settingAttackMode = ValueBuilder.create(this, "Attack Mode").modes("Single", "Switch", "Multi", "None").defaultValue(0).build().asMode();
+   public final BooleanValue settingBiteMax = ValueBuilder.create(this, "Bite Max").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingBiteBoost = ValueBuilder.create(this, "Bite Boost").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingHvHBiteBoost = ValueBuilder.create(this, "HvHBite Boost").defaultValue(true).build().asBoolean();
+   public final FloatValue settingBiteBoostMultiplier = ValueBuilder.create(this, "Bite Boost Multiplier").defaultValue(1.21F).increment(0.01F).minimum(1.21F).maximum(1.5F).build().asFloat();
+   public final BooleanValue settingTurnMatrix = ValueBuilder.create(this, "Turn Matrix").defaultValue(true).build().asBoolean();
+   public final BooleanValue settingFullTurn = ValueBuilder.create(this, "Full Turn").defaultValue(true).build().asBoolean();
+   public final BooleanValue settingAnglePriority = ValueBuilder.create(this, "Angle Priority").defaultValue(true).build().asBoolean();
+   public final BooleanValue settingPredictionStack = ValueBuilder.create(this, "Prediction Stack").defaultValue(true).build().asBoolean();
+   public final BooleanValue settingMicroSnap = ValueBuilder.create(this, "Micro Snap").defaultValue(true).build().asBoolean();
+   public final BooleanValue settingAxisSync = ValueBuilder.create(this, "Axis Sync").defaultValue(true).build().asBoolean();
+   public final FloatValue settingTurnMatrixPower = ValueBuilder.create(this, "Turn Matrix Power").defaultValue(180.0F).increment(0.01F).minimum(180.0F).maximum(2000000.0F).build().asFloat();
+   public final BooleanValue settingFullTurn42x = ValueBuilder.create(this, "Full Turn 42x").defaultValue(false).visibleWhen(() -> this.settingTurnMatrix.getValue()).build().asBoolean();
+   public final BooleanValue setting1TickTurn = ValueBuilder.create(this, "1 Tick Turn").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingAbsoluteTurn = ValueBuilder.create(this, "Absolute Turn").defaultValue(false).build().asBoolean();
+   public final BooleanValue settingRotationSpeed = ValueBuilder.create(this, "Rotation Speed").defaultValue(false).visibleWhen(() -> this.settingTurnMatrix.getValue()).build().asBoolean();
+   public final BooleanValue settingFastRotate = ValueBuilder.create(this, "Fast Rotate").defaultValue(true).build().asBoolean();
+   public final FloatValue settingRotationPrediction = ValueBuilder.create(this, "Rotation Prediction").defaultValue(30.0F).increment(0.1F).minimum(0.0F).maximum(30.0F).build().asFloat();
+   public final FloatValue settingFaceLockRange = ValueBuilder.create(this, "Face Lock Range").defaultValue(6.0F).increment(0.1F).minimum(0.0F).maximum(6.0F).build().asFloat();
    private float aj;
    private int ak;
    private int al;
    private int am;
-   private o__6f an;
+   private YawPitch rotation;
    private Vector4f ao;
    private double ap;
-   public cl__636c ksKeep;
+   public BooleanValue ksKeep;
 
    public KillAuraModule() {
       m = this;
-      this.ksKeep = cI__6349.a(this, "Keep Sprint").a(false).a().c();
+      this.ksKeep = ValueBuilder.create(this, "Keep Sprint").defaultValue(false).build().asBoolean();
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.w();
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.w();
    }
 
-   @b
-   public void a(df__6466 var1) {
+   @Subscribe
+   public void onWorldChange(WorldChangeEvent paramWorldChangeEvent) {
       this.w();
-      this.a(false);
+      this.setEnabled(false);
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE) {
          this.aj = Math.max(0.0F, this.aj);
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null || var2.level == null) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null || localMinecraft.level == null) {
             this.v();
-         } else if (var2.screen != null) {
+         } else if (localMinecraft.screen != null) {
             this.v();
-         } else if (var2.screen instanceof AbstractContainerScreen || b(StuckModule.class) || b4.a()) {
+         } else if (localMinecraft.screen instanceof AbstractContainerScreen || b(StuckModule.class) || InventoryItemUtils.a()) {
             this.v();
          } else if (!this.x() && !b(ScaffoldModule.class)) {
             this.r();
@@ -132,26 +132,26 @@ public class KillAuraModule extends Module {
                this.v();
             } else {
                this.ak = Math.max(0, Math.min(this.ak, q.size() - 1));
-               boolean var3 = this.aj >= this.J.p();
-               boolean var4 = this.ap > 3.0;
-               boolean var5 = this.K.p() > 1.0F;
-               if (q.size() > 1 && (var3 || var4)) {
+               boolean localBoolean = this.aj >= this.settingSwitchAttackTimes.getValue();
+               boolean localBoolean2 = this.ap > 3.0;
+               boolean localBoolean3 = this.settingSwitchSize.getValue() > 1.0F;
+               if (q.size() > 1 && (localBoolean || localBoolean2)) {
                   this.aj = 0.0F;
 
-                  for (int var6 = 0; var6 < q.size(); var6++) {
+                  for (int index = 0; index < q.size(); index++) {
                      this.ak++;
                      if (this.ak >= q.size()) {
                         this.ak = 0;
                      }
 
-                     Entity var7 = q.get(this.ak);
-                     if (this.g(var7) < 3.0) {
+                     Entity localEntity = q.get(this.ak);
+                     if (this.g(localEntity) < 3.0) {
                         break;
                      }
                   }
                }
 
-               if (this.ak >= q.size() || !var5) {
+               if (this.ak >= q.size() || !localBoolean3) {
                   this.ak = 0;
                }
 
@@ -162,7 +162,7 @@ public class KillAuraModule extends Module {
                t.clear();
                t.addAll(q);
                this.t();
-               this.aj = this.aj + this.I.p() / 20.0F;
+               this.aj = this.aj + this.settingAPS.getValue() / 20.0F;
             }
          } else {
             this.v();
@@ -170,14 +170,14 @@ public class KillAuraModule extends Module {
       }
    }
 
-   @b
-   public void a(cy__6379 var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2.player != null && var2.level != null && var2.screen == null) {
-         if (NavenClient.t.isEmpty() && !bk__626b.a() && !b9.b() && !b(BlinkModule.class)) {
+   @Subscribe
+   public void onPlayerTick(PlayerTickEvent paramPlayerTickEvent) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (localMinecraft.player != null && localMinecraft.level != null && localMinecraft.screen == null) {
+         if (NavenClient.scheduledTasks.isEmpty() && !PacketMonitor.a() && !InteractionDelayQuery.b() && !b(BlinkModule.class)) {
             if (!this.x() && !b(ScaffoldModule.class)) {
-               if (var2.player.getUseItem().isEmpty()) {
-                  if (this.E.l() || NavenClient.t.isEmpty()) {
+               if (localMinecraft.player.getUseItem().isEmpty()) {
+                  if (this.settingTargetESP.getValue() || NavenClient.scheduledTasks.isEmpty()) {
                      while (this.aj >= 1.0F) {
                         this.c();
                         this.aj--;
@@ -189,43 +189,43 @@ public class KillAuraModule extends Module {
       }
    }
 
-   @b
-   public void a(U__55 var1) {
-      if (!this.ksKeep.l() || !ZyKsKeep.attack(this, var1)) {
-         if (this.D.l()) {
+   @Subscribe
+   public void onAttackMotion(AttackMotionEvent paramAttackMotionEvent) {
+      if (!this.ksKeep.getValue() || !ZyKsKeep.attack(this, paramAttackMotionEvent)) {
+         if (this.settingSprintSync.getValue()) {
             this.al++;
             if (this.al % 2 == 0) {
-               Minecraft var2 = Minecraft.getInstance();
-               if (var2.player != null) {
-                  var2.player.setSprinting(false);
+               Minecraft localMinecraft = Minecraft.getInstance();
+               if (localMinecraft.player != null) {
+                  localMinecraft.player.setSprinting(false);
                }
             }
          }
       }
    }
 
-   @b
-   public void a(dz__647a var1) {
+   @Subscribe
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
       this.ao = null;
-      Minecraft var2 = Minecraft.getInstance();
-      if (this.C.l() && var2.player != null && o instanceof LivingEntity var3) {
-         GuiGraphics var11 = var1.b();
-         float var5 = (float)var2.getWindow().getGuiScaledWidth() / 2.0F + 10.0F;
-         float var6 = (float)var2.getWindow().getGuiScaledHeight() / 2.0F + 10.0F;
-         String var7 = o.getName().getString() + (var3.isBaby() ? " (Baby)" : "");
-         float var8 = Math.max(bl__626c.c.a(var7, 0.4) + 10.0F, 60.0F);
-         this.ao = new Vector4f(var5, var6, var8, 30.0F);
-         dK__644b.b(var11, var5, var6, var8, 30.0F, 5.0F, -1876679644);
-         float var9 = var3.getMaxHealth() > 0.0F ? Mth.clamp(var3.getHealth() / var3.getMaxHealth(), 0.0F, 1.0F) : 0.0F;
-         dK__644b.b(var11, var5 + 3.0F, var6 + 24.0F, (var8 - 6.0F) * var9, 3.0F, 1.5F, -15634482);
-         float var10 = var3.getAbsorptionAmount();
-         bl__626c.c.a(var11, var7, (double)(var5 + 5.0F), (double)(var6 + 6.0F), Color.WHITE, true, 0.35);
-         bl__626c.c
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (this.settingTargetHUD.getValue() && localMinecraft.player != null && o instanceof LivingEntity localLivingEntity) {
+         GuiGraphics localGuiGraphics = paramRenderHudEvent.getGuiGraphics();
+         float localFloat = (float)localMinecraft.getWindow().getGuiScaledWidth() / 2.0F + 10.0F;
+         float localFloat2 = (float)localMinecraft.getWindow().getGuiScaledHeight() / 2.0F + 10.0F;
+         String localString = o.getName().getString() + (localLivingEntity.isBaby() ? " (Baby)" : "");
+         float localFloat3 = Math.max(FontRegistry.c.a(localString, 0.4) + 10.0F, 60.0F);
+         this.ao = new Vector4f(localFloat, localFloat2, localFloat3, 30.0F);
+         RenderUtils.b(localGuiGraphics, localFloat, localFloat2, localFloat3, 30.0F, 5.0F, -1876679644);
+         float localFloat4 = localLivingEntity.getMaxHealth() > 0.0F ? Mth.clamp(localLivingEntity.getHealth() / localLivingEntity.getMaxHealth(), 0.0F, 1.0F) : 0.0F;
+         RenderUtils.b(localGuiGraphics, localFloat + 3.0F, localFloat2 + 24.0F, (localFloat3 - 6.0F) * localFloat4, 3.0F, 1.5F, -15634482);
+         float localFloat5 = localLivingEntity.getAbsorptionAmount();
+         FontRegistry.c.a(localGuiGraphics, localString, (double)(localFloat + 5.0F), (double)(localFloat2 + 6.0F), Color.WHITE, true, 0.35);
+         FontRegistry.c
             .a(
-               var11,
-               "HP: " + Math.round(var3.getHealth()) + (var10 > 0.0F ? "+" + Math.round(var10) : ""),
-               (double)(var5 + 5.0F),
-               (double)(var6 + 17.0F),
+               localGuiGraphics,
+               "HP: " + Math.round(localLivingEntity.getHealth()) + (localFloat5 > 0.0F ? "+" + Math.round(localFloat5) : ""),
+               (double)(localFloat + 5.0F),
+               (double)(localFloat2 + 17.0F),
                Color.WHITE,
                true,
                0.35
@@ -233,73 +233,73 @@ public class KillAuraModule extends Module {
       }
    }
 
-   @b
-   public void a(dD__6444 var1) {
-      if (this.ao != null && this.C.l()) {
-         n__6e var2 = var1.b();
-         if (var2 == n__6e.BLUR || var2 == n__6e.BLUR_TARGETHUD || var2 == n__6e.SHADOW || var2 == n__6e.GLOW) {
-            Vector4f var3 = this.ao;
-            dK__644b.b(var1.a(), var3.x(), var3.y(), var3.z(), var3.w(), 3.0F, 1073741824);
+   @Subscribe
+   public void onPostProcessMask(PostProcessMaskEvent paramPostProcessMaskEvent) {
+      if (this.ao != null && this.settingTargetHUD.getValue()) {
+         EventPhase localEventPhase = paramPostProcessMaskEvent.getPhase();
+         if (localEventPhase == EventPhase.BLUR || localEventPhase == EventPhase.BLUR_TARGETHUD || localEventPhase == EventPhase.SHADOW || localEventPhase == EventPhase.GLOW) {
+            Vector4f localVector4f = this.ao;
+            RenderUtils.b(paramPostProcessMaskEvent.getPoseStack(), localVector4f.x(), localVector4f.y(), localVector4f.z(), localVector4f.w(), 3.0F, 1073741824);
          }
       }
    }
 
-   @b
-   public void b(bv__6276 var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (this.E.l() && var2.player != null && var2.level != null && !t.isEmpty()) {
-         PoseStack var3 = var1.b();
-         float var4 = var1.a();
-         Vec3 var5 = dK__644b.b();
-         var3.pushPose();
+   @Subscribe
+   public void onRenderWorld(RenderWorldEvent paramRenderWorldEvent) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (this.settingTargetESP.getValue() && localMinecraft.player != null && localMinecraft.level != null && !t.isEmpty()) {
+         PoseStack localPoseStack = paramRenderWorldEvent.getPoseStack();
+         float localFloat = paramRenderWorldEvent.getPartialTick();
+         Vec3 localVec3 = RenderUtils.b();
+         localPoseStack.pushPose();
 
-         for (Entity var7 : t) {
-            if (var7 instanceof LivingEntity) {
-               double var8 = var7.getX() - var7.xo;
-               double var10 = var7.getY() - var7.yo;
-               double var12 = var7.getZ() - var7.zo;
-               AABB var14 = var7.getBoundingBox()
-                  .move(-var8, -var10, -var12)
-                  .move((double)var4 * var8, (double)var4 * var10, (double)var4 * var12)
-                  .move(-var5.x, -var5.y, -var5.z);
-               if (var7 == o) {
-                  F__46.a(var3, var14, 0.78431374F, 0.0F, 0.0F, 0.235F);
-                  F__46.b(var3, var14, 0.78431374F, 0.0F, 0.0F, 0.85F);
+         for (Entity localEntity : t) {
+            if (localEntity instanceof LivingEntity) {
+               double localDouble = localEntity.getX() - localEntity.xo;
+               double localDouble2 = localEntity.getY() - localEntity.yo;
+               double localDouble3 = localEntity.getZ() - localEntity.zo;
+               AABB localAABB = localEntity.getBoundingBox()
+                  .move(-localDouble, -localDouble2, -localDouble3)
+                  .move((double)localFloat * localDouble, (double)localFloat * localDouble2, (double)localFloat * localDouble3)
+                  .move(-localVec3.x, -localVec3.y, -localVec3.z);
+               if (localEntity == o) {
+                  WorldShapeRenderer.a(localPoseStack, localAABB, 0.78431374F, 0.0F, 0.0F, 0.235F);
+                  WorldShapeRenderer.b(localPoseStack, localAABB, 0.78431374F, 0.0F, 0.0F, 0.85F);
                } else {
-                  F__46.a(var3, var14, 0.0F, 0.78431374F, 0.0F, 0.235F);
-                  F__46.b(var3, var14, 0.0F, 0.78431374F, 0.0F, 0.85F);
+                  WorldShapeRenderer.a(localPoseStack, localAABB, 0.0F, 0.78431374F, 0.0F, 0.235F);
+                  WorldShapeRenderer.b(localPoseStack, localAABB, 0.0F, 0.78431374F, 0.0F, 0.85F);
                }
             }
          }
 
-         var3.popPose();
+         localPoseStack.popPose();
       }
    }
 
    public void c() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1.player != null && var1.gameMode != null && !q.isEmpty()) {
-         HitResult var2 = var1.hitResult;
-         if (var2 instanceof EntityHitResult var3 && (!this.c(var3.getEntity()) || !this.h(var3.getEntity()))) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (localMinecraft.player != null && localMinecraft.gameMode != null && !q.isEmpty()) {
+         HitResult localHitResult = localMinecraft.hitResult;
+         if (localHitResult instanceof EntityHitResult localEntityHitResult && (!this.c(localEntityHitResult.getEntity()) || !this.h(localEntityHitResult.getEntity()))) {
             return;
          }
 
-         if (this.z.l()) {
-            int var6 = 0;
+         if (this.z.getValue()) {
+            int localInt = 0;
 
-            for (Entity var5 : q) {
-               if (this.c(var5) && this.h(var5)) {
-                  this.d(var5);
-                  if (++var6 >= 2) {
+            for (Entity localEntity : q) {
+               if (this.c(localEntity) && this.h(localEntity)) {
+                  this.d(localEntity);
+                  if (++localInt >= 2) {
                      break;
                   }
                }
             }
          } else {
-            if (var2 instanceof EntityHitResult var7) {
-               Entity var8 = var7.getEntity();
-               if (this.c(var8) && this.h(var8)) {
-                  this.d(var8);
+            if (localHitResult instanceof EntityHitResult localEntityHitResult2) {
+               Entity localEntity2 = localEntityHitResult2.getEntity();
+               if (this.c(localEntity2) && this.h(localEntity2)) {
+                  this.d(localEntity2);
                }
 
                return;
@@ -313,53 +313,53 @@ public class KillAuraModule extends Module {
    }
 
    public Entity q() {
-      Entity var1 = o;
-      if (var1 == null && !q.isEmpty()) {
-         var1 = q.get(0);
+      Entity localEntity = o;
+      if (localEntity == null && !q.isEmpty()) {
+         localEntity = q.get(0);
       }
 
-      return var1 != null && i(var1) ? null : var1;
+      return localEntity != null && i(localEntity) ? null : localEntity;
    }
 
    public void r() {
       q = this.s();
    }
 
-   public boolean b(Entity var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var2.player == null || var2.level == null || var1 == var2.player) {
+   public boolean b(Entity paramEntity) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (localMinecraft.player == null || localMinecraft.level == null || paramEntity == localMinecraft.player) {
          return false;
-      } else if (var1 instanceof LivingEntity var3) {
-         if (i(var1)) {
+      } else if (paramEntity instanceof LivingEntity localLivingEntity) {
+         if (i(paramEntity)) {
             return false;
-         } else if (var3.isDeadOrDying() || var3.getHealth() <= 0.0F) {
+         } else if (localLivingEntity.isDeadOrDying() || localLivingEntity.getHealth() <= 0.0F) {
             return false;
-         } else if (var1 instanceof ArmorStand) {
+         } else if (paramEntity instanceof ArmorStand) {
             return false;
-         } else if (var1.isInvisible() && !this.w.l()) {
+         } else if (paramEntity.isInvisible() && !this.w.getValue()) {
             return false;
          } else {
-            if (var1 instanceof Player var4) {
-               if (this.G.l() && var4.getY() >= var2.player.getY() + 0.05F) {
+            if (paramEntity instanceof Player localPlayer) {
+               if (this.settingAboveTarget.getValue() && localPlayer.getY() >= localMinecraft.player.getY() + 0.05F) {
                   return true;
                }
 
-               if (TeamsModule.a(var1)) {
+               if (TeamsModule.a(paramEntity)) {
                   return false;
                }
             }
 
-            if (cG__6347.a(var1)) {
+            if (FriendList.a(paramEntity)) {
                return false;
-            } else if (var1 instanceof Player && !this.v.l()) {
+            } else if (paramEntity instanceof Player && !this.v.getValue()) {
                return false;
-            } else if (!(var1 instanceof Player) || !(var1.getBbWidth() < 0.5F) && !var3.isSleeping()) {
-               if ((var1 instanceof Mob || var1 instanceof Slime || var1 instanceof Bat || var1 instanceof AbstractGolem) && !this.y.l()) {
+            } else if (!(paramEntity instanceof Player) || !(paramEntity.getBbWidth() < 0.5F) && !localLivingEntity.isSleeping()) {
+               if ((paramEntity instanceof Mob || paramEntity instanceof Slime || paramEntity instanceof Bat || paramEntity instanceof AbstractGolem) && !this.y.getValue()) {
                   return false;
-               } else if ((var1 instanceof Animal || var1 instanceof Squid) && !this.x.l()) {
+               } else if ((paramEntity instanceof Animal || paramEntity instanceof Squid) && !this.x.getValue()) {
                   return false;
                } else {
-                  return var1 instanceof Villager && !this.x.l() ? false : !(var1 instanceof Player) || !var1.isSpectator();
+                  return paramEntity instanceof Villager && !this.x.getValue() ? false : !(paramEntity instanceof Player) || !paramEntity.isSpectator();
                }
             } else {
                return false;
@@ -370,27 +370,27 @@ public class KillAuraModule extends Module {
       }
    }
 
-   public boolean c(Entity var1) {
-      if (!ZyWall.visible(var1)) {
+   public boolean c(Entity paramEntity) {
+      if (!ZyWall.visible(paramEntity)) {
          return false;
       } else {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player != null && this.b(var1)) {
-            if (var1 instanceof LivingEntity var3 && var3.hurtTime > (int)this.N.p()) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player != null && this.b(paramEntity)) {
+            if (paramEntity instanceof LivingEntity localLivingEntity && localLivingEntity.hurtTime > (int)this.settingHurtTime.getValue()) {
                return false;
             }
 
-            if (this.g(var1) > (double)Math.max(this.H.p(), this.ai.p())) {
+            if (this.g(paramEntity) > (double)Math.max(this.settingAimRange.getValue(), this.settingFaceLockRange.getValue())) {
                return false;
             } else {
-               o__6f var6 = this.f(var1);
-               if (var6 == null) {
+               YawPitch localYawPitch = this.f(paramEntity);
+               if (localYawPitch == null) {
                   return false;
                } else {
-                  float var4 = Math.abs(p__70.b(var2.player.getYRot(), var6.b));
-                  float var5 = dS__6453.b(this.M.p() / 2.0F, this.T.l() || this.S.l() || this.R.l());
-                  var5 = r__72.b(var5, this.V.l(), this.W.l() || this.ac.l(), this.u(), this.ae.l());
-                  return var4 <= var5;
+                  float localFloat = Math.abs(RotationTargetUtils.b(localMinecraft.player.getYRot(), localYawPitch.b));
+                  float localFloat2 = RotationTurnCalculator.b(this.settingFOV.getValue() / 2.0F, this.settingHvHBiteBoost.getValue() || this.settingBiteBoost.getValue() || this.settingBiteMax.getValue());
+                  localFloat2 = ReachRangeUtils.b(localFloat2, this.settingTurnMatrix.getValue(), this.settingFullTurn.getValue() || this.settingFullTurn42x.getValue(), this.u(), this.settingAbsoluteTurn.getValue());
+                  return localFloat <= localFloat2;
                }
             }
          } else {
@@ -399,67 +399,67 @@ public class KillAuraModule extends Module {
       }
    }
 
-   public void d(Entity var1) {
-      Minecraft var2 = Minecraft.getInstance();
-      if (var1 != null && var2.player != null && var2.gameMode != null) {
-         o__6f var3 = this.e(var1);
-         if (var3 == null) {
-            var3 = this.an;
+   public void d(Entity paramEntity) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (paramEntity != null && localMinecraft.player != null && localMinecraft.gameMode != null) {
+         YawPitch localYawPitch = this.e(paramEntity);
+         if (localYawPitch == null) {
+            localYawPitch = this.rotation;
          }
 
-         float var4 = var2.player.getYRot();
-         float var5 = var2.player.getXRot();
-         if (var3 != null) {
-            var2.player.setYRot(var3.b);
-            var2.player.setXRot(var3.c);
+         float localFloat = localMinecraft.player.getYRot();
+         float localFloat2 = localMinecraft.player.getXRot();
+         if (localYawPitch != null) {
+            localMinecraft.player.setYRot(localYawPitch.b);
+            localMinecraft.player.setXRot(localYawPitch.c);
          }
 
-         var2.gameMode.attack(var2.player, var1);
-         var2.player.swing(InteractionHand.MAIN_HAND);
-         var2.player.setYRot(var4);
-         var2.player.setXRot(var5);
+         localMinecraft.gameMode.attack(localMinecraft.player, paramEntity);
+         localMinecraft.player.swing(InteractionHand.MAIN_HAND);
+         localMinecraft.player.setYRot(localFloat);
+         localMinecraft.player.setXRot(localFloat2);
       }
    }
 
    private List<Entity> s() {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1.player != null && var1.level != null) {
-         ArrayList<Entity> var2 = new ArrayList<>();
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (localMinecraft.player != null && localMinecraft.level != null) {
+         ArrayList<Entity> localArrayList = new ArrayList<>();
 
-         for (Entity var4 : var1.level.entitiesForRendering()) {
-            if (this.c(var4)) {
-               var2.add(var4);
+         for (Entity localEntity : localMinecraft.level.entitiesForRendering()) {
+            if (this.c(localEntity)) {
+               localArrayList.add(localEntity);
             }
          }
 
-         if (this.P.b("Distance")) {
-            var2.sort(Comparator.comparingDouble(KillAuraModule::j));
-         } else if (this.P.b("FOV")) {
-            var2.sort(Comparator.comparingDouble(KillAuraModule::k));
-         } else if (this.P.b("Health")) {
-            var2.sort(Comparator.comparingDouble(KillAuraModule::l));
+         if (this.settingSort.isMode("Distance")) {
+            localArrayList.sort(Comparator.comparingDouble(KillAuraModule::j));
+         } else if (this.settingSort.isMode("FOV")) {
+            localArrayList.sort(Comparator.comparingDouble(KillAuraModule::k));
+         } else if (this.settingSort.isMode("Health")) {
+            localArrayList.sort(Comparator.comparingDouble(KillAuraModule::l));
          }
 
-         if (this.B.l() && var2.stream().anyMatch(KillAuraModule::m)) {
-            var2.removeIf(KillAuraModule::n);
+         if (this.settingPreferBaby.getValue() && localArrayList.stream().anyMatch(KillAuraModule::m)) {
+            localArrayList.removeIf(KillAuraModule::n);
          }
 
-         if (this.V.l() && this.X.l() && !var2.isEmpty()) {
-            Minecraft var6 = Minecraft.getInstance();
-            bh__6268 var8 = var6.player == null ? null : new bh__6268(var6.player.getYRot(), var6.player.getXRot());
-            Entity var5 = r__72.b(var2, var8, this.ab.p());
-            if (var5 != null) {
-               var2.remove(var5);
-               var2.add(0, var5);
+         if (this.settingTurnMatrix.getValue() && this.settingAnglePriority.getValue() && !localArrayList.isEmpty()) {
+            Minecraft localMinecraft2 = Minecraft.getInstance();
+            ClientVector2 localClientVector2 = localMinecraft2.player == null ? null : new ClientVector2(localMinecraft2.player.getYRot(), localMinecraft2.player.getXRot());
+            Entity localEntity2 = ReachRangeUtils.b(localArrayList, localClientVector2, this.settingTurnMatrixPower.getValue());
+            if (localEntity2 != null) {
+               localArrayList.remove(localEntity2);
+               localArrayList.add(0, localEntity2);
             }
          }
 
-         var2.sort(Comparator.comparingInt(var0 -> var0 instanceof EndCrystal ? 0 : 1));
-         if (this.A.l()) {
-            return var2;
+         localArrayList.sort(Comparator.comparingInt(paramEntity -> paramEntity instanceof EndCrystal ? 0 : 1));
+         if (this.settingInfSwitch.getValue()) {
+            return localArrayList;
          } else {
-            int var7 = Math.min(var2.size(), Math.max(1, (int)this.K.p()));
-            return new ArrayList<>(var2.subList(0, var7));
+            int localInt = Math.min(localArrayList.size(), Math.max(1, (int)this.settingSwitchSize.getValue()));
+            return new ArrayList<>(localArrayList.subList(0, localInt));
          }
       } else {
          return new ArrayList<>();
@@ -467,135 +467,135 @@ public class KillAuraModule extends Module {
    }
 
    private void t() {
-      o__6f var1 = o == null ? null : this.e(o);
-      if (var1 != null && !this.ae.l() && !this.ad.l() && !this.ag.l()) {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.options != null) {
-            var1.b(((Double)var2.options.sensitivity().get()).floatValue());
+      YawPitch localYawPitch = o == null ? null : this.e(o);
+      if (localYawPitch != null && !this.settingAbsoluteTurn.getValue() && !this.setting1TickTurn.getValue() && !this.settingFastRotate.getValue()) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.options != null) {
+            localYawPitch.b(((Double)localMinecraft.options.sensitivity().get()).floatValue());
          }
       }
 
-      this.an = this.b(var1);
-      p__70.b(this.an);
-      u = this.an == null ? null : this.an.f();
-      this.ap = this.an == null ? 0.0 : this.g(o);
+      this.rotation = this.b(localYawPitch);
+      RotationTargetUtils.setRotation(this.rotation);
+      screenPosition = this.rotation == null ? null : this.rotation.f();
+      this.ap = this.rotation == null ? 0.0 : this.g(o);
    }
 
-   private o__6f e(Entity var1) {
-      if (var1 == null) {
+   private YawPitch e(Entity paramEntity) {
+      if (paramEntity == null) {
          return null;
       } else {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null) {
             return null;
          } else {
-            d3 var3 = d2.b(var2.player, var1, y());
-            return var3 != null && (var3.e || p__70.b(var3.b, var3.c, (double)this.H.p(), var1)) ? this.f(var1) : null;
+            TargetRotationResult localTargetRotationResult = TargetPointUtils.b(localMinecraft.player, paramEntity, y());
+            return localTargetRotationResult != null && (localTargetRotationResult.e || RotationTargetUtils.b(localTargetRotationResult.b, localTargetRotationResult.c, (double)this.settingAimRange.getValue(), paramEntity)) ? this.f(paramEntity) : null;
          }
       }
    }
 
-   private o__6f f(Entity var1) {
-      if (this.O.b("Smart")) {
-         return aa__6161.a(this, var1);
-      } else if (this.O.b("Bite+")) {
-         return aa__6161.b(this, var1);
-      } else if (var1 == null) {
+   private YawPitch f(Entity paramEntity) {
+      if (this.settingRotations.isMode("Smart")) {
+         return TargetRotationCalculator.a(this, paramEntity);
+      } else if (this.settingRotations.isMode("Bite+")) {
+         return TargetRotationCalculator.b(this, paramEntity);
+      } else if (paramEntity == null) {
          return null;
       } else {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null) {
             return null;
          } else {
-            d3 var3 = d2.b(var2.player, var1, y());
-            if (var3 == null) {
+            TargetRotationResult localTargetRotationResult = TargetPointUtils.b(localMinecraft.player, paramEntity, y());
+            if (localTargetRotationResult == null) {
                return null;
             } else {
-               double var4 = (double)this.ah.p();
-               if (this.V.l() && this.Y.l()) {
-                  var4 = r__72.b(var4, true, true, this.ab.p());
+               double localDouble = (double)this.settingRotationPrediction.getValue();
+               if (this.settingTurnMatrix.getValue() && this.settingPredictionStack.getValue()) {
+                  localDouble = ReachRangeUtils.b(localDouble, true, true, this.settingTurnMatrixPower.getValue());
                }
 
-               if (this.ae.l()) {
-                  var4 = 1.0E150;
+               if (this.settingAbsoluteTurn.getValue()) {
+                  localDouble = 1.0E150;
                }
 
-               if (this.T.l()) {
-                  var4 *= (double)this.U.p();
+               if (this.settingHvHBiteBoost.getValue()) {
+                  localDouble *= (double)this.settingBiteBoostMultiplier.getValue();
                }
 
-               if (Double.isFinite(var4) && !(var4 <= 0.0)) {
-                  var4 = Math.min(var4, 30.0);
-                  AABB var6 = var1.getBoundingBox();
-                  Vec3 var7 = var6.getCenter();
-                  double var8 = (var1.getX() - var1.xo) * 0.65 + (var1.xo - var1.xOld) * 0.35;
-                  double var10 = (var1.getY() - var1.yo) * 0.65 + (var1.yo - var1.yOld) * 0.35;
-                  double var12 = (var1.getZ() - var1.zo) * 0.65 + (var1.zo - var1.zOld) * 0.35;
-                  double var14 = var7.x + var8 * var4;
-                  double var16 = var7.y + var10 * var4;
-                  double var18 = var7.z + var12 * var4;
-                  if (!this.T.l() && !this.S.l() && !this.R.l()) {
-                     var14 = Mth.clamp(var14, var6.minX + 0.001, var6.maxX - 0.001);
-                     var16 = Mth.clamp(var16, var6.minY + 0.001, var6.maxY - 0.001);
-                     var18 = Mth.clamp(var18, var6.minZ + 0.001, var6.maxZ - 0.001);
+               if (Double.isFinite(localDouble) && !(localDouble <= 0.0)) {
+                  localDouble = Math.min(localDouble, 30.0);
+                  AABB localAABB = paramEntity.getBoundingBox();
+                  Vec3 localVec3 = localAABB.getCenter();
+                  double localDouble2 = (paramEntity.getX() - paramEntity.xo) * 0.65 + (paramEntity.xo - paramEntity.xOld) * 0.35;
+                  double localDouble3 = (paramEntity.getY() - paramEntity.yo) * 0.65 + (paramEntity.yo - paramEntity.yOld) * 0.35;
+                  double localDouble4 = (paramEntity.getZ() - paramEntity.zo) * 0.65 + (paramEntity.zo - paramEntity.zOld) * 0.35;
+                  double localDouble5 = localVec3.x + localDouble2 * localDouble;
+                  double localDouble6 = localVec3.y + localDouble3 * localDouble;
+                  double localDouble7 = localVec3.z + localDouble4 * localDouble;
+                  if (!this.settingHvHBiteBoost.getValue() && !this.settingBiteBoost.getValue() && !this.settingBiteMax.getValue()) {
+                     localDouble5 = Mth.clamp(localDouble5, localAABB.minX + 0.001, localAABB.maxX - 0.001);
+                     localDouble6 = Mth.clamp(localDouble6, localAABB.minY + 0.001, localAABB.maxY - 0.001);
+                     localDouble7 = Mth.clamp(localDouble7, localAABB.minZ + 0.001, localAABB.maxZ - 0.001);
                   } else {
-                     var14 = dS__6453.c(var14, var6.minX + 0.001, var6.maxX - 0.001, this.S.l(), this.T.l(), (double)this.U.p());
-                     var16 = dS__6453.c(var16, var6.minY + 0.001, var6.maxY - 0.001, this.S.l(), this.T.l(), (double)this.U.p());
-                     var18 = dS__6453.c(var18, var6.minZ + 0.001, var6.maxZ - 0.001, this.S.l(), this.T.l(), (double)this.U.p());
+                     localDouble5 = RotationTurnCalculator.c(localDouble5, localAABB.minX + 0.001, localAABB.maxX - 0.001, this.settingBiteBoost.getValue(), this.settingHvHBiteBoost.getValue(), (double)this.settingBiteBoostMultiplier.getValue());
+                     localDouble6 = RotationTurnCalculator.c(localDouble6, localAABB.minY + 0.001, localAABB.maxY - 0.001, this.settingBiteBoost.getValue(), this.settingHvHBiteBoost.getValue(), (double)this.settingBiteBoostMultiplier.getValue());
+                     localDouble7 = RotationTurnCalculator.c(localDouble7, localAABB.minZ + 0.001, localAABB.maxZ - 0.001, this.settingBiteBoost.getValue(), this.settingHvHBiteBoost.getValue(), (double)this.settingBiteBoostMultiplier.getValue());
                   }
 
-                  return b(var2.player.getEyePosition(), new Vec3(var14, var16, var18));
+                  return b(localMinecraft.player.getEyePosition(), new Vec3(localDouble5, localDouble6, localDouble7));
                } else {
-                  return new o__6f(var3.b, var3.c);
+                  return new YawPitch(localTargetRotationResult.b, localTargetRotationResult.c);
                }
             }
          }
       }
    }
 
-   private o__6f b(o__6f var1) {
-      if (var1 == null) {
+   private YawPitch b(YawPitch paramYawPitch) {
+      if (paramYawPitch == null) {
          return null;
-      } else if (!this.ae.l() && !this.ad.l() && !this.ag.l()) {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null) {
-            return var1;
+      } else if (!this.settingAbsoluteTurn.getValue() && !this.setting1TickTurn.getValue() && !this.settingFastRotate.getValue()) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null) {
+            return paramYawPitch;
          } else {
-            float var3 = this.af.l() ? 2000000.0F : 180.0F;
-            bh__6268 var4 = cP__6350.d == null ? new bh__6268(var2.player.getYRot(), var2.player.getXRot()) : cP__6350.d;
-            bh__6268 var5 = var1.f();
-            if (!this.V.l()) {
-               float var8 = var4.a + Mth.clamp(r__72.b(var4.a, var5.a), -var3, var3);
-               float var7 = var4.b + Mth.clamp(var5.b - var4.b, -var3, var3);
-               return new o__6f(Mth.wrapDegrees(var8), Mth.clamp(var7, -89.5F, 89.5F));
+            float localFloat = this.settingRotationSpeed.getValue() ? 2000000.0F : 180.0F;
+            ClientVector2 localClientVector2 = RotationManager.d == null ? new ClientVector2(localMinecraft.player.getYRot(), localMinecraft.player.getXRot()) : RotationManager.d;
+            ClientVector2 localClientVector22 = paramYawPitch.f();
+            if (!this.settingTurnMatrix.getValue()) {
+               float localFloat2 = localClientVector2.x + Mth.clamp(ReachRangeUtils.b(localClientVector2.x, localClientVector22.x), -localFloat, localFloat);
+               float localFloat3 = localClientVector2.y + Mth.clamp(localClientVector22.y - localClientVector2.y, -localFloat, localFloat);
+               return new YawPitch(Mth.wrapDegrees(localFloat2), Mth.clamp(localFloat3, -89.5F, 89.5F));
             } else {
-               bh__6268 var6 = r__72.b(
-                  var4, var5, var3, true, this.W.l() || this.ac.l(), this.Z.l(), this.aa.l(), this.ab.p(), this.u(), this.ab.p(), this.ab.p()
+               ClientVector2 localClientVector23 = ReachRangeUtils.b(
+                  localClientVector2, localClientVector22, localFloat, true, this.settingFullTurn.getValue() || this.settingFullTurn42x.getValue(), this.settingMicroSnap.getValue(), this.settingAxisSync.getValue(), this.settingTurnMatrixPower.getValue(), this.u(), this.settingTurnMatrixPower.getValue(), this.settingTurnMatrixPower.getValue()
                );
-               return new o__6f(Mth.wrapDegrees(var6.a), Mth.clamp(var6.b, -89.5F, 89.5F));
+               return new YawPitch(Mth.wrapDegrees(localClientVector23.x), Mth.clamp(localClientVector23.y, -89.5F, 89.5F));
             }
          }
       } else {
-         return var1;
+         return paramYawPitch;
       }
    }
 
    private float u() {
-      if (this.ae.l()) {
+      if (this.settingAbsoluteTurn.getValue()) {
          return 2000000.0F;
       } else {
-         return this.ac.l() ? this.ab.p() * 42.0F : this.ab.p();
+         return this.settingFullTurn42x.getValue() ? this.settingTurnMatrixPower.getValue() * 42.0F : this.settingTurnMatrixPower.getValue();
       }
    }
 
-   private static o__6f b(Vec3 var0, Vec3 var1) {
-      double var2 = var1.x - var0.x;
-      double var4 = var1.y - var0.y;
-      double var6 = var1.z - var0.z;
-      double var8 = Math.sqrt(var2 * var2 + var6 * var6);
-      float var10 = (float)(Math.toDegrees(Math.atan2(var6, var2)) - 90.0);
-      float var11 = (float)(-Math.toDegrees(Math.atan2(var4, var8)));
-      return new o__6f(Mth.wrapDegrees(var10), Mth.clamp(Mth.wrapDegrees(var11), -89.5F, 89.5F));
+   private static YawPitch b(Vec3 paramVec3, Vec3 paramVec32) {
+      double localDouble = paramVec32.x - paramVec3.x;
+      double localDouble2 = paramVec32.y - paramVec3.y;
+      double localDouble3 = paramVec32.z - paramVec3.z;
+      double localDouble4 = Math.sqrt(localDouble * localDouble + localDouble3 * localDouble3);
+      float localFloat = (float)(Math.toDegrees(Math.atan2(localDouble3, localDouble)) - 90.0);
+      float localFloat2 = (float)(-Math.toDegrees(Math.atan2(localDouble2, localDouble4)));
+      return new YawPitch(Mth.wrapDegrees(localFloat), Mth.clamp(Mth.wrapDegrees(localFloat2), -89.5F, 89.5F));
    }
 
    private void v() {
@@ -603,12 +603,12 @@ public class KillAuraModule extends Module {
       p = null;
       r = null;
       s = null;
-      u = null;
-      this.an = null;
+      screenPosition = null;
+      this.rotation = null;
       this.ap = Double.MAX_VALUE;
       q.clear();
       t.clear();
-      p__70.b(null);
+      RotationTargetUtils.setRotation(null);
    }
 
    private void w() {
@@ -619,43 +619,43 @@ public class KillAuraModule extends Module {
       this.v();
    }
 
-   private double g(Entity var1) {
-      if (var1 == null) {
+   private double g(Entity paramEntity) {
+      if (paramEntity == null) {
          return Double.MAX_VALUE;
       } else {
-         Minecraft var2 = Minecraft.getInstance();
-         if (var2.player == null) {
+         Minecraft localMinecraft = Minecraft.getInstance();
+         if (localMinecraft.player == null) {
             return Double.MAX_VALUE;
          } else {
-            Vec3 var3 = var2.player.getEyePosition();
-            return p__70.b(var3, var1.getBoundingBox()).distanceTo(var3);
+            Vec3 localVec3 = localMinecraft.player.getEyePosition();
+            return RotationTargetUtils.b(localVec3, paramEntity.getBoundingBox()).distanceTo(localVec3);
          }
       }
    }
 
-   private boolean h(Entity var1) {
-      return var1 != null && this.g(var1) <= 3.0;
+   private boolean h(Entity paramEntity) {
+      return paramEntity != null && this.g(paramEntity) <= 3.0;
    }
 
-   private static boolean i(Entity var0) {
-      Module var1 = c(AntiBotsModule.class);
-      return var1 != null && var1.m() && (AntiBotsModule.a(var0) || AntiBotsModule.b(var0));
+   private static boolean i(Entity paramEntity) {
+      Module localModule = c(AntiBotsModule.class);
+      return localModule != null && localModule.isEnabled() && (AntiBotsModule.a(paramEntity) || AntiBotsModule.b(paramEntity));
    }
 
    private boolean x() {
-      Minecraft var1 = Minecraft.getInstance();
-      return var1.player != null && (var1.player.getMainHandItem().is(Items.END_CRYSTAL) || var1.player.getOffhandItem().is(Items.END_CRYSTAL));
+      Minecraft localMinecraft = Minecraft.getInstance();
+      return localMinecraft.player != null && (localMinecraft.player.getMainHandItem().is(Items.END_CRYSTAL) || localMinecraft.player.getOffhandItem().is(Items.END_CRYSTAL));
    }
 
-   private static boolean b(Class<? extends Module> var0) {
-      Module var1 = c(var0);
-      return var1 != null && var1.m();
+   private static boolean b(Class<? extends Module> paramClass) {
+      Module localModule = c(paramClass);
+      return localModule != null && localModule.isEnabled();
    }
 
-   private static Module c(Class<? extends Module> var0) {
+   private static Module c(Class<? extends Module> paramClass) {
       try {
-         return NavenClient.b() == null ? null : NavenClient.b().h().a(var0);
-      } catch (Throwable var2) {
+         return NavenClient.getInstance() == null ? null : NavenClient.getInstance().getModuleManager().getModule(paramClass);
+      } catch (Throwable caughtThrowable) {
          return null;
       }
    }
@@ -664,51 +664,51 @@ public class KillAuraModule extends Module {
       return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
    }
 
-   private static double j(Entity var0) {
-      Minecraft var1 = Minecraft.getInstance();
-      return var1.player == null ? Double.MAX_VALUE : (double)var0.distanceTo(var1.player);
+   private static double j(Entity paramEntity) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      return localMinecraft.player == null ? Double.MAX_VALUE : (double)paramEntity.distanceTo(localMinecraft.player);
    }
 
-   private static double k(Entity var0) {
-      Minecraft var1 = Minecraft.getInstance();
-      if (var1.player == null) {
+   private static double k(Entity paramEntity) {
+      Minecraft localMinecraft = Minecraft.getInstance();
+      if (localMinecraft.player == null) {
          return Double.MAX_VALUE;
       } else {
-         d3 var2 = d2.b(var1.player, var0, y());
-         return var2 == null ? Double.MAX_VALUE : (double)Math.abs(p__70.b(var1.player.getYRot(), var2.b));
+         TargetRotationResult localTargetRotationResult = TargetPointUtils.b(localMinecraft.player, paramEntity, y());
+         return localTargetRotationResult == null ? Double.MAX_VALUE : (double)Math.abs(RotationTargetUtils.b(localMinecraft.player.getYRot(), localTargetRotationResult.b));
       }
    }
 
-   private static double l(Entity var0) {
-      return var0 instanceof LivingEntity var1 ? (double)var1.getHealth() : 0.0;
+   private static double l(Entity paramEntity) {
+      return paramEntity instanceof LivingEntity localLivingEntity ? (double)localLivingEntity.getHealth() : 0.0;
    }
 
-   private static boolean m(Entity var0) {
-      if (var0 instanceof LivingEntity var1 && var1.isBaby()) {
+   private static boolean m(Entity paramEntity) {
+      if (paramEntity instanceof LivingEntity localLivingEntity && localLivingEntity.isBaby()) {
          return true;
       }
 
       return false;
    }
 
-   private static boolean n(Entity var0) {
-      if (var0 instanceof LivingEntity var1 && var1.isBaby()) {
+   private static boolean n(Entity paramEntity) {
+      if (paramEntity instanceof LivingEntity localLivingEntity && localLivingEntity.isBaby()) {
          return false;
       }
 
       return true;
    }
 
-   public o__6f z() {
-      return this.an;
+   public YawPitch getRotation() {
+      return this.rotation;
    }
 
    public boolean A() {
-      return o != null && this.an != null;
+      return o != null && this.rotation != null;
    }
 
-   public boolean o(Entity var1) {
-      return var1 != null && this.an != null ? p__70.b(this.an.b, this.an.c, (double)this.H.p(), var1) : false;
+   public boolean o(Entity paramEntity) {
+      return paramEntity != null && this.rotation != null ? RotationTargetUtils.b(this.rotation.b, this.rotation.c, (double)this.settingAimRange.getValue(), paramEntity) : false;
    }
 }
 

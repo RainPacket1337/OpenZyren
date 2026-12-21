@@ -2,26 +2,26 @@ package a;
 
 import net.minecraft.world.item.BlockItem;
 import tech.mixin.accessors.MinecraftAccessor;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "FastPlace",
-   c = "Place blocks faster",
-   d = ModuleCategory.MISC
+   name = "FastPlace",
+   description = "Place blocks faster",
+   category = ModuleCategory.MISC
 )
 public class FastPlaceModule extends Module {
-   private final cm__636d m = cI__6349.a(this, "CPS").a(10.0F).d(1.0F).b(5.0F).c(20.0F).a().d();
+   private final FloatValue settingCPS = ValueBuilder.create(this, "CPS").defaultValue(10.0F).increment(1.0F).minimum(5.0F).maximum(20.0F).build().asFloat();
    private float o = 0.0F;
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         MinecraftAccessor var2 = (MinecraftAccessor)b;
-         if (b.options.keyUse.isDown() && b.player.getMainHandItem().getItem() instanceof BlockItem) {
-            this.o = this.o + this.m.p() / 20.0F;
-            if (this.o >= 1.0F / this.m.p()) {
-               var2.setRightClickDelay(0);
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         MinecraftAccessor localMinecraftAccessor = (MinecraftAccessor)minecraft;
+         if (minecraft.options.keyUse.isDown() && minecraft.player.getMainHandItem().getItem() instanceof BlockItem) {
+            this.o = this.o + this.settingCPS.getValue() / 20.0F;
+            if (this.o >= 1.0F / this.settingCPS.getValue()) {
+               localMinecraftAccessor.setRightClickDelay(0);
                this.o--;
             }
          } else {

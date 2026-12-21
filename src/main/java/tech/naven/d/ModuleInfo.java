@@ -6,9 +6,9 @@ import java.lang.annotation.RetentionPolicy;
 
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ModuleInfo {
-   String b();
+   String name();
 
-   String c();
+   String description();
 
-   ModuleCategory d();
+   ModuleCategory category();
 }

@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import net.neoforged.neoforge.common.NeoForge;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 
 public class NavenClient {
    public static final String a = "ccbulexNaven NextGen";
@@ -15,112 +15,112 @@ public class NavenClient {
    public static final int e = -7700993;
    public static final int f = -15263977;
    public static final int g = -1876679644;
-   private static NavenClient h;
-   private final bM__624d i;
-   private final ds__6473 j;
-   private final dR__6452 k;
-   private final cY__6359 l;
-   private final cP__6350 m;
-   public final ModuleManager n;
-   private final cX__6358 o;
-   private final dg__6467 p;
-   private final bX__6258 q;
+   private static NavenClient instance;
+   private final EventBus eventBus;
+   private final ClientEventHooks clientEventHooks;
+   private final ValueManager valueManager;
+   private final ComponentRegistry componentRegistry;
+   private final RotationManager rotationManager;
+   public final ModuleManager moduleManager;
+   private final CommandManager commandManager;
+   private final ConfigManager configManager;
+   private final NotificationManager notificationManager;
    public static float r = 1.0F;
    public static int s = 0;
-   public static Queue<Runnable> t = new ConcurrentLinkedQueue<>();
+   public static Queue<Runnable> scheduledTasks = new ConcurrentLinkedQueue<>();
 
    private NavenClient() {
       System.out.println("Naven Init");
-      h = this;
-      this.i = new bM__624d();
+      instance = this;
+      this.eventBus = new EventBus();
 
       try {
-         bl__626c.a();
-      } catch (IOException var2) {
-         throw new RuntimeException(var2);
-      } catch (FontFormatException var3) {
-         throw new RuntimeException(var3);
+         FontRegistry.a();
+      } catch (IOException caughtIOException) {
+         throw new RuntimeException(caughtIOException);
+      } catch (FontFormatException caughtFontFormatException) {
+         throw new RuntimeException(caughtFontFormatException);
       }
 
-      this.j = new ds__6473();
-      this.k = new dR__6452();
-      this.l = new cY__6359();
-      this.n = new ModuleManager();
-      this.m = new cP__6350();
-      this.o = new cX__6358();
-      this.p = new dg__6467();
-      this.q = new bX__6258();
-      this.p.a();
-      this.n.a(ClickGUIModule.class).a(false);
-      this.i.a(b());
-      this.i.a(this.j);
-      this.i.a(new cP__6350());
-      this.i.a(new bk__626b());
-      this.i.a(new bT__6254());
-      this.i.a(new de__6465());
-      this.i.a(new dl__646c());
-      NeoForge.EVENT_BUS.register(this.j);
+      this.clientEventHooks = new ClientEventHooks();
+      this.valueManager = new ValueManager();
+      this.componentRegistry = new ComponentRegistry();
+      this.moduleManager = new ModuleManager();
+      this.rotationManager = new RotationManager();
+      this.commandManager = new CommandManager();
+      this.configManager = new ConfigManager();
+      this.notificationManager = new NotificationManager();
+      this.configManager.a();
+      this.moduleManager.getModule(ClickGUIModule.class).setEnabled(false);
+      this.eventBus.register(getInstance());
+      this.eventBus.register(this.clientEventHooks);
+      this.eventBus.register(new RotationManager());
+      this.eventBus.register(new PacketMonitor());
+      this.eventBus.register(new ScoreboardHealthTracker());
+      this.eventBus.register(new SharedItemTracker());
+      this.eventBus.register(new EventBridge());
+      NeoForge.EVENT_BUS.register(this.clientEventHooks);
    }
 
-   public static void a() {
+   public static void initialize() {
       try {
          new NavenClient();
-      } catch (Exception var1) {
+      } catch (Exception caughtException) {
          System.err.println("Failed to load client");
-         var1.printStackTrace(System.err);
+         caughtException.printStackTrace(System.err);
       }
    }
 
-   @b
-   public void a(cK__634b var1) {
-      this.p.d();
-      dJ__644a.a();
+   @Subscribe
+   public void onShutdown(ShutdownEvent paramShutdownEvent) {
+      this.configManager.d();
+      ClientFileLogger.a();
    }
 
-   @b(0)
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE) {
-         cW__6357.a();
+   @Subscribe(0)
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE) {
+         TickCounter.a();
       }
    }
 
-   public static NavenClient b() {
-      return h;
+   public static NavenClient getInstance() {
+      return instance;
    }
 
-   public bM__624d c() {
-      return this.i;
+   public EventBus getEventBus() {
+      return this.eventBus;
    }
 
-   public ds__6473 d() {
-      return this.j;
+   public ClientEventHooks getClientEventHooks() {
+      return this.clientEventHooks;
    }
 
-   public dR__6452 e() {
-      return this.k;
+   public ValueManager getValueManager() {
+      return this.valueManager;
    }
 
-   public cY__6359 f() {
-      return this.l;
+   public ComponentRegistry getComponentRegistry() {
+      return this.componentRegistry;
    }
 
-   public cP__6350 g() {
-      return this.m;
+   public RotationManager getRotationManager() {
+      return this.rotationManager;
    }
 
-   public ModuleManager h() {
-      return this.n;
+   public ModuleManager getModuleManager() {
+      return this.moduleManager;
    }
 
-   public cX__6358 i() {
-      return this.o;
+   public CommandManager getCommandManager() {
+      return this.commandManager;
    }
 
-   public dg__6467 j() {
-      return this.p;
+   public ConfigManager getConfigManager() {
+      return this.configManager;
    }
 
-   public bX__6258 k() {
-      return this.q;
+   public NotificationManager getNotificationManager() {
+      return this.notificationManager;
    }
 }

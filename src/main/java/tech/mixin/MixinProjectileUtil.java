@@ -1,6 +1,6 @@
 package tech.mixin;
 
-import a.en;
+import a.FakeRemotePlayer;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.Entity;
@@ -20,9 +20,10 @@ public class MixinProjectileUtil {
          target = "Lnet/minecraft/world/level/Level;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"
       )
    )
-   private static List<Entity> hook(Level var0, Entity var1, AABB var2, Predicate<? super Entity> var3) {
-      List var4 = var0.getEntities(var1, var2, var3);
-      var4.removeIf(var0x -> var0x instanceof en);
-      return var4;
+   private static List<Entity> hook(Level paramLevel, Entity paramEntity, AABB paramAABB, Predicate<? super Entity> paramPredicate) {
+      List<Entity> localList = paramLevel.getEntities(paramEntity, paramAABB, paramPredicate);
+      localList.removeIf(paramObject -> paramObject instanceof FakeRemotePlayer);
+      return localList;
    }
 }
+

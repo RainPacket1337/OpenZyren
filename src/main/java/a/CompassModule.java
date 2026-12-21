@@ -9,17 +9,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fStack;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Compass",
-   c = "Shows a compass",
-   d = ModuleCategory.RENDER
+   name = "Compass",
+   description = "Shows a compass",
+   category = ModuleCategory.RENDER
 )
 public class CompassModule extends Module {
-   public cl__636c m = cI__6349.a(this, "Compass Only").a(true).a().c();
-   public cl__636c o = cI__6349.a(this, "No Player Only").a(true).a().c();
+   public BooleanValue settingCompassOnly = ValueBuilder.create(this, "Compass Only").defaultValue(true).build().asBoolean();
+   public BooleanValue settingNoPlayerOnly = ValueBuilder.create(this, "No Player Only").defaultValue(true).build().asBoolean();
    private boolean p = false;
    private BlockPos q;
    private float r;
@@ -27,13 +27,13 @@ public class CompassModule extends Module {
    private double t;
    private static final float u = 0.0F;
 
-   private BlockPos a(ClientLevel var1) {
-      return var1.dimensionType().natural() ? var1.getRespawnData().globalPos().pos() : null;
+   private BlockPos a(ClientLevel paramClientLevel) {
+      return paramClientLevel.dimensionType().natural() ? paramClientLevel.getRespawnData().globalPos().pos() : null;
    }
 
    private boolean c() {
-      for (Entity var2 : b.level.entitiesForRendering()) {
-         if (var2 != b.player && !(var2 instanceof en) && var2 instanceof Player) {
+      for (Entity localEntity : minecraft.level.entitiesForRendering()) {
+         if (localEntity != minecraft.player && !(localEntity instanceof FakeRemotePlayer) && localEntity instanceof Player) {
             return true;
          }
       }
@@ -41,50 +41,50 @@ public class CompassModule extends Module {
       return false;
    }
 
-   @b
-   public void a(Z__5a var1) {
-      if (var1.c() == n__6e.PRE) {
-         this.p = b4.b(Items.COMPASS);
-         this.q = this.a(b.level);
+   @Subscribe
+   public void onMovementPacket(MovementPacketEvent paramMovementPacketEvent) {
+      if (paramMovementPacketEvent.getPhase() == EventPhase.PRE) {
+         this.p = InventoryItemUtils.b(Items.COMPASS);
+         this.q = this.a(minecraft.level);
       }
    }
 
-   @b
-   public void a(bv__6276 var1) {
-      this.s = Mth.lerp((double)var1.a(), b.player.xOld, b.player.getX());
-      this.t = Mth.lerp((double)var1.a(), b.player.zOld, b.player.getZ());
-      this.r = Mth.lerp(var1.a(), b.player.yRotO, b.player.getYRot());
+   @Subscribe
+   public void onRenderWorld(RenderWorldEvent paramRenderWorldEvent) {
+      this.s = Mth.lerp((double)paramRenderWorldEvent.getPartialTick(), minecraft.player.xOld, minecraft.player.getX());
+      this.t = Mth.lerp((double)paramRenderWorldEvent.getPartialTick(), minecraft.player.zOld, minecraft.player.getZ());
+      this.r = Mth.lerp(paramRenderWorldEvent.getPartialTick(), minecraft.player.yRotO, minecraft.player.getYRot());
    }
 
-   @b(4)
-   public void a(dz__647a var1) {
-      this.a(var1.b());
+   @Subscribe(4)
+   public void onRenderHud(RenderHudEvent paramRenderHudEvent) {
+      this.a(paramRenderHudEvent.getGuiGraphics());
    }
 
-   private void a(GuiGraphics var1) {
-      if ((this.p || !this.m.l()) && (!this.c() || !this.o.l()) && this.q != null) {
-         double var2 = (double)this.q.getX() - this.s;
-         double var4 = (double)this.q.getZ() - this.t;
-         if (Math.abs(var2) + Math.abs(var4) < 0.01) {
+   private void a(GuiGraphics paramGuiGraphics) {
+      if ((this.p || !this.settingCompassOnly.getValue()) && (!this.c() || !this.settingNoPlayerOnly.getValue()) && this.q != null) {
+         double localDouble = (double)this.q.getX() - this.s;
+         double localDouble2 = (double)this.q.getZ() - this.t;
+         if (Math.abs(localDouble) + Math.abs(localDouble2) < 0.01) {
             return;
          }
 
-         float var6 = (float)Math.toDegrees(Math.atan2(-var2, var4));
-         float var7 = Mth.wrapDegrees(var6 - this.r + 0.0F);
-         float var8 = (float)b.getWindow().getGuiScaledWidth() / 2.0F;
-         float var9 = (float)b.getWindow().getGuiScaledHeight() / 2.0F;
-         Matrix3x2fStack var10 = var1.pose();
-         var10.pushMatrix();
-         var10.translate(var8, var9);
-         var10.rotate((float)Math.toRadians((double)var7));
-         var10.translate(-var8, -var9);
-         this.a(var1, var8, var9 - 45.0F, 10.0F, 5.0F, -1);
-         var10.popMatrix();
+         float localFloat = (float)Math.toDegrees(Math.atan2(-localDouble, localDouble2));
+         float localFloat2 = Mth.wrapDegrees(localFloat - this.r + 0.0F);
+         float localFloat3 = (float)minecraft.getWindow().getGuiScaledWidth() / 2.0F;
+         float localFloat4 = (float)minecraft.getWindow().getGuiScaledHeight() / 2.0F;
+         Matrix3x2fStack localMatrix3x2fStack = paramGuiGraphics.pose();
+         localMatrix3x2fStack.pushMatrix();
+         localMatrix3x2fStack.translate(localFloat3, localFloat4);
+         localMatrix3x2fStack.rotate((float)Math.toRadians((double)localFloat2));
+         localMatrix3x2fStack.translate(-localFloat3, -localFloat4);
+         this.a(paramGuiGraphics, localFloat3, localFloat4 - 45.0F, 10.0F, 5.0F, -1);
+         localMatrix3x2fStack.popMatrix();
       }
    }
 
-   private void a(GuiGraphics var1, float var2, float var3, float var4, float var5, int var6) {
-      float[] var7 = new float[]{var2, var3, var2 - var5, var3 + var4, var2 + var5, var3 + var4};
-      var1.submitGuiElementRenderState(new cd__6364(var7, new Matrix3x2f(var1.pose()), var6, var1.peekScissorStack()));
+   private void a(GuiGraphics paramGuiGraphics, float paramFloat, float paramFloat2, float paramFloat3, float paramFloat4, int paramInt) {
+      float[] localFloatArray = new float[]{paramFloat, paramFloat2, paramFloat - paramFloat4, paramFloat2 + paramFloat3, paramFloat + paramFloat4, paramFloat2 + paramFloat3};
+      paramGuiGraphics.submitGuiElementRenderState(new PolygonRenderState(localFloatArray, new Matrix3x2f(paramGuiGraphics.pose()), paramInt, paramGuiGraphics.peekScissorStack()));
    }
 }

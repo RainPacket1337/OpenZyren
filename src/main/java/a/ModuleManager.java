@@ -7,30 +7,30 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 
 public class ModuleManager {
-   private static final Logger a = LogManager.getLogger(ModuleManager.class);
-   private final List<Module> b = new ArrayList<>();
-   private final Map<Class<? extends Module>, Module> c = new HashMap<>();
-   private final Map<String, Module> d = new HashMap<>();
+   private static final Logger logger = LogManager.getLogger(ModuleManager.class);
+   private final List<Module> modules = new ArrayList<>();
+   private final Map<Class<? extends Module>, Module> modulesByClass = new HashMap<>();
+   private final Map<String, Module> modulesByName = new HashMap<>();
 
    public ModuleManager() {
       try {
-         this.b();
-         this.b.sort((var0, var1) -> var0.b().compareToIgnoreCase(var1.b()));
-      } catch (Exception var2) {
-         a.error("Failed to initialize modules", var2);
-         throw new RuntimeException(var2);
+         this.initializeModules();
+         this.modules.sort((paramModule, paramModule2) -> paramModule.getName().compareToIgnoreCase(paramModule2.getName()));
+      } catch (Exception caughtException) {
+         logger.error("Failed to initialize modules", caughtException);
+         throw new RuntimeException(caughtException);
       }
 
-      NavenClient.b().c().a(this);
+      NavenClient.getInstance().getEventBus().register(this);
    }
 
-   private void b() {
-      this.a(
+   private void initializeModules() {
+      this.registerModules(
          new KillAuraModule(),
-         new ModuleListModule_af__6166(),
+         new AlternateModuleListModule(),
          new CriticalModule(),
          new AntiArrowModule(),
          new AutoThrowModule(),
@@ -91,72 +91,72 @@ public class ModuleManager {
       );
    }
 
-   private void a(Module... var1) {
-      for (Module var5 : var1) {
-         this.a(var5);
+   private void registerModules(Module... paramModuleArray) {
+      for (Module localModule : paramModuleArray) {
+         this.registerModule(localModule);
       }
    }
 
-   private void a(Module var1) {
-      var1.d();
-      this.b.add(var1);
-      this.c.put((Class<? extends Module>)var1.getClass(), var1);
-      this.d.put(var1.b().toLowerCase(), var1);
+   private void registerModule(Module paramModule) {
+      paramModule.initializeModule();
+      this.modules.add(paramModule);
+      this.modulesByClass.put((Class<? extends Module>)paramModule.getClass(), paramModule);
+      this.modulesByName.put(paramModule.getName().toLowerCase(), paramModule);
    }
 
-   public List<Module> a(ModuleCategory var1) {
-      ArrayList var2 = new ArrayList();
+   public List<Module> getModulesByCategory(ModuleCategory paramModuleCategory) {
+      ArrayList localArrayList = new ArrayList();
 
-      for (Module var4 : this.b) {
-         if (var4.l() == var1) {
-            var2.add(var4);
+      for (Module localModule : this.modules) {
+         if (localModule.getCategory() == paramModuleCategory) {
+            localArrayList.add(localModule);
          }
       }
 
-      return var2;
+      return localArrayList;
    }
 
-   public Module a(Class<? extends Module> var1) {
-      Module var2 = this.c.get(var1);
-      if (var2 == null) {
-         throw new eb();
+   public Module getModule(Class<? extends Module> paramClass) {
+      Module localModule = this.modulesByClass.get(paramClass);
+      if (localModule == null) {
+         throw new ModuleNotFoundException();
       } else {
-         return var2;
+         return localModule;
       }
    }
 
-   public Module a(String var1) {
-      Module var2 = this.d.get(var1.toLowerCase());
-      if (var2 == null) {
-         throw new eb();
+   public Module getModule(String paramString) {
+      Module localModule = this.modulesByName.get(paramString.toLowerCase());
+      if (localModule == null) {
+         throw new ModuleNotFoundException();
       } else {
-         return var2;
+         return localModule;
       }
    }
 
-   @b
-   public void a(O__4f var1) {
-      if (var1.e() && !var1.b() && Minecraft.getInstance().screen == null) {
-         for (Module var3 : this.b) {
-            if (var3.o() == var1.c()) {
-               var3.g();
+   @Subscribe
+   public void onClientKey(ClientKeyEvent paramClientKeyEvent) {
+      if (paramClientKeyEvent.isPressed() && !paramClientKeyEvent.isCancelled() && Minecraft.getInstance().screen == null) {
+         for (Module localModule : this.modules) {
+            if (localModule.getMouseBind() == paramClientKeyEvent.getKeyCode()) {
+               localModule.toggle();
             }
          }
       }
    }
 
-   @b
-   public void a(D__44 var1) {
-      if (!var1.b() && (var1.a() == 3 || var1.a() == 4)) {
-         for (Module var3 : this.b) {
-            if (var3.o() == -var1.a()) {
-               var3.g();
+   @Subscribe
+   public void onMouseClick(MouseClickEvent paramMouseClickEvent) {
+      if (!paramMouseClickEvent.isReleased() && (paramMouseClickEvent.getKeyCode() == 3 || paramMouseClickEvent.getKeyCode() == 4)) {
+         for (Module localModule : this.modules) {
+            if (localModule.getMouseBind() == -paramMouseClickEvent.getKeyCode()) {
+               localModule.toggle();
             }
          }
       }
    }
 
-   public List<Module> c() {
-      return this.b;
+   public List<Module> getModules() {
+      return this.modules;
    }
 }

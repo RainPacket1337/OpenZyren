@@ -12,26 +12,26 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import tech.naven.c.a.b;
+import tech.naven.c.a.Subscribe;
 import tech.naven.d.ModuleInfo;
 
 @ModuleInfo(
-   b = "Critical",
-   c = "OpenRise Critical (Grim / SkipTicks / Optimize)",
-   d = ModuleCategory.COMBAT
+   name = "Critical",
+   description = "OpenRise Critical (Grim / SkipTicks / Optimize)",
+   category = ModuleCategory.COMBAT
 )
 public class CriticalModule extends Module {
-   public ck__636b m = cI__6349.a(this, "Mode").a("Grim", "SkipTicks", "Optimize", "StopSprint").a().f();
-   public cm__636d o = cI__6349.a(this, "SkipTicks Range").a(3.0F).d(0.1F).b(1.0F).c(6.0F).a().d();
-   public cl__636c p = cI__6349.a(this, "Auto Jump").a(false).a().c();
-   public cl__636c q = cI__6349.a(this, "Debug").a(false).a().c();
-   public cl__636c r = cI__6349.a(this, "Nearby Only").a(true).a().c();
-   public cl__636c s = cI__6349.a(this, "Target RayCast").a(false).a().c();
-   public cm__636d t = cI__6349.a(this, "RayCast Box Multiplier").a(1.5F).b(1.0F).c(3.0F).d(0.1F).a().d();
-   public cl__636c u = cI__6349.a(this, "Ignore Naked").a(true).a().c();
-   public cm__636d v = cI__6349.a(this, "Enemy Range").a(3.0F).b(1.0F).c(6.0F).d(0.25F).a().d();
-   public cl__636c w = cI__6349.a(this, "Stop Auto Jump").a(false).a().c();
-   public cm__636d x = cI__6349.a(this, "Auto Jump Range").a(3.0F).b(1.0F).c(6.0F).d(0.25F).a().d();
+   public ModeValue settingMode = ValueBuilder.create(this, "Mode").modes("Grim", "SkipTicks", "Optimize", "StopSprint").build().asMode();
+   public FloatValue settingSkipTicksRange = ValueBuilder.create(this, "SkipTicks Range").defaultValue(3.0F).increment(0.1F).minimum(1.0F).maximum(6.0F).build().asFloat();
+   public BooleanValue settingAutoJump = ValueBuilder.create(this, "Auto Jump").defaultValue(false).build().asBoolean();
+   public BooleanValue settingDebug = ValueBuilder.create(this, "Debug").defaultValue(false).build().asBoolean();
+   public BooleanValue settingNearbyOnly = ValueBuilder.create(this, "Nearby Only").defaultValue(true).build().asBoolean();
+   public BooleanValue settingTargetRayCast = ValueBuilder.create(this, "Target RayCast").defaultValue(false).build().asBoolean();
+   public FloatValue settingRayCastBoxMultiplier = ValueBuilder.create(this, "RayCast Box Multiplier").defaultValue(1.5F).minimum(1.0F).maximum(3.0F).increment(0.1F).build().asFloat();
+   public BooleanValue settingIgnoreNaked = ValueBuilder.create(this, "Ignore Naked").defaultValue(true).build().asBoolean();
+   public FloatValue settingEnemyRange = ValueBuilder.create(this, "Enemy Range").defaultValue(3.0F).minimum(1.0F).maximum(6.0F).increment(0.25F).build().asFloat();
+   public BooleanValue settingStopAutoJump = ValueBuilder.create(this, "Stop Auto Jump").defaultValue(false).build().asBoolean();
+   public FloatValue settingAutoJumpRange = ValueBuilder.create(this, "Auto Jump Range").defaultValue(3.0F).minimum(1.0F).maximum(6.0F).increment(0.25F).build().asFloat();
    public static boolean y;
    private Entity z;
    private boolean A;
@@ -43,26 +43,26 @@ public class CriticalModule extends Module {
    private static long G = -1L;
 
    private boolean c() {
-      return this.m.b("StopSprint");
+      return this.settingMode.isMode("StopSprint");
    }
 
-   private void d(String var1) {
-      if (this.q.l()) {
-         bU__6255.a("[Critical] " + var1);
+   private void d(String paramString) {
+      if (this.settingDebug.getValue()) {
+         ChatMessages.a("[Critical] " + paramString);
       }
    }
 
-   private boolean a(Class<? extends Module> var1) {
-      Module var2 = NavenClient.b().h().a(var1);
-      return var2 != null && var2.m();
+   private boolean a(Class<? extends Module> paramClass) {
+      Module localModule = NavenClient.getInstance().getModuleManager().getModule(paramClass);
+      return localModule != null && localModule.isEnabled();
    }
 
-   private boolean a(Entity var1) {
-      if (var1 != null && b.player != null) {
-         if (var1.getId() == b.player.getId()) {
+   private boolean a(Entity paramEntity) {
+      if (paramEntity != null && minecraft.player != null) {
+         if (paramEntity.getId() == minecraft.player.getId()) {
             return false;
          } else {
-            return !var1.isRemoved() && var1.isAlive() && !var1.isSpectator() ? !b.player.isAlliedTo(var1) : false;
+            return !paramEntity.isRemoved() && paramEntity.isAlive() && !paramEntity.isSpectator() ? !minecraft.player.isAlliedTo(paramEntity) : false;
          }
       } else {
          return false;
@@ -70,38 +70,38 @@ public class CriticalModule extends Module {
    }
 
    private AABB q() {
-      AABB var1 = b.player.getBoundingBox();
-      double var2 = (double)this.t.p();
-      double var4 = var1.getXsize() * (var2 - 1.0) * 0.5;
-      double var6 = var1.getYsize() * (var2 - 1.0) * 0.5;
-      double var8 = var1.getZsize() * (var2 - 1.0) * 0.5;
-      return var1.inflate(var4, var6, var8);
+      AABB localAABB = minecraft.player.getBoundingBox();
+      double localDouble = (double)this.settingRayCastBoxMultiplier.getValue();
+      double localDouble2 = localAABB.getXsize() * (localDouble - 1.0) * 0.5;
+      double localDouble3 = localAABB.getYsize() * (localDouble - 1.0) * 0.5;
+      double localDouble4 = localAABB.getZsize() * (localDouble - 1.0) * 0.5;
+      return localAABB.inflate(localDouble2, localDouble3, localDouble4);
    }
 
-   private boolean b(Entity var1) {
+   private boolean b(Entity paramEntity) {
       try {
-         if (var1 instanceof LivingEntity && ((LivingEntity)var1).hasLineOfSight(b.player)) {
-            Vec3 var2 = var1.getEyePosition();
-            Vec3 var3 = var1.getLookAngle().normalize();
-            double var4 = var2.distanceTo(b.player.getEyePosition());
-            Vec3 var6 = var2.add(var3.scale(var4 + 1.0));
-            AABB var7 = this.q();
-            return var7.contains(var2) || var7.clip(var2, var6).isPresent();
+         if (paramEntity instanceof LivingEntity && ((LivingEntity)paramEntity).hasLineOfSight(minecraft.player)) {
+            Vec3 localVec3 = paramEntity.getEyePosition();
+            Vec3 localVec32 = paramEntity.getLookAngle().normalize();
+            double localDouble = localVec3.distanceTo(minecraft.player.getEyePosition());
+            Vec3 localVec33 = localVec3.add(localVec32.scale(localDouble + 1.0));
+            AABB localAABB = this.q();
+            return localAABB.contains(localVec3) || localAABB.clip(localVec3, localVec33).isPresent();
          } else {
             return false;
          }
-      } catch (Exception var8) {
+      } catch (Exception caughtException) {
          return false;
       }
    }
 
-   private boolean c(Entity var1) {
-      if (!(var1 instanceof LivingEntity var2)) {
+   private boolean c(Entity paramEntity) {
+      if (!(paramEntity instanceof LivingEntity localLivingEntity)) {
          return false;
       } else {
-         for (EquipmentSlot var6 : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            ItemStack var7 = var2.getItemBySlot(var6);
-            if (var7 != null && !var7.isEmpty()) {
+         for (EquipmentSlot localEquipmentSlot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            ItemStack localItemStack = localLivingEntity.getItemBySlot(localEquipmentSlot);
+            if (localItemStack != null && !localItemStack.isEmpty()) {
                return true;
             }
          }
@@ -110,30 +110,30 @@ public class CriticalModule extends Module {
       }
    }
 
-   private boolean d(Entity var1) {
-      if (!(var1 instanceof LivingEntity)) {
+   private boolean d(Entity paramEntity) {
+      if (!(paramEntity instanceof LivingEntity)) {
          return false;
       } else {
-         ItemStack var2 = ((LivingEntity)var1).getMainHandItem();
-         if (var2 != null && !var2.isEmpty()) {
-            String var3 = var2.getItem().getDescriptionId().toLowerCase();
-            return var3.contains("sword") || var3.contains("axe");
+         ItemStack localItemStack = ((LivingEntity)paramEntity).getMainHandItem();
+         if (localItemStack != null && !localItemStack.isEmpty()) {
+            String localString = localItemStack.getItem().getDescriptionId().toLowerCase();
+            return localString.contains("sword") || localString.contains("axe");
          } else {
             return false;
          }
       }
    }
 
-   private boolean e(Entity var1) {
-      return this.s.l() && !this.b(var1) ? false : !this.u.l() || this.c(var1) || this.d(var1);
+   private boolean e(Entity paramEntity) {
+      return this.settingTargetRayCast.getValue() && !this.b(paramEntity) ? false : !this.settingIgnoreNaked.getValue() || this.c(paramEntity) || this.d(paramEntity);
    }
 
-   private boolean a(double var1) {
-      if (b.level != null && b.player != null) {
-         double var3 = var1 * var1;
+   private boolean a(double paramDouble) {
+      if (minecraft.level != null && minecraft.player != null) {
+         double localDouble = paramDouble * paramDouble;
 
-         for (AbstractClientPlayer var6 : b.level.players()) {
-            if (this.a(var6) && !(b.player.distanceToSqr(var6) > var3) && this.e(var6)) {
+         for (AbstractClientPlayer localAbstractClientPlayer : minecraft.level.players()) {
+            if (this.a(localAbstractClientPlayer) && !(minecraft.player.distanceToSqr(localAbstractClientPlayer) > localDouble) && this.e(localAbstractClientPlayer)) {
                return true;
             }
          }
@@ -145,31 +145,31 @@ public class CriticalModule extends Module {
    }
 
    private boolean r() {
-      if (b.player == null) {
+      if (minecraft.player == null) {
          return false;
-      } else if (b.player.onGround()) {
+      } else if (minecraft.player.onGround()) {
          return false;
-      } else if (b.player.fallDistance <= 0.0) {
+      } else if (minecraft.player.fallDistance <= 0.0) {
          return false;
-      } else if (b.player.onClimbable()) {
+      } else if (minecraft.player.onClimbable()) {
          return false;
-      } else if (b.player.isInWater()) {
+      } else if (minecraft.player.isInWater()) {
          return false;
-      } else if (b.player.isInLava()) {
+      } else if (minecraft.player.isInLava()) {
          return false;
       } else {
-         return b.player.isPassenger() ? false : !b.player.hasEffect(MobEffects.BLINDNESS);
+         return minecraft.player.isPassenger() ? false : !minecraft.player.hasEffect(MobEffects.BLINDNESS);
       }
    }
 
-   private boolean f(Entity var1) {
+   private boolean f(Entity paramEntity) {
       if (!this.r()) {
          return false;
-      } else if (!this.a(var1)) {
+      } else if (!this.a(paramEntity)) {
          return false;
       } else {
-         double var2 = (double)this.v.p();
-         return b.player.distanceToSqr(var1) > var2 * var2 ? false : this.e(var1);
+         double localDouble = (double)this.settingEnemyRange.getValue();
+         return minecraft.player.distanceToSqr(paramEntity) > localDouble * localDouble ? false : this.e(paramEntity);
       }
    }
 
@@ -179,7 +179,7 @@ public class CriticalModule extends Module {
          this.d("sprint suppressed");
       }
 
-      b.options.keySprint.setDown(false);
+      minecraft.options.keySprint.setDown(false);
    }
 
    private void t() {
@@ -190,10 +190,10 @@ public class CriticalModule extends Module {
    }
 
    private void u() {
-      if (b.player != null && b.level != null && !this.a(StuckModule.class) && !this.a(ScaffoldModule.class)) {
-         double var1 = (double)this.v.p();
-         boolean var3 = !this.r.l() || this.a(var1);
-         if (var3 && this.r()) {
+      if (minecraft.player != null && minecraft.level != null && !this.a(StuckModule.class) && !this.a(ScaffoldModule.class)) {
+         double localDouble = (double)this.settingEnemyRange.getValue();
+         boolean localBoolean = !this.settingNearbyOnly.getValue() || this.a(localDouble);
+         if (localBoolean && this.r()) {
             this.s();
          } else {
             this.t();
@@ -203,28 +203,28 @@ public class CriticalModule extends Module {
       }
    }
 
-   @b
-   public void a(W__57 var1) {
-      if (var1.e() == n__6e.PRE && b.player != null) {
+   @Subscribe
+   public void onAttackEntity(AttackEntityEvent paramAttackEntityEvent) {
+      if (paramAttackEntityEvent.getPhase() == EventPhase.PRE && minecraft.player != null) {
          if (this.c()) {
-            Entity var3 = var1.c();
-            if (var3 != null && this.f(var3)) {
+            Entity localEntity = paramAttackEntityEvent.getEntity();
+            if (localEntity != null && this.f(localEntity)) {
                this.s();
             }
-         } else if (this.m.b("Optimize") && this.E) {
-            var1.a(true);
-         } else if (!this.m.b("SkipTicks")) {
-            Entity var2 = var1.c();
-            if (var2 != null && var2 instanceof LivingEntity) {
-               if (b.player.isSprinting()) {
-                  this.z = var2;
+         } else if (this.settingMode.isMode("Optimize") && this.E) {
+            paramAttackEntityEvent.setCancelled(true);
+         } else if (!this.settingMode.isMode("SkipTicks")) {
+            Entity localEntity2 = paramAttackEntityEvent.getEntity();
+            if (localEntity2 != null && localEntity2 instanceof LivingEntity) {
+               if (minecraft.player.isSprinting()) {
+                  this.z = localEntity2;
                   this.A = true;
                }
 
-               if (b.player.fallDistance > 0.0 && !b.player.isSprinting() && this.A && this.B) {
+               if (minecraft.player.fallDistance > 0.0 && !minecraft.player.isSprinting() && this.A && this.B) {
                   this.A = false;
                   this.B = false;
-                  if (this.m.b("Optimize")) {
+                  if (this.settingMode.isMode("Optimize")) {
                      this.E = false;
                   }
                }
@@ -237,41 +237,41 @@ public class CriticalModule extends Module {
       }
    }
 
-   @b
-   public void a(dQ__6451 var1) {
-      if (var1.a() == n__6e.PRE && b.player != null && b.level != null) {
-         if (!this.m()) {
+   @Subscribe
+   public void onClientTick(ClientTickEvent paramClientTickEvent) {
+      if (paramClientTickEvent.getPhase() == EventPhase.PRE && minecraft.player != null && minecraft.level != null) {
+         if (!this.isEnabled()) {
             this.B();
          } else if (this.c()) {
             this.u();
          } else {
             this.t();
-            if (b.player.onGround()) {
+            if (minecraft.player.onGround()) {
                this.E = false;
             }
 
-            if (this.m.b("SkipTicks")) {
+            if (this.settingMode.isMode("SkipTicks")) {
                this.v();
                if (this.F > 0) {
                   this.F--;
                   NavenClient.s++;
                }
-            } else if (this.m.b("Optimize")) {
+            } else if (this.settingMode.isMode("Optimize")) {
                this.w();
             }
          }
       }
    }
 
-   @b
-   public void a(V__56 var1) {
-      if (var1.c() == n__6e.SEND && b.player != null && this.m()) {
+   @Subscribe
+   public void onMonitoredPacket(MonitoredPacketEvent paramMonitoredPacketEvent) {
+      if (paramMonitoredPacketEvent.getPhase() == EventPhase.SEND && minecraft.player != null && this.isEnabled()) {
          if (!this.c()) {
-            if (var1.e() instanceof ServerboundMovePlayerPacket) {
+            if (paramMonitoredPacketEvent.getPacket() instanceof ServerboundMovePlayerPacket) {
                if (this.z != null) {
-                  if (this.m.b("Grim")) {
-                     if (this.h(this.z) >= 2 && !(this.z.distanceTo(b.player) > 4.0F)) {
-                        if (this.A && !b.player.onGround() && b.player.fallDistance > 0.0) {
+                  if (this.settingMode.isMode("Grim")) {
+                     if (this.h(this.z) >= 2 && !(this.z.distanceTo(minecraft.player) > 4.0F)) {
+                        if (this.A && !minecraft.player.onGround() && minecraft.player.fallDistance > 0.0) {
                            this.A();
                            this.B = true;
                         }
@@ -279,10 +279,10 @@ public class CriticalModule extends Module {
                         this.z = null;
                         this.A = false;
                      }
-                  } else if (this.m.b("Optimize")) {
-                     if (this.h(this.z) >= 2 && !(this.z.distanceTo(b.player) > 4.0F)) {
-                        double var2 = b.player.getDeltaMovement().y;
-                        boolean var4 = this.E = !b.player.onGround() && var2 > 0.0 && var2 < 0.16;
+                  } else if (this.settingMode.isMode("Optimize")) {
+                     if (this.h(this.z) >= 2 && !(this.z.distanceTo(minecraft.player) > 4.0F)) {
+                        double localDouble = minecraft.player.getDeltaMovement().y;
+                        boolean localBoolean = this.E = !minecraft.player.onGround() && localDouble > 0.0 && localDouble < 0.16;
                         if (this.A && this.z()) {
                            this.A();
                            this.D = true;
@@ -299,28 +299,28 @@ public class CriticalModule extends Module {
       }
    }
 
-   @b
-   public void a(cz__637a var1) {
-      if (this.m() && b.player != null) {
+   @Subscribe
+   public void onMoveInput(MoveInputEvent paramMoveInputEvent) {
+      if (this.isEnabled() && minecraft.player != null) {
          if (this.c()) {
-            if (this.w.l() && b.player.onGround() && this.a((double)this.x.p())) {
-               var1.a(true);
+            if (this.settingStopAutoJump.getValue() && minecraft.player.onGround() && this.a((double)this.settingAutoJumpRange.getValue())) {
+               paramMoveInputEvent.setJumping(true);
             }
-         } else if (this.p.l()) {
-            if (b.player.onGround() && b.player.isSprinting() && this.A) {
-               var1.a(true);
+         } else if (this.settingAutoJump.getValue()) {
+            if (minecraft.player.onGround() && minecraft.player.isSprinting() && this.A) {
+               paramMoveInputEvent.setJumping(true);
             }
          }
       }
    }
 
    private void v() {
-      Entity var1 = KillAuraModule.r;
-      if (var1 != null) {
-         if (this.g(var1)) {
+      Entity localEntity = KillAuraModule.r;
+      if (localEntity != null) {
+         if (this.g(localEntity)) {
             this.F = 0;
          } else {
-            if (b.player.getDeltaMovement().y < 0.0 && !b.player.onGround() && b.player.distanceTo(var1) <= this.o.p() && this.F <= 0) {
+            if (minecraft.player.getDeltaMovement().y < 0.0 && !minecraft.player.onGround() && minecraft.player.distanceTo(localEntity) <= this.settingSkipTicksRange.getValue() && this.F <= 0) {
                this.F = 1;
             }
          }
@@ -328,15 +328,15 @@ public class CriticalModule extends Module {
    }
 
    private void w() {
-      if (this.A && this.D && this.z() && !b.player.isSprinting()) {
+      if (this.A && this.D && this.z() && !minecraft.player.isSprinting()) {
          this.C = false;
          this.E = false;
-         Entity var1 = this.z;
-         if (var1 != null && this.a(var1, 4.0F) && this.x()) {
-            b.gameMode.attack(b.player, var1);
-            b.player.resetAttackStrengthTicker();
-            b.player.swing(InteractionHand.MAIN_HAND);
-         } else if (var1 != null) {
+         Entity localEntity = this.z;
+         if (localEntity != null && this.a(localEntity, 4.0F) && this.x()) {
+            minecraft.gameMode.attack(minecraft.player, localEntity);
+            minecraft.player.resetAttackStrengthTicker();
+            minecraft.player.swing(InteractionHand.MAIN_HAND);
+         } else if (localEntity != null) {
             this.C = true;
          }
 
@@ -348,68 +348,68 @@ public class CriticalModule extends Module {
    }
 
    private boolean x() {
-      long var3 = b.level != null ? b.level.getGameTime() : (long)(b.player != null ? b.player.tickCount : 0);
-      if (G == var3) {
+      long localLong = minecraft.level != null ? minecraft.level.getGameTime() : (long)(minecraft.player != null ? minecraft.player.tickCount : 0);
+      if (G == localLong) {
          return false;
       } else {
-         G = var3;
+         G = localLong;
          return true;
       }
    }
 
-   private boolean a(Entity var1, float var2) {
-      if (var1 != null && b.player != null) {
-         HitResult var4 = b.player.pick((double)var2, 1.0F, false);
-         EntityHitResult var3;
-         return var4 instanceof EntityHitResult && (var3 = (EntityHitResult)var4).getEntity() == var1;
+   private boolean a(Entity paramEntity, float paramFloat) {
+      if (paramEntity != null && minecraft.player != null) {
+         HitResult localHitResult = minecraft.player.pick((double)paramFloat, 1.0F, false);
+         EntityHitResult localEntityHitResult;
+         return localHitResult instanceof EntityHitResult && (localEntityHitResult = (EntityHitResult)localHitResult).getEntity() == paramEntity;
       } else {
          return false;
       }
    }
 
    private boolean y() {
-      return !b.player.onGround()
-         && !b.player.onClimbable()
-         && !b.player.isInWater()
-         && !b.player.isInLava()
-         && !b.player.isPassenger()
-         && !b.player.getAbilities().flying;
+      return !minecraft.player.onGround()
+         && !minecraft.player.onClimbable()
+         && !minecraft.player.isInWater()
+         && !minecraft.player.isInLava()
+         && !minecraft.player.isPassenger()
+         && !minecraft.player.getAbilities().flying;
    }
 
    private boolean z() {
-      return this.y() && b.player.fallDistance > 0.0;
+      return this.y() && minecraft.player.fallDistance > 0.0;
    }
 
-   private boolean g(Entity var1) {
-      if (b.player.onClimbable()) {
+   private boolean g(Entity paramEntity) {
+      if (minecraft.player.onClimbable()) {
          return true;
-      } else if (b.player.isInWater()) {
+      } else if (minecraft.player.isInWater()) {
          return true;
-      } else if (b.player.isInLava()) {
+      } else if (minecraft.player.isInLava()) {
          return true;
-      } else if (b.player.isPassenger()) {
+      } else if (minecraft.player.isPassenger()) {
          return true;
-      } else if (!(var1 instanceof LivingEntity var2)) {
+      } else if (!(paramEntity instanceof LivingEntity localLivingEntity)) {
          return true;
       } else {
-         return var2.hurtTime > 10 ? true : var2.getHealth() <= 0.0F;
+         return localLivingEntity.hurtTime > 10 ? true : localLivingEntity.getHealth() <= 0.0F;
       }
    }
 
-   private int h(Entity var1) {
-      int var2;
-      if (var1 instanceof LivingEntity var3) {
-         var2 = var3.hurtTime;
+   private int h(Entity paramEntity) {
+      int localInt;
+      if (paramEntity instanceof LivingEntity localLivingEntity) {
+         localInt = localLivingEntity.hurtTime;
       } else {
-         var2 = 0;
+         localInt = 0;
       }
 
-      return var2;
+      return localInt;
    }
 
    private void A() {
-      b.player.setSprinting(false);
-      b.options.keyShift.setDown(false);
+      minecraft.player.setSprinting(false);
+      minecraft.options.keyShift.setDown(false);
    }
 
    private void B() {
@@ -424,12 +424,12 @@ public class CriticalModule extends Module {
    }
 
    @Override
-   public void e() {
+   public void onEnable() {
       this.B();
    }
 
    @Override
-   public void f() {
+   public void onDisable() {
       this.B();
       y = false;
    }

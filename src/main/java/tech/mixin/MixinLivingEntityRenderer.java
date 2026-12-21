@@ -1,8 +1,8 @@
 package tech.mixin;
 
 import a.NavenClient;
-import a.c2;
-import a.cV__6356;
+import a.Event;
+import a.LivingEntityRenderRotationEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -20,8 +20,8 @@ public class MixinLivingEntityRenderer {
       method = {"extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V"},
       at = {@At("HEAD")}
    )
-   private void renderHead(LivingEntity var1, LivingEntityRenderState var2, float var3, CallbackInfo var4) {
-      cV__6356.a = var1;
+   private void renderHead(LivingEntity paramLivingEntity, LivingEntityRenderState paramLivingEntityRenderState, float paramFloat, CallbackInfo paramCallbackInfo) {
+      LivingEntityRenderRotationEvent.renderedEntity = paramLivingEntity;
    }
 
    @Redirect(
@@ -32,13 +32,13 @@ public class MixinLivingEntityRenderer {
          ordinal = 0
       )
    )
-   private float rotAnimationYaw(float var1, float var2, float var3) {
-      if (cV__6356.a != Minecraft.getInstance().player) {
-         return Mth.rotLerp(var1, var2, var3);
+   private float rotAnimationYaw(float paramFloat, float paramFloat2, float paramFloat3) {
+      if (LivingEntityRenderRotationEvent.renderedEntity != Minecraft.getInstance().player) {
+         return Mth.rotLerp(paramFloat, paramFloat2, paramFloat3);
       } else {
-         cV__6356 var4 = new cV__6356(var3, var2, 0.0F, 0.0F);
-         NavenClient.b().c().a((c2)var4);
-         return Mth.rotLerp(var1, var4.b(), var4.a());
+         LivingEntityRenderRotationEvent localLivingEntityRenderRotationEvent = new LivingEntityRenderRotationEvent(paramFloat3, paramFloat2, 0.0F, 0.0F);
+         NavenClient.getInstance().getEventBus().post((Event)localLivingEntityRenderRotationEvent);
+         return Mth.rotLerp(paramFloat, localLivingEntityRenderRotationEvent.getPreviousYaw(), localLivingEntityRenderRotationEvent.getYaw());
       }
    }
 
@@ -50,14 +50,14 @@ public class MixinLivingEntityRenderer {
          ordinal = 0
       )
    )
-   private float rotAnimationPitch(LivingEntity var1, float var2) {
-      float var3 = var1.getXRot(var2);
-      if (cV__6356.a != Minecraft.getInstance().player) {
-         return var3;
+   private float rotAnimationPitch(LivingEntity paramLivingEntity, float paramFloat) {
+      float localFloat = paramLivingEntity.getXRot(paramFloat);
+      if (LivingEntityRenderRotationEvent.renderedEntity != Minecraft.getInstance().player) {
+         return localFloat;
       } else {
-         cV__6356 var4 = new cV__6356(0.0F, 0.0F, var3, var3);
-         NavenClient.b().c().a((c2)var4);
-         return Mth.lerp(var2, var4.d(), var4.c());
+         LivingEntityRenderRotationEvent localLivingEntityRenderRotationEvent = new LivingEntityRenderRotationEvent(0.0F, 0.0F, localFloat, localFloat);
+         NavenClient.getInstance().getEventBus().post((Event)localLivingEntityRenderRotationEvent);
+         return Mth.lerp(paramFloat, localLivingEntityRenderRotationEvent.getPreviousPitch(), localLivingEntityRenderRotationEvent.getPitch());
       }
    }
 }

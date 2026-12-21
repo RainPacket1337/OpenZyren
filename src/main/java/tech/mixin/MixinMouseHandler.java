@@ -1,8 +1,8 @@
 package tech.mixin;
 
-import a.D__44;
+import a.MouseClickEvent;
 import a.NavenClient;
-import a.c2;
+import a.Event;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,8 +19,8 @@ public class MixinMouseHandler {
       )},
       method = {"onButton"}
    )
-   private void onPress(long var1, MouseButtonInfo var3, int var4, CallbackInfo var5) {
-      D__44 var6 = new D__44(var3.button(), var4 == 0);
-      NavenClient.b().c().a((c2)var6);
+   private void onPress(long paramLong, MouseButtonInfo paramMouseButtonInfo, int paramInt, CallbackInfo paramCallbackInfo) {
+      MouseClickEvent localMouseClickEvent = new MouseClickEvent(paramMouseButtonInfo.button(), paramInt == 0);
+      NavenClient.getInstance().getEventBus().post((Event)localMouseClickEvent);
    }
 }

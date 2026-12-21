@@ -5,153 +5,153 @@ import net.minecraft.sounds.SoundEvents;
 import tech.naven.d.ModuleInfo;
 
 public class Module extends NamedComponent {
-   protected static final Minecraft b = Minecraft.getInstance();
-   public static boolean c = true;
-   private final bJ__624a d = new bJ__624a(100.0F);
-   private String e;
-   private String f;
-   private String g;
-   private String h;
-   private ModuleCategory i;
-   private boolean j;
-   private int k = 0;
-   private int l;
+   protected static final Minecraft minecraft = Minecraft.getInstance();
+   public static boolean moduleListDirty = true;
+   private final AnimatedFloat animation = new AnimatedFloat(100.0F);
+   private String name;
+   private String displayName;
+   private String description;
+   private String suffix;
+   private ModuleCategory category;
+   private boolean enabled;
+   private int keyBind = 0;
+   private int mouseBind;
 
-   public Module(String var1, String var2, ModuleCategory var3) {
-      this.e = var1;
-      this.g = var2;
-      this.i = var3;
-      super.b(var1);
-      this.a();
+   public Module(String paramString, String paramString2, ModuleCategory paramModuleCategory) {
+      this.name = paramString;
+      this.description = paramString2;
+      this.category = paramModuleCategory;
+      super.setName(paramString);
+      this.buildDisplayName();
    }
 
-   public void a(String var1) {
-      if (var1 == null) {
-         this.h = null;
-         c = true;
-      } else if (!var1.equals(this.h)) {
-         this.h = var1;
-         c = true;
+   public void setSuffix(String paramString) {
+      if (paramString == null) {
+         this.suffix = null;
+         moduleListDirty = true;
+      } else if (!paramString.equals(this.suffix)) {
+         this.suffix = paramString;
+         moduleListDirty = true;
       }
    }
 
-   private void a() {
-      StringBuilder var1 = new StringBuilder();
-      char[] var2 = this.e.toCharArray();
+   private void buildDisplayName() {
+      StringBuilder localStringBuilder = new StringBuilder();
+      char[] localCharArray = this.name.toCharArray();
 
-      for (int var3 = 0; var3 < var2.length - 1; var3++) {
-         if (Character.isLowerCase(var2[var3]) && Character.isUpperCase(var2[var3 + 1])) {
-            var1.append(var2[var3]).append(" ");
+      for (int index = 0; index < localCharArray.length - 1; index++) {
+         if (Character.isLowerCase(localCharArray[index]) && Character.isUpperCase(localCharArray[index + 1])) {
+            localStringBuilder.append(localCharArray[index]).append(" ");
          } else {
-            var1.append(var2[var3]);
+            localStringBuilder.append(localCharArray[index]);
          }
       }
 
-      var1.append(var2[var2.length - 1]);
-      this.f = var1.toString();
+      localStringBuilder.append(localCharArray[localCharArray.length - 1]);
+      this.displayName = localStringBuilder.toString();
    }
 
-   protected void d() {
+   protected void initializeModule() {
       if (this.getClass().isAnnotationPresent(ModuleInfo.class)) {
-         ModuleInfo var1 = this.getClass().getAnnotation(ModuleInfo.class);
-         this.e = var1.b();
-         this.g = var1.c();
-         this.i = var1.d();
-         super.b(this.e);
-         this.a();
-         NavenClient.b().f().a(this);
+         ModuleInfo localModuleInfo = this.getClass().getAnnotation(ModuleInfo.class);
+         this.name = localModuleInfo.name();
+         this.description = localModuleInfo.description();
+         this.category = localModuleInfo.category();
+         super.setName(this.name);
+         this.buildDisplayName();
+         NavenClient.getInstance().getComponentRegistry().register(this);
       }
    }
 
-   public void e() {
+   public void onEnable() {
    }
 
-   public void f() {
+   public void onDisable() {
    }
 
-   public void a(boolean var1) {
+   public void setEnabled(boolean paramBoolean) {
       try {
-         NavenClient var2 = NavenClient.b();
-         if (var1) {
-            this.j = true;
-            var2.c().a(this);
-            this.e();
+         NavenClient localNavenClient = NavenClient.getInstance();
+         if (paramBoolean) {
+            this.enabled = true;
+            localNavenClient.getEventBus().register(this);
+            this.onEnable();
             if (!(this instanceof ClickGUIModule)) {
-               HUDModule var3 = (HUDModule)NavenClient.b().h().a(HUDModule.class);
-               if (var3.t.l()) {
-                  b.player.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 0.5F, 1.3F);
+               HUDModule localHUDModule = (HUDModule)NavenClient.getInstance().getModuleManager().getModule(HUDModule.class);
+               if (localHUDModule.settingModuleToggleSound.getValue()) {
+                  minecraft.player.playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 0.5F, 1.3F);
                }
 
-               dE__6445 var4 = new dE__6445(f__66.SUCCESS, this.e + " Enabled!", 3000L);
-               var2.k().a(var4);
+               Notification localNotification = new Notification(NotificationLevel.SUCCESS, this.name + " Enabled!", 3000L);
+               localNavenClient.getNotificationManager().a(localNotification);
             }
          } else {
-            this.j = false;
-            var2.c().b(this);
-            this.f();
+            this.enabled = false;
+            localNavenClient.getEventBus().unregister(this);
+            this.onDisable();
             if (!(this instanceof ClickGUIModule)) {
-               HUDModule var6 = (HUDModule)NavenClient.b().h().a(HUDModule.class);
-               if (var6.t.l()) {
-                  b.player.playSound(SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.5F, 0.8F);
+               HUDModule localHUDModule2 = (HUDModule)NavenClient.getInstance().getModuleManager().getModule(HUDModule.class);
+               if (localHUDModule2.settingModuleToggleSound.getValue()) {
+                  minecraft.player.playSound(SoundEvents.WOODEN_BUTTON_CLICK_OFF, 0.5F, 0.8F);
                }
 
-               dE__6445 var7 = new dE__6445(f__66.ERROR, this.e + " Disabled!", 3000L);
-               var2.k().a(var7);
+               Notification localNotification2 = new Notification(NotificationLevel.ERROR, this.name + " Disabled!", 3000L);
+               localNavenClient.getNotificationManager().a(localNotification2);
             }
          }
-      } catch (Throwable var5) {
+      } catch (Throwable caughtThrowable) {
       }
    }
 
-   public void g() {
-      this.a(!this.j);
+   public void toggle() {
+      this.setEnabled(!this.enabled);
    }
 
-   public bJ__624a h() {
-      return this.d;
+   public AnimatedFloat getAnimation() {
+      return this.animation;
    }
 
    @Override
-   public String b() {
-      return this.e;
+   public String getName() {
+      return this.name;
    }
 
-   public String i() {
-      return this.f;
+   public String getDisplayName() {
+      return this.displayName;
    }
 
-   public String j() {
-      return this.g;
+   public String getDescription() {
+      return this.description;
    }
 
-   public String k() {
-      return this.h;
+   public String getSuffix() {
+      return this.suffix;
    }
 
-   public ModuleCategory l() {
-      return this.i;
+   public ModuleCategory getCategory() {
+      return this.category;
    }
 
-   public boolean m() {
-      return this.j;
+   public boolean isEnabled() {
+      return this.enabled;
    }
 
-   public int n() {
-      return this.k;
+   public int getKeyBind() {
+      return this.keyBind;
    }
 
-   public int o() {
-      return this.l;
+   public int getMouseBind() {
+      return this.mouseBind;
    }
 
    public Module() {
    }
 
-   public void a(int var1) {
-      this.k = var1;
+   public void setKeyBind(int paramInt) {
+      this.keyBind = paramInt;
    }
 
-   public void b(int var1) {
-      this.l = var1;
+   public void setMouseBind(int paramInt) {
+      this.mouseBind = paramInt;
    }
 }
